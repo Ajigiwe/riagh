@@ -1,0 +1,557 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/partials/layout.php';
+admin_require_auth();
+
+$catalogue = json_read('products.json');
+$colList   = json_read('collections.json');
+
+/**
+ * Validates and saves multiple uploaded product images.
+ * Returns ['images' => [...], 'errors' => [...]].
+ */
+function handle_product_image_uploads(string $slug, string $altDefault): array
+{
+    $out = ['images' => [], 'errors' => []];
+    if (empty($_FILES['images']) || !is_array($_FILES['images']['name'])) {
+        return $out;
+    }
+
+    $allowedMime = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+        'image/gif'  => 'gif',
+    ];
+    $maxBytes  = 5 * 1024 * 1024; // 5 MB per image
+    $uploadDir = RIAGH_ROOT . '/assets/img/products/uploads';
+    if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0775, true)) {
+        $out['errors'][] = 'Could not create assets/img/products/uploads directory.';
+        return $out;
+    }
+
+    $finfo = class_exists('finfo') ? new finfo(FILEINFO_MIME_TYPE) : null;
+    $count = count($_FILES['images']['name']);
+    for ($i = 0; $i < $count; $i++) {
+        $err  = (int) ($_FILES['images']['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+        $name = (string) ($_FILES['images']['name'][$i] ?? 'image');
+        if ($err === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        if ($err !== UPLOAD_ERR_OK) {
+            $out['errors'][] = "Upload failed for '{$name}' (error code {$err}).";
+            continue;
+        }
+        $size = (int) ($_FILES['images']['size'][$i] ?? 0);
+        if ($size <= 0 || $size > $maxBytes) {
+            $out['errors'][] = "'{$name}' exceeds the 5 MB limit.";
+            continue;
+        }
+        $tmp  = (string) ($_FILES['images']['tmp_name'][$i] ?? '');
+        $mime = $finfo ? (string) $finfo->file($tmp) : (string) (mime_content_type($tmp) ?: '');
+        if (!isset($allowedMime[$mime])) {
+            $out['errors'][] = "'{$name}' is not a supported image type (JPG, PNG, WEBP or GIF).";
+            continue;
+        }
+        $ext      = $allowedMime[$mime];
+        $filename = $slug . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.' . $ext;
+        $dest     = $uploadDir . '/' . $filename;
+        if (!move_uploaded_file($tmp, $dest)) {
+            $out['errors'][] = "Could not save '{$name}'.";
+            continue;
+        }
+        $out['images'][] = [
+            'src' => 'assets/img/products/uploads/' . $filename,
+            'alt' => $altDefault,
+        ];
+    }
+    return $out;
+}
+
+/* POST actions: save / delete / toggle_featured */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_csrf(is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : null)) {
+        admin_flash('error', 'Session expired. Please try again.');
+        admin_redirect('products.php');
+    }
+    $action = (string) ($_POST['action'] ?? '');
+
+    if ($action === 'toggle_featured') {
+        $slug = (string) ($_POST['slug'] ?? '');
+        foreach ($catalogue as &$p) {
+            if (($p['slug'] ?? '') === $slug) {
+                $p['featured'] = empty($p['featured']);
+                break;
+            }
+        }
+        unset($p);
+        if (data_write('products.json', $catalogue)) {
+            admin_flash('success', 'Featured status updated.');
+        } else {
+            admin_flash('error', 'Could not save products.json.');
+        }
+        admin_redirect('products.php');
+    }
+
+    if ($action === 'delete') {
+        $slug = (string) ($_POST['slug'] ?? '');
+        $filtered = array_values(array_filter($catalogue, static fn(array $p): bool => ($p['slug'] ?? '') !== $slug));
+        if (count($filtered) < count($catalogue) && data_write('products.json', $filtered)) {
+            admin_flash('success', 'Product removed from catalogue.');
+        } else {
+            admin_flash('error', 'Could not delete product.');
+        }
+        admin_redirect('products.php');
+    }
+
+    if ($action === 'save') {
+        $originalSlug = trim((string) ($_POST['original_slug'] ?? ''));
+        $name         = trim((string) ($_POST['name'] ?? ''));
+        $slug         = admin_slugify((string) ($_POST['slug'] ?? '') ?: $name);
+        $shortName    = trim((string) ($_POST['short_name'] ?? '')) ?: $name;
+        $subtitle     = trim((string) ($_POST['subtitle'] ?? ''));
+        $price        = (float) ($_POST['price'] ?? 0);
+        $compareRaw   = trim((string) ($_POST['compare_at_price'] ?? ''));
+        $compareAt    = $compareRaw !== '' ? (float) $compareRaw : null;
+        $badge        = trim((string) ($_POST['badge'] ?? '')) ?: null;
+        $category     = trim((string) ($_POST['category'] ?? 'Gut & Wellness'));
+        $size         = trim((string) ($_POST['size'] ?? ''));
+        $shortDesc    = trim((string) ($_POST['short_description'] ?? ''));
+        $descText     = trim((string) ($_POST['description'] ?? ''));
+        $ingredients  = trim((string) ($_POST['ingredients'] ?? ''));
+        $featured     = !empty($_POST['featured']);
+        $isBundle     = !empty($_POST['is_bundle']);
+        $rating       = max(0.0, min(5.0, (float) ($_POST['rating'] ?? 4.8)));
+        $reviewCount  = max(0, (int) ($_POST['review_count'] ?? 0));
+        $selectedCols = array_values(array_intersect(
+            array_map('strval', (array) ($_POST['collections'] ?? [])),
+            array_column($colList, 'slug')
+        ));
+        if (empty($selectedCols)) {
+            $selectedCols = [$colList[0]['slug'] ?? 'wellness'];
+        }
+        $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', $descText) ?: [])));
+
+        if ($name === '' || $slug === '') {
+            admin_flash('error', 'Product name and slug are required.');
+            admin_redirect($originalSlug !== '' ? 'products.php?edit=' . urlencode($originalSlug) : 'products.php?new=1');
+        }
+        if ($price <= 0) {
+            admin_flash('error', 'Price must be greater than zero.');
+            admin_redirect($originalSlug !== '' ? 'products.php?edit=' . urlencode($originalSlug) : 'products.php?new=1');
+        }
+
+        // Prevent duplicate slugs on create or rename.
+        foreach ($catalogue as $existing) {
+            if ($existing['slug'] === $slug && $existing['slug'] !== $originalSlug) {
+                admin_flash('error', "Another product already uses the slug '{$slug}'.");
+                admin_redirect($originalSlug !== '' ? 'products.php?edit=' . urlencode($originalSlug) : 'products.php?new=1');
+            }
+        }
+
+        // Upload any newly selected images (multiple supported).
+        $uploadResult = handle_product_image_uploads($slug, $name);
+        $newImages    = $uploadResult['images'];
+        foreach ($uploadResult['errors'] as $uploadErr) {
+            admin_flash('error', $uploadErr);
+        }
+
+        $updated = false;
+        if ($originalSlug !== '') {
+            $removeList  = array_map('strval', (array) ($_POST['remove_images'] ?? []));
+            $altMap      = (array) ($_POST['image_alts'] ?? []);
+            $primarySrc  = (string) ($_POST['primary_image'] ?? '');
+
+            foreach ($catalogue as &$p) {
+                if (($p['slug'] ?? '') === $originalSlug) {
+                    // Build kept existing images list.
+                    $keptImages = [];
+                    foreach ((array) ($p['images'] ?? []) as $idx => $img) {
+                        $src = (string) ($img['src'] ?? '');
+                        if ($src === '' || in_array($src, $removeList, true)) {
+                            // Remove uploaded file from disk when deleted.
+                            if (str_starts_with($src, 'assets/img/products/uploads/')) {
+                                $full = RIAGH_ROOT . '/' . $src;
+                                if (is_file($full)) {
+                                    @unlink($full);
+                                }
+                            }
+                            continue;
+                        }
+                        $alt = isset($altMap[$idx]) ? trim((string) $altMap[$idx]) : (string) ($img['alt'] ?? $name);
+                        $keptImages[] = [
+                            'src' => $src,
+                            'alt' => $alt !== '' ? $alt : $name,
+                        ];
+                    }
+
+                    $allImages = array_merge($keptImages, $newImages);
+                    if ($primarySrc !== '' && count($allImages) > 1) {
+                        usort($allImages, static function (array $a, array $b) use ($primarySrc): int {
+                            return ($a['src'] === $primarySrc ? -1 : 0) <=> ($b['src'] === $primarySrc ? -1 : 0);
+                        });
+                    }
+                    if (empty($allImages)) {
+                        $allImages = [
+                            ['src' => 'assets/img/collections/' . $selectedCols[0] . '.svg', 'alt' => $name],
+                        ];
+                    }
+
+                    $p['slug']              = $slug;
+                    $p['name']              = $name;
+                    $p['short_name']        = $shortName;
+                    $p['subtitle']          = $subtitle;
+                    $p['price']             = $price;
+                    $p['compare_at_price']  = $compareAt;
+                    $p['badge']             = $badge;
+                    $p['category']          = $category;
+                    $p['size']              = $size;
+                    $p['collections']       = $selectedCols;
+                    $p['featured']          = $featured;
+                    $p['is_bundle']         = $isBundle;
+                    $p['rating']            = $rating;
+                    $p['review_count']      = $reviewCount;
+                    $p['images']            = $allImages;
+                    $p['short_description'] = $shortDesc;
+                    if (!empty($paragraphs)) {
+                        $p['description'] = $paragraphs;
+                    }
+                    $p['ingredients']       = $ingredients;
+                    $updated = true;
+                    break;
+                }
+            }
+            unset($p);
+        }
+
+        if (!$updated) {
+            $initialImages = !empty($newImages)
+                ? $newImages
+                : [['src' => 'assets/img/collections/' . $selectedCols[0] . '.svg', 'alt' => $name]];
+
+            $catalogue[] = [
+                'slug'              => $slug,
+                'name'              => $name,
+                'short_name'        => $shortName,
+                'subtitle'          => $subtitle,
+                'price'             => $price,
+                'compare_at_price'  => $compareAt,
+                'badge'             => $badge,
+                'category'          => $category,
+                'collections'       => $selectedCols,
+                'featured'          => $featured,
+                'featured_rank'     => count($catalogue) + 1,
+                'is_bundle'         => $isBundle,
+                'rating'            => $rating,
+                'review_count'      => $reviewCount,
+                'art'               => 'pouch',
+                'art_tone'          => 'sage',
+                'size'              => $size,
+                'images'            => $initialImages,
+                'short_description' => $shortDesc,
+                'description'       => $paragraphs ?: [$shortDesc],
+                'benefits'          => [],
+                'how_to_use'        => [],
+                'ingredients'       => $ingredients,
+                'allergens'         => '',
+                'faqs'              => [],
+                'important'         => '',
+                'reviews'           => [],
+                'pairs_with'        => [],
+            ];
+        }
+
+        if (data_write('products.json', $catalogue)) {
+            $imgNote = !empty($newImages) ? ' (' . count($newImages) . ' image' . (count($newImages) === 1 ? '' : 's') . ' uploaded)' : '';
+            admin_flash('success', ($updated ? "Saved changes to '{$name}'" : "Added '{$name}' to the catalogue") . $imgNote . '.');
+            admin_redirect('products.php');
+        }
+        admin_flash('error', 'Could not write data/products.json. Check permissions.');
+        admin_redirect('products.php');
+    }
+}
+
+/* Edit / New form */
+$editSlug = isset($_GET['edit']) ? trim((string) $_GET['edit']) : '';
+$isNew    = isset($_GET['new']);
+if ($isNew || $editSlug !== '') {
+    $product = null;
+    if ($editSlug !== '') {
+        foreach ($catalogue as $p) {
+            if (($p['slug'] ?? '') === $editSlug) {
+                $product = $p;
+                break;
+            }
+        }
+    }
+    if ($editSlug !== '' && !$product) {
+        admin_flash('error', 'Product not found.');
+        admin_redirect('products.php');
+    }
+    $v = static fn(string $k, mixed $d = ''): mixed => $product[$k] ?? $d;
+    $descJoined = $product ? implode("\n\n", (array) ($product['description'] ?? [])) : '';
+    $selectedCols = $product ? (array) ($product['collections'] ?? []) : ['wellness'];
+
+    admin_header($product ? 'Edit ' . $product['name'] : 'Add product', 'products');
+    ?>
+    <div class="adm-head">
+      <div>
+        <p style="margin-bottom:6px"><a href="<?= e(admin_url('products.php')) ?>" class="muted" style="font-size:.86rem">← All products</a></p>
+        <h1><?= $product ? 'Edit ' . e($product['name']) : 'Add new product' ?></h1>
+      </div>
+      <?php if ($product): ?>
+        <a class="btn btn--outline" href="<?= e(store_url('product.php?slug=' . urlencode($product['slug']))) ?>" target="_blank" rel="noopener"><?= icon('arrow-up-right', 'icon-sm') ?> View on storefront</a>
+      <?php endif; ?>
+    </div>
+
+    <div class="card">
+      <div class="card__body">
+        <form method="post" enctype="multipart/form-data">
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="save">
+          <input type="hidden" name="original_slug" value="<?= e($product['slug'] ?? '') ?>">
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="pName">Product name *</label>
+              <input id="pName" type="text" name="name" value="<?= e((string) $v('name')) ?>" required>
+            </div>
+            <div class="field">
+              <label for="pShort">Short name</label>
+              <input id="pShort" type="text" name="short_name" value="<?= e((string) $v('short_name')) ?>">
+            </div>
+            <div class="field">
+              <label for="pSlug">URL slug *</label>
+              <input id="pSlug" type="text" name="slug" value="<?= e((string) $v('slug')) ?>" placeholder="auto-generated-from-name">
+              <span class="field__hint">Lowercase letters, numbers and hyphens.</span>
+            </div>
+            <div class="field">
+              <label for="pSubtitle">Subtitle</label>
+              <input id="pSubtitle" type="text" name="subtitle" value="<?= e((string) $v('subtitle')) ?>" placeholder="e.g. Daily gut &amp; glow drink · 30 servings">
+            </div>
+            <div class="field">
+              <label for="pPrice">Price (GH₵) *</label>
+              <input id="pPrice" type="number" step="0.01" min="1" name="price" value="<?= e((string) $v('price')) ?>" required>
+            </div>
+            <div class="field">
+              <label for="pCompare">Compare-at price (GH₵)</label>
+              <input id="pCompare" type="number" step="0.01" min="0" name="compare_at_price" value="<?= e((string) ($v('compare_at_price') ?? '')) ?>" placeholder="Leave blank if not on sale">
+            </div>
+            <div class="field">
+              <label for="pCategory">Category</label>
+              <input id="pCategory" type="text" name="category" value="<?= e((string) $v('category', 'Gut & Wellness')) ?>">
+            </div>
+            <div class="field">
+              <label for="pSize">Size / pack details</label>
+              <input id="pSize" type="text" name="size" value="<?= e((string) $v('size')) ?>" placeholder="e.g. 330g pouch · 30 servings">
+            </div>
+            <div class="field">
+              <label for="pBadge">Badge (optional)</label>
+              <input id="pBadge" type="text" name="badge" value="<?= e((string) ($v('badge') ?? '')) ?>" placeholder="e.g. Bestseller, New, Save 15%">
+            </div>
+            <div class="field">
+              <label>Collections</label>
+              <div class="check-row">
+                <?php foreach ($colList as $c): ?>
+                  <label class="check-item">
+                    <input type="checkbox" name="collections[]" value="<?= e($c['slug']) ?>"<?= in_array($c['slug'], $selectedCols, true) ? ' checked' : '' ?>>
+                    <span><?= e($c['name']) ?></span>
+                  </label>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pRating">Rating (0–5)</label>
+              <input id="pRating" type="number" step="0.1" min="0" max="5" name="rating" value="<?= e((string) $v('rating', 4.8)) ?>">
+            </div>
+            <div class="field">
+              <label for="pReviews">Review count</label>
+              <input id="pReviews" type="number" min="0" name="review_count" value="<?= e((string) $v('review_count', 0)) ?>">
+            </div>
+            <div class="field field--full">
+              <div class="check-row">
+                <label class="check-item">
+                  <input type="checkbox" name="featured" value="1"<?= !empty($v('featured', false)) ? ' checked' : '' ?>>
+                  <span><strong>Featured</strong> (show on homepage bestsellers)</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="is_bundle" value="1"<?= !empty($v('is_bundle', false)) ? ' checked' : '' ?>>
+                  <span><strong>Bundle</strong></span>
+                </label>
+              </div>
+            </div>
+            <div class="field field--full">
+              <label for="pImages">Product images</label>
+              <?php if ($product && !empty($product['images'])): ?>
+                <div class="img-gallery">
+                  <?php foreach ((array) $product['images'] as $idx => $img):
+                      $src = (string) ($img['src'] ?? '');
+                      $alt = (string) ($img['alt'] ?? '');
+                      $isFirst = $idx === 0; ?>
+                    <div class="img-tile<?= $isFirst ? ' is-primary' : '' ?>">
+                      <div class="img-tile__media">
+                        <img src="<?= e(store_url($src)) ?>" alt="<?= e($alt) ?>" loading="lazy">
+                        <?php if ($isFirst): ?><span class="img-tile__badge">Primary</span><?php endif; ?>
+                      </div>
+                      <div class="img-tile__body">
+                        <input type="text" name="image_alts[<?= (int) $idx ?>]" value="<?= e($alt) ?>" placeholder="Alt text">
+                        <div class="img-tile__controls">
+                          <label class="check-item" style="font-size:.76rem">
+                            <input type="radio" name="primary_image" value="<?= e($src) ?>"<?= $isFirst ? ' checked' : '' ?>>
+                            <span>Primary</span>
+                          </label>
+                          <label class="check-item" style="font-size:.76rem;color:var(--danger)">
+                            <input type="checkbox" name="remove_images[]" value="<?= e($src) ?>">
+                            <span>Remove</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
+
+              <div class="upload-zone" id="uploadZone">
+                <input id="pImages" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                <span class="field__hint">Select one or multiple images (JPG, PNG, WEBP, GIF — max 5 MB each). Saved to <code>assets/img/products/uploads/</code>.</span>
+                <div class="preview-strip" id="uploadPreview" hidden></div>
+              </div>
+            </div>
+
+            <div class="field field--full">
+              <label for="pShortDesc">Short description</label>
+              <textarea id="pShortDesc" name="short_description" style="min-height:74px"><?= e((string) $v('short_description')) ?></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="pDesc">Full description</label>
+              <textarea id="pDesc" name="description" style="min-height:130px"><?= e($descJoined) ?></textarea>
+              <span class="field__hint">Separate paragraphs with a blank line.</span>
+            </div>
+            <div class="field field--full">
+              <label for="pIng">Ingredients</label>
+              <textarea id="pIng" name="ingredients" style="min-height:80px"><?= e((string) $v('ingredients')) ?></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a class="btn btn--outline" href="<?= e(admin_url('products.php')) ?>">Cancel</a>
+            <button class="btn btn--primary" type="submit"><?= $product ? 'Save changes' : 'Create product' ?></button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script>
+    (() => {
+      const input = document.getElementById('pImages');
+      const strip = document.getElementById('uploadPreview');
+      if (!input || !strip) return;
+      input.addEventListener('change', () => {
+        strip.innerHTML = '';
+        const files = Array.from(input.files || []);
+        if (!files.length) { strip.hidden = true; return; }
+        strip.hidden = false;
+        files.forEach((file) => {
+          if (!file.type.startsWith('image/')) return;
+          const img = document.createElement('img');
+          img.alt = file.name;
+          img.title = file.name;
+          img.src = URL.createObjectURL(file);
+          img.onload = () => URL.revokeObjectURL(img.src);
+          strip.appendChild(img);
+        });
+      });
+    })();
+    </script>
+    <?php
+    admin_footer();
+    exit;
+}
+
+/* Catalogue list */
+admin_header('Products', 'products');
+?>
+<div class="adm-head">
+  <div>
+    <h1>Products</h1>
+    <p class="adm-head__sub"><?= count($catalogue) ?> products in <code>data/products.json</code>.</p>
+  </div>
+  <div class="adm-head__actions">
+    <a class="btn btn--primary" href="<?= e(admin_url('products.php?new=1')) ?>"><?= icon('plus', 'icon-sm') ?> Add product</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="adm-table adm-table--cards">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th class="cell-num">Price</th>
+          <th>Featured</th>
+          <th>Rating</th>
+          <th class="cell-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($catalogue as $p):
+            $imgSrc = $p['images'][0]['src'] ?? ''; ?>
+          <tr>
+            <td class="cell-primary">
+              <div class="prod-cell">
+                <?php if ($imgSrc !== ''): ?>
+                  <img class="prod-thumb" src="<?= e(store_url($imgSrc)) ?>" alt="" width="44" height="54">
+                <?php endif; ?>
+                <div>
+                  <strong><?= e($p['name'] ?? '') ?></strong>
+                  <small><?= e($p['size'] ?? ($p['subtitle'] ?? '')) ?></small>
+                </div>
+              </div>
+            </td>
+            <td data-label="Category">
+              <div>
+                <?= e($p['category'] ?? '') ?>
+                <?php if (!empty($p['badge'])): ?>
+                  <div style="margin-top:3px"><span class="pill pill--olive"><?= e($p['badge']) ?></span></div>
+                <?php endif; ?>
+              </div>
+            </td>
+            <td class="cell-num" data-label="Price">
+              <div>
+                <strong><?= e(money((float) ($p['price'] ?? 0))) ?></strong>
+                <?php if (!empty($p['compare_at_price'])): ?>
+                  <div class="muted" style="text-decoration:line-through;font-size:.76rem"><?= e(money((float) $p['compare_at_price'])) ?></div>
+                <?php endif; ?>
+              </div>
+            </td>
+            <td data-label="Featured">
+              <form method="post" style="display:inline">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="toggle_featured">
+                <input type="hidden" name="slug" value="<?= e($p['slug'] ?? '') ?>">
+                <button type="submit" class="pill pill--<?= !empty($p['featured']) ? 'green' : 'muted' ?>" title="Click to toggle">
+                  <?= !empty($p['featured']) ? 'Featured' : 'Standard' ?>
+                </button>
+              </form>
+            </td>
+            <td class="muted" data-label="Rating"><?= e(number_format((float) ($p['rating'] ?? 0), 1)) ?> ★ (<?= (int) ($p['review_count'] ?? 0) ?>)</td>
+            <td class="cell-actions">
+              <div style="display:inline-flex;gap:6px">
+                <a class="btn btn--outline btn--sm" href="<?= e(admin_url('products.php?edit=' . urlencode($p['slug'] ?? ''))) ?>">Edit</a>
+                <form method="post" style="display:inline" onsubmit="return confirm('Delete <?= e($p['name'] ?? 'this product') ?>?');">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="slug" value="<?= e($p['slug'] ?? '') ?>">
+                  <button class="btn btn--danger btn--sm" type="submit" aria-label="Delete"><?= icon('trash', 'icon-xs') ?></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<?php admin_footer(); ?>

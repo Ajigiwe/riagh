@@ -1,0 +1,15 @@
+{
+    "enabled": true,
+    "id": "welcome-1",
+    "eyebrow": "Hello",
+    "title": "Start your daily ritual",
+    "body": "Small-batch gut, skin and feminine care crafted in Accra. Enjoy 10% off your first order with the code below.",
+    "coupon_code": "RIAGH10",
+    "cta_label": "Shop bestsellers",
+    "cta_url": "shop.php",
+    "dismiss_label": "Maybe later",
+    "delay_seconds": 3,
+    "show_once_days": 30,
+    "theme": "olive",
+    "image": "assets/img/popup/popup-20261221-201020-1c2955.jpg"
+}

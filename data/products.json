@@ -1,0 +1,516 @@
+[
+  {
+    "slug": "moringa-glow-daily-greens",
+    "name": "Moringa Glow Daily Greens",
+    "short_name": "Moringa Glow",
+    "subtitle": "Daily gut & glow drink · 30 servings",
+    "price": 320,
+    "compare_at_price": null,
+    "badge": "Bestseller",
+    "category": "Gut & Wellness",
+    "collections": ["wellness"],
+    "featured": true,
+    "featured_rank": 1,
+    "is_bundle": false,
+    "rating": 4.9,
+    "review_count": 84,
+    "art": "pouch",
+    "art_tone": "sage",
+    "size": "330g pouch · 30 servings",
+    "images": [
+      { "src": "assets/img/products/moringa-glow-daily-greens-1.svg", "alt": "Moringa Glow Daily Greens pouch with olive leaves on a sage arch backdrop" },
+      { "src": "assets/img/products/moringa-glow-daily-greens-2.svg", "alt": "Moringa Glow pouch on a warm sand background with a large sun motif" },
+      { "src": "assets/img/products/moringa-glow-daily-greens-3.svg", "alt": "Moringa Glow pouch surrounded by fresh leaves and a wooden scoop" }
+    ],
+    "short_description": "A bright, peach-forward daily greens drink built on Ghana-grown moringa, ginger and baobab — with prebiotic fibre and live cultures to support everyday digestion.",
+    "description": [
+      "Mornings set the tone. Moringa Glow is the small, pleasant ritual that helps yours start steady: one scoop stirred into cold water, a short pause, then on with your day.",
+      "We build every batch around ingredients we know well — moringa leaf from the Eastern Region, ginger from the forest belt and baobab fruit — with a gentle peach finish that makes it easy to keep going.",
+      "No chalky aftertaste. No long list of things you can't pronounce. Just a clean, food-first blend that supports your gut and your glow from the inside."
+    ],
+    "benefits": [
+      "Supports everyday digestion and regularity",
+      "Prebiotic fibre and live cultures for a happier gut",
+      "Moringa, ginger and baobab — familiar, food-first ingredients",
+      "Light peach flavour with no chalky aftertaste"
+    ],
+    "how_to_use": [
+      "Add one level scoop (11g) to 250ml of cold water.",
+      "Stir or shake until fully dissolved.",
+      "Drink once daily — chilled is best. Try it before breakfast."
+    ],
+    "ingredients": "Moringa leaf powder, baobab fruit powder, ginger root powder, peach juice powder, inulin (chicory root fibre), Lactobacillus blend (L. acidophilus, L. rhamnosus), natural peach flavour, ascorbic acid (vitamin C).",
+    "allergens": "Made in a facility that also handles tree nuts and soy.",
+    "faqs": [
+      { "q": "What does Moringa Glow taste like?", "a": "Soft peach and a little warm ginger, with the greens tucked underneath. Most people enjoy it in cold water; some like it over ice with a squeeze of lime." },
+      { "q": "When should I take it?", "a": "Any time of day works. We like it before breakfast, or mid-afternoon when you'd normally reach for something sweet." },
+      { "q": "Can I take it with other supplements or medication?", "a": "Please check with your pharmacist or doctor first. Moringa Glow is a food supplement and shouldn't replace prescribed medication." },
+      { "q": "Is it suitable for men too?", "a": "Absolutely. Moringa Glow is for any adult who wants to support their digestion and daily glow." }
+    ],
+    "important": "Food supplement. Not intended to diagnose, treat, cure or prevent any disease. Not suitable for children, or for people who are pregnant or breastfeeding. If you take medication or manage a health condition, speak with your healthcare professional first. Do not exceed the recommended daily serving.",
+    "reviews": [
+      { "name": "Ama K.", "location": "Osu, Accra", "rating": 5, "title": "The first supplement I've actually finished", "body": "I keep the pouch next to my kettle. Peach first, then the greens — and it's gentle on my stomach. Already on my second pouch." },
+      { "name": "Efua M.", "location": "East Legon", "rating": 5, "title": "Tastes like iced peach tea", "body": "I started with the mini pouch and loved it. My mornings feel a little more settled and I'm not rushing out without breakfast any more." },
+      { "name": "Kojo B.", "location": "Tema", "rating": 5, "title": "Bought it for my wife, now we share it", "body": "Clean taste, no chalky bits, and I can read every ingredient. We take it together before work." },
+      { "name": "Nana A.", "location": "Kumasi", "rating": 4, "title": "A new morning habit", "body": "Lovely flavour and it dissolves quickly. Mixing it with a little more water than suggested is my tip." }
+    ],
+    "pairs_with": ["moringa-glow-mini", "radiant-ritual-set", "daily-glow-bundle"]
+  },
+  {
+    "slug": "moringa-glow-mini",
+    "name": "Moringa Glow Mini",
+    "short_name": "Moringa Glow Mini",
+    "subtitle": "Trial pouch · 5 servings",
+    "price": 45,
+    "compare_at_price": null,
+    "badge": "Try me",
+    "category": "Gut & Wellness",
+    "collections": ["wellness"],
+    "featured": false,
+    "featured_rank": 6,
+    "is_bundle": false,
+    "rating": 4.8,
+    "review_count": 31,
+    "art": "pouch-mini",
+    "art_tone": "sand",
+    "size": "55g pouch · 5 servings",
+    "images": [
+      { "src": "assets/img/products/moringa-glow-mini-1.svg", "alt": "Moringa Glow Mini trial pouch on a sand-coloured arch backdrop" },
+      { "src": "assets/img/products/moringa-glow-mini-2.svg", "alt": "Moringa Glow Mini pouch with a glass of water and olive sprigs" },
+      { "src": "assets/img/products/moringa-glow-mini-3.svg", "alt": "Moringa Glow Mini pouch lying beside fresh leaves" }
+    ],
+    "short_description": "Five mornings to see how Moringa Glow fits into your day. The same food-first blend, in a pocket-sized trial pouch.",
+    "description": [
+      "Not sure where to start? This is your five-day introduction to Moringa Glow Daily Greens — enough for one scoop every morning, with room in your bag or desk drawer.",
+      "Same blend, same peach-forward taste, smaller pouch. Once you're hooked, the full 30-serving pouch is waiting for you."
+    ],
+    "benefits": [
+      "Try the full Moringa Glow blend for five mornings",
+      "Pocket-sized for travel, work or the gym bag",
+      "Same prebiotic and live-culture blend as the full pouch"
+    ],
+    "how_to_use": [
+      "Add one level scoop (11g) to 250ml of cold water.",
+      "Stir or shake until fully dissolved.",
+      "Drink once daily — chilled is best."
+    ],
+    "ingredients": "Moringa leaf powder, baobab fruit powder, ginger root powder, peach juice powder, inulin (chicory root fibre), Lactobacillus blend (L. acidophilus, L. rhamnosus), natural peach flavour, ascorbic acid (vitamin C).",
+    "allergens": "Made in a facility that also handles tree nuts and soy.",
+    "faqs": [
+      { "q": "How many servings are in the Mini?", "a": "Five servings, each with the same 11g scoop as the full-size pouch." },
+      { "q": "What if I don't like it?", "a": "We'd love to hear why. Unopened pouches can be returned within 7 days — see our returns policy for details." }
+    ],
+    "important": "Food supplement. Not intended to diagnose, treat, cure or prevent any disease. Not suitable for children, or for people who are pregnant or breastfeeding. If you take medication or manage a health condition, speak with your healthcare professional first. Do not exceed the recommended daily serving.",
+    "reviews": [
+      { "name": "Adjoa F.", "location": "Spintex", "rating": 5, "title": "Perfect way to try it", "body": "Five days was just enough to know I wanted the big pouch. Tastes like peach iced tea." },
+      { "name": "Yaa S.", "location": "Cape Coast", "rating": 5, "title": "Lives in my handbag", "body": "I take it to work with me. One scoop at my desk and I'm set for the morning." }
+    ],
+    "pairs_with": ["moringa-glow-daily-greens", "inside-out-bundle"]
+  },
+  {
+    "slug": "radiant-ritual-set",
+    "name": "Radiant Ritual Set",
+    "short_name": "Radiant Ritual Set",
+    "subtitle": "3-step glow ritual · cleanse, treat, seal",
+    "price": 260,
+    "compare_at_price": null,
+    "badge": "Set of 3",
+    "category": "Skin & Body",
+    "collections": ["skin"],
+    "featured": true,
+    "featured_rank": 2,
+    "is_bundle": false,
+    "rating": 4.8,
+    "review_count": 57,
+    "art": "set3",
+    "art_tone": "sage",
+    "size": "Cleanser 150ml · Serum 30ml · Moisturiser 50ml",
+    "images": [
+      { "src": "assets/img/products/radiant-ritual-set-1.svg", "alt": "Radiant Ritual Set with cleanser, serum and moisturiser on an olive pedestal" },
+      { "src": "assets/img/products/radiant-ritual-set-2.svg", "alt": "Radiant Ritual Set arranged against a warm sand backdrop" },
+      { "src": "assets/img/products/radiant-ritual-set-3.svg", "alt": "Radiant Ritual Set with botanical leaves and a drop of serum" }
+    ],
+    "short_description": "A complete morning-and-evening skin ritual: a gentle gel cleanser, a niacinamide-and-hibiscus serum, and a whipped shea moisturiser — made to work together.",
+    "description": [
+      "Three steps, nothing extra. The Radiant Ritual Set brings together everything your skin needs to cleanse, treat and seal in moisture — with formulas designed to layer beautifully and never feel heavy.",
+      "The Gentle Clarity Cleanser lifts the day without leaving skin tight. Sunrise Glow Serum pairs 5% niacinamide with hibiscus extract to help skin look brighter and more even over time. Shea Dew Moisturiser finishes with whipped raw shea and glycerin for a soft, cushioned finish.",
+      "Fragrance-light, gentle, and made for real routines — morning and night."
+    ],
+    "includes": [
+      { "name": "Gentle Clarity Cleanser", "size": "150ml", "note": "A low-foam gel that lifts the day without leaving skin tight." },
+      { "name": "Sunrise Glow Serum", "size": "30ml", "note": "5% niacinamide with hibiscus extract for a more even-looking complexion." },
+      { "name": "Shea Dew Moisturiser", "size": "50ml", "note": "Whipped raw shea and glycerin for soft, comfortable skin." }
+    ],
+    "benefits": [
+      "Cleanses without stripping or squeaking",
+      "Helps skin look brighter and more even over time",
+      "Cushiony, non-greasy moisture that layers well",
+      "Fragrance-light and suitable for most skin types"
+    ],
+    "how_to_use": [
+      "Cleanse: massage a coin-sized amount onto damp skin, morning and evening, then rinse with lukewarm water.",
+      "Treat: press 3–4 drops of serum into slightly damp skin. Start with evenings only if your skin is easily sensitised.",
+      "Seal: smooth a pea-sized amount of moisturiser over face and neck. In the morning, always finish with sunscreen.",
+      "Patch test on your inner arm before first use."
+    ],
+    "ingredients": "Cleanser: Aqua, coco-glucoside, glycerin, panthenol, sodium cocoyl glutamate, sodium benzoate, citric acid. Serum: Aqua, niacinamide, glycerin, hibiscus sabdariffa flower extract, sodium hyaluronate, panthenol, xanthan gum, ethylhexylglycerin, phenoxyethanol. Moisturiser: Aqua, butyrospermum parkii (shea) butter, glycerin, cetearyl alcohol, glyceryl stearate, sodium hyaluronate, tocopherol, ethylhexylglycerin, phenoxyethanol.",
+    "allergens": "Contains shea (tree nut) in the moisturiser.",
+    "faqs": [
+      { "q": "Can I use the set if I have oily skin?", "a": "Yes. The moisturiser is rich but cushions quickly; use a lighter layer in the morning and a fuller one at night." },
+      { "q": "Should I use sunscreen with the serum?", "a": "Yes. Niacinamide is gentle, but skin that is working on an uneven-looking tone is best protected with daily sunscreen." },
+      { "q": "How long will the set last?", "a": "With once- or twice-daily use, most people get around 8–10 weeks from the cleanser and 10–12 weeks from the serum and moisturiser." },
+      { "q": "Is it suitable during pregnancy?", "a": "The formulas are fragrance-light and gentle. If you are pregnant or breastfeeding, check the full ingredient list with your healthcare professional." }
+    ],
+    "important": "For external use only. Patch test before first use. Avoid contact with eyes; rinse well if contact occurs. Stop use if irritation occurs. Sunscreen is recommended alongside any routine that targets uneven-looking tone.",
+    "reviews": [
+      { "name": "Akosua D.", "location": "Labone, Accra", "rating": 5, "title": "My skin looks calmer and more even", "body": "The cleanser doesn't leave my face tight and the serum sits beautifully under sunscreen. Three weeks in, my skin looks calmer and more even." },
+      { "name": "Mabel T.", "location": "Takoradi", "rating": 5, "title": "The moisturiser is heavenly", "body": "So soft, not greasy at all. The set looks lovely on my shelf and the steps are easy to remember." },
+      { "name": "Selina A.", "location": "Cantonments, Accra", "rating": 4, "title": "Lovely, gentle routine", "body": "I use the serum only at night because my skin is sensitive and it's been absolutely fine. The cleanser is my favourite." }
+    ],
+    "pairs_with": ["moringa-glow-daily-greens", "shea-carrot-glow-bar", "daily-glow-bundle"]
+  },
+  {
+    "slug": "first-light-starter-set",
+    "name": "First Light Starter Set",
+    "short_name": "First Light Starter Set",
+    "subtitle": "Travel-size 3-step introduction",
+    "price": 140,
+    "compare_at_price": null,
+    "badge": "New here?",
+    "category": "Skin & Body",
+    "collections": ["skin"],
+    "featured": true,
+    "featured_rank": 4,
+    "is_bundle": false,
+    "rating": 4.7,
+    "review_count": 26,
+    "art": "set3mini",
+    "art_tone": "sand",
+    "size": "Cleanser 50ml · Serum 15ml · Moisturiser 25ml",
+    "images": [
+      { "src": "assets/img/products/first-light-starter-set-1.svg", "alt": "First Light Starter Set travel-size cleanser, serum and moisturiser in a tray" },
+      { "src": "assets/img/products/first-light-starter-set-2.svg", "alt": "First Light Starter Set on a warm sand background" },
+      { "src": "assets/img/products/first-light-starter-set-3.svg", "alt": "First Light Starter Set with a cotton pouch and leaves" }
+    ],
+    "short_description": "New to riagh? Start here. Our three core skin rituals in travel-friendly sizes, tucked into a reusable cotton drawstring pouch.",
+    "description": [
+      "A smaller way into the Radiant Ritual. First Light gives you roughly four weeks of our cleanser, serum and moisturiser in cabin-friendly sizes — ideal for testing the formulas or for keeping your ritual going while you travel.",
+      "Everything comes tucked inside a reusable cotton drawstring pouch that's handy for laundry, jewellery or your next weekend away."
+    ],
+    "includes": [
+      { "name": "Gentle Clarity Cleanser", "size": "50ml", "note": "Low-foam gel cleanser for morning and evening." },
+      { "name": "Sunrise Glow Serum", "size": "15ml", "note": "5% niacinamide with hibiscus extract." },
+      { "name": "Shea Dew Moisturiser", "size": "25ml", "note": "Whipped shea moisture for a soft finish." },
+      { "name": "Cotton drawstring pouch", "size": "One size", "note": "Reusable and machine washable." }
+    ],
+    "benefits": [
+      "About four weeks of the full three-step ritual",
+      "Cabin-friendly sizes for travel",
+      "A low-commitment way to try riagh skincare",
+      "Comes in a reusable cotton pouch"
+    ],
+    "how_to_use": [
+      "Cleanse morning and evening with a coin-sized amount, then rinse.",
+      "Press 3–4 drops of serum into damp skin.",
+      "Finish with a pea-sized amount of moisturiser, day and night.",
+      "Patch test before first use and wear sunscreen every morning."
+    ],
+    "ingredients": "See the Radiant Ritual Set for full ingredient lists — First Light contains the same three formulas in travel sizes.",
+    "allergens": "Contains shea (tree nut) in the moisturiser.",
+    "faqs": [
+      { "q": "How long does the Starter Set last?", "a": "Around four weeks with twice-daily use — enough to see how your skin responds before choosing full sizes." },
+      { "q": "Are the bottles refillable?", "a": "They're fully recyclable. We're working on a refill programme for the full sizes — join our newsletter to hear when it launches." },
+      { "q": "Can I take these in hand luggage?", "a": "Yes. All three sizes are within standard cabin liquid limits." }
+    ],
+    "important": "For external use only. Patch test before first use. Avoid contact with eyes; rinse well if contact occurs. Stop use if irritation occurs. Sunscreen is recommended alongside any routine that targets uneven-looking tone.",
+    "reviews": [
+      { "name": "Esi B.", "location": "Airport Residential, Accra", "rating": 5, "title": "Took it to London and back", "body": "The sizes are perfect for travel and my skin didn't complain once. I've just ordered the full set." },
+      { "name": "Priscilla O.", "location": "Tema", "rating": 5, "title": "Great first step", "body": "Bought it to see if the serum would suit my sensitive skin. Four weeks in and so far, so good." }
+    ],
+    "pairs_with": ["radiant-ritual-set", "reusable-cotton-cloths", "moringa-glow-mini"]
+  },
+  {
+    "slug": "shea-carrot-glow-bar",
+    "name": "Shea & Carrot Glow Bar",
+    "short_name": "Shea & Carrot Glow Bar",
+    "subtitle": "Hand-poured body soap · 140g",
+    "price": 95,
+    "compare_at_price": null,
+    "badge": "Hand-poured",
+    "category": "Skin & Body",
+    "collections": ["skin"],
+    "featured": false,
+    "featured_rank": 5,
+    "is_bundle": false,
+    "rating": 4.7,
+    "review_count": 19,
+    "art": "soap",
+    "art_tone": "clay",
+    "size": "140g bar · cold-processed",
+    "images": [
+      { "src": "assets/img/products/shea-carrot-glow-bar-1.svg", "alt": "Shea & Carrot Glow Bar on a stone soap dish with olive leaves" },
+      { "src": "assets/img/products/shea-carrot-glow-bar-2.svg", "alt": "Shea & Carrot Glow Bar wrapped in ivory paper on a clay backdrop" },
+      { "src": "assets/img/products/shea-carrot-glow-bar-3.svg", "alt": "Shea & Carrot Glow Bar with bubbles and botanical sprigs" }
+    ],
+    "short_description": "A cold-processed bar made with raw shea butter, carrot seed oil and a little sweet orange. Creamy lather, soft finish, kind to skin.",
+    "description": [
+      "Made by hand in small batches in Accra, this is the bar that turns a quick shower into a small pause. Raw shea butter and olive oil create a creamy, conditioning lather, while carrot seed oil brings a quiet, healthy-looking glow to the skin.",
+      "A touch of sweet orange lifts the scent without overpowering it. Each bar is cut by hand, so no two look exactly alike — and each one lasts for weeks when kept dry between uses."
+    ],
+    "benefits": [
+      "Cleanses gently without a squeaky, stripped feeling",
+      "Raw shea butter leaves skin soft and supple",
+      "Carrot seed oil brings a quiet, healthy-looking glow",
+      "Cold-processed in small batches in Accra"
+    ],
+    "how_to_use": [
+      "Lather between wet hands or on a soft cloth.",
+      "Massage over skin in gentle circles, then rinse well.",
+      "Store on a draining dish between uses so the bar stays firm and lasts longer."
+    ],
+    "ingredients": "Saponified shea butter, coconut oil, olive oil, sunflower oil, cocoa butter, carrot seed oil, sweet orange essential oil, kaolin clay, vitamin E.",
+    "allergens": "Contains shea (tree nut) and sweet orange essential oil. Not recommended for use on the face.",
+    "faqs": [
+      { "q": "Is this bar for face or body?", "a": "It's made for the body. For the face, we recommend the Gentle Clarity Cleanser from the Radiant Ritual Set." },
+      { "q": "Why does my bar look slightly different from the photo?", "a": "Every bar is poured and cut by hand, so size, swirl and colour vary a little from batch to batch. Same formula, same care." },
+      { "q": "How do I make it last longer?", "a": "Keep it on a draining soap dish away from direct running water. A dry bar lasts much longer than a soggy one." }
+    ],
+    "important": "For external use only. Avoid contact with eyes; rinse well if contact occurs. Discontinue if irritation occurs. Hand-cut bars vary slightly in weight and pattern. Keep out of reach of children.",
+    "reviews": [
+      { "name": "Abena P.", "location": "Dzorwulu, Accra", "rating": 5, "title": "My skin feels so soft", "body": "The lather is rich and creamy, and the citrus smell is subtle. I bought two more for gifts." },
+      { "name": "Kofi A.", "location": "Ho", "rating": 5, "title": "Better than body wash", "body": "I've switched completely. It doesn't leave my skin feeling tight and it lasted almost six weeks." }
+    ],
+    "pairs_with": ["radiant-ritual-set", "reusable-cotton-cloths", "first-light-starter-set"]
+  },
+  {
+    "slug": "reusable-cotton-cloths",
+    "name": "Reusable Cotton Cloths",
+    "short_name": "Reusable Cotton Cloths",
+    "subtitle": "Set of 24 · reusable & machine washable",
+    "price": 130,
+    "compare_at_price": null,
+    "badge": "Low waste",
+    "category": "Skin & Body",
+    "collections": ["skin"],
+    "featured": false,
+    "featured_rank": 7,
+    "is_bundle": false,
+    "rating": 4.7,
+    "review_count": 17,
+    "art": "cloths",
+    "art_tone": "sage",
+    "size": "24 cloths + mesh wash bag",
+    "images": [
+      { "src": "assets/img/products/reusable-cotton-cloths-1.svg", "alt": "Stack of reusable cotton cloths in cream and sage with a mesh wash bag" },
+      { "src": "assets/img/products/reusable-cotton-cloths-2.svg", "alt": "Reusable cotton cloths fanned out on a sand backdrop" },
+      { "src": "assets/img/products/reusable-cotton-cloths-3.svg", "alt": "Reusable cotton cloths with olive leaves and a glass jar" }
+    ],
+    "short_description": "Two dozen ultra-soft cotton squares for cleansing, toning and taking the day off — with a mesh wash bag, so nothing gets lost in the laundry.",
+    "description": [
+      "Soft, grippy and just the right size: our reusable cotton cloths are a simple, kinder swap for disposable pads and wipes. Use one with your cleanser, toner or a splash of warm water to remove the day.",
+      "The set includes 24 cloths and a zipped mesh wash bag. Use a fresh one each time, toss used ones in the bag, and wash at 30°C with the rest of your laundry."
+    ],
+    "benefits": [
+      "Soft enough for daily cleansing around the eyes",
+      "A simple swap for disposable pads and wipes",
+      "Includes a zipped mesh wash bag",
+      "Machine washable at 30°C"
+    ],
+    "how_to_use": [
+      "Dampen a fresh cloth with warm water or add your cleanser.",
+      "Sweep gently across the face and neck to cleanse or remove product.",
+      "Rinse after use and hang to air-dry.",
+      "Machine wash at 30°C in the mesh bag. Do not bleach or tumble dry."
+    ],
+    "ingredients": "GOTS-certified organic cotton (70%), bamboo viscose (30%). Mesh bag: recycled polyester.",
+    "allergens": "None known. Discontinue use if irritation occurs.",
+    "faqs": [
+      { "q": "Will they shrink?", "a": "They're pre-washed, so shrinkage is minimal. Wash at 30°C and air-dry to keep them at their best." },
+      { "q": "How many should I use per day?", "a": "We suggest one cloth per cleanse. With 24 in the set, that's plenty between laundry days." },
+      { "q": "Are they safe around the eyes?", "a": "Yes — the weave is very soft. Always use gentle pressure and avoid rubbing." }
+    ],
+    "important": "For external use only. Discontinue use if irritation occurs. Replace cloths when worn. Keep the mesh bag away from young children.",
+    "reviews": [
+      { "name": "Dede K.", "location": "Teshie, Accra", "rating": 5, "title": "So soft", "body": "Much gentler than the disposable pads I used before, and I love that nothing gets lost in the wash thanks to the bag." },
+      { "name": "Linda M.", "location": "Koforidua", "rating": 4, "title": "Good size and thickness", "body": "They hold up well after several washes. I'd love a larger set of 36, but 24 is a great start." }
+    ],
+    "pairs_with": ["radiant-ritual-set", "shea-carrot-glow-bar", "first-light-starter-set"]
+  },
+  {
+    "slug": "fresh-bloom-intimate-care-duo",
+    "name": "Fresh Bloom Intimate Care Duo",
+    "short_name": "Fresh Bloom Duo",
+    "subtitle": "Gentle daily wash + 5 botanical care pearls",
+    "price": 150,
+    "compare_at_price": null,
+    "badge": "pH-minded",
+    "category": "Feminine Care",
+    "collections": ["feminine"],
+    "featured": true,
+    "featured_rank": 3,
+    "is_bundle": false,
+    "rating": 4.8,
+    "review_count": 44,
+    "art": "duo",
+    "art_tone": "sand",
+    "size": "Wash 200ml · 5 care pearls with applicator",
+    "images": [
+      { "src": "assets/img/products/fresh-bloom-intimate-care-duo-1.svg", "alt": "Fresh Bloom Intimate Care Duo — gentle wash bottle and carton of care pearls" },
+      { "src": "assets/img/products/fresh-bloom-intimate-care-duo-2.svg", "alt": "Fresh Bloom wash and care pearls on a warm sand backdrop" },
+      { "src": "assets/img/products/fresh-bloom-intimate-care-duo-3.svg", "alt": "Fresh Bloom Intimate Care Duo with chamomile flowers and olive leaves" }
+    ],
+    "short_description": "A considered two-step ritual for everyday freshness: a gentle, pH-minded external wash and five soothing botanical care pearls with a smooth applicator.",
+    "description": [
+      "The intimate area deserves the same care and thought as the rest of your skin — and a little less fuss. Fresh Bloom pairs a low-foam daily wash with five soft botanical pearls for a simple, comfortable routine.",
+      "The wash uses mild, plant-derived cleansers and lactic acid to help maintain a natural, slightly acidic pH, with chamomile and aloe to leave skin feeling calm. The pearls are smooth, easy to use and designed to support everyday comfort.",
+      "Fragrance-light, pH-minded and made to be kind to delicate skin."
+    ],
+    "benefits": [
+      "Gently cleanses without disturbing your natural pH",
+      "Chamomile and aloe help soothe delicate skin",
+      "Simple, fragrance-light formulas made for everyday comfort",
+      "Compact enough for travel or your gym bag"
+    ],
+    "how_to_use": [
+      "Wash: wet the external area with warm water, apply a small amount and rinse thoroughly. Use once daily.",
+      "Pearls: follow the instructions inside the pack. Use one pearl when needed, at a quiet moment in the evening.",
+      "Store both in a cool, dry place away from direct sunlight."
+    ],
+    "ingredients": "Wash: Aqua, coco-glucoside, lactic acid, glycerin, aloe barbadensis leaf juice, chamomilla recutita flower extract, sodium benzoate, potassium sorbate, citric acid. Pearls: see pack for full ingredients.",
+    "allergens": "Contains chamomile (may cause reactions in people sensitive to the daisy family).",
+    "faqs": [
+      { "q": "Is the wash suitable for daily use?", "a": "Yes. It's gentle enough for once-daily external use. If you feel any dryness or irritation, reduce how often you use it." },
+      { "q": "Can I use Fresh Bloom during my period?", "a": "The wash is fine for external cleansing during your period. If you use the pearls, follow the instructions on the pack and pause if you feel any discomfort." },
+      { "q": "Is this safe during pregnancy?", "a": "Please speak with your midwife or doctor before using any intimate care product during pregnancy or while breastfeeding." },
+      { "q": "Will it affect my natural scent?", "a": "It's designed to cleanse gently, not to mask. The formulas are fragrance-light to respect your natural pH." }
+    ],
+    "important": "For external use only — do not swallow. Do not use if you are pregnant, breastfeeding, or managing a health condition without speaking to your healthcare professional first. Stop use and seek advice if irritation or discomfort occurs. Keep out of reach of children. This is a cosmetic care product, not a medicine.",
+    "reviews": [
+      { "name": "Afia S.", "location": "Adenta, Accra", "rating": 5, "title": "Gentle and comfortable", "body": "The wash is mild and doesn't leave any dryness. I feel fresher and more confident through the day." },
+      { "name": "Gifty A.", "location": "Kumasi", "rating": 5, "title": "A thoughtful little ritual", "body": "Lovely packaging, clear instructions, and everything feels considered. Would buy again." },
+      { "name": "Naa L.", "location": "Takoradi", "rating": 4, "title": "Does what it says", "body": "Simple to use and gentle. The wash is my favourite part — a little goes a long way." }
+    ],
+    "pairs_with": ["inside-out-bundle", "moringa-glow-daily-greens", "shea-carrot-glow-bar"]
+  },
+  {
+    "slug": "daily-glow-bundle",
+    "name": "The Daily Glow Bundle",
+    "short_name": "Daily Glow Bundle",
+    "subtitle": "Moringa Glow + Radiant Ritual Set",
+    "price": 520,
+    "compare_at_price": 580,
+    "badge": "Save GH₵60",
+    "category": "Bundles & Gifts",
+    "collections": ["bundles"],
+    "featured": true,
+    "featured_rank": 10,
+    "is_bundle": true,
+    "rating": 4.9,
+    "review_count": 38,
+    "art": "bundle-glow",
+    "art_tone": "olive",
+    "size": "4 full-size rituals in one gift-ready box",
+    "images": [
+      { "src": "assets/img/products/daily-glow-bundle-1.svg", "alt": "The Daily Glow Bundle with Moringa Glow pouch and Radiant Ritual Set" },
+      { "src": "assets/img/products/daily-glow-bundle-2.svg", "alt": "The Daily Glow Bundle arranged on an olive backdrop" },
+      { "src": "assets/img/products/daily-glow-bundle-3.svg", "alt": "The Daily Glow Bundle wrapped with olive ribbon and a gift tag" }
+    ],
+    "short_description": "The inside-out glow routine: a 30-serving pouch of Moringa Glow Daily Greens paired with the three-step Radiant Ritual Set. Bought separately, GH₵580.",
+    "description": [
+      "The Daily Glow Bundle is our simplest answer to 'where do I start?' — the two rituals that work on your glow from the inside and out, paired together and wrapped by hand.",
+      "One scoop of Moringa Glow in cold water each morning; Gentle Clarity Cleanser, Sunrise Glow Serum and Shea Dew Moisturiser morning and night. Simple, steady, and easy to keep up with.",
+      "Bought separately, these four full-size rituals are GH₵580. Together, they're GH₵520 — a GH₵60 saving, wrapped in ivory paper with a hand-written note."
+    ],
+    "includes": [
+      { "name": "Moringa Glow Daily Greens", "size": "330g · 30 servings", "note": "Peach-forward daily greens drink for gut and glow." },
+      { "name": "Gentle Clarity Cleanser", "size": "150ml", "note": "Low-foam gel cleanser for morning and evening." },
+      { "name": "Sunrise Glow Serum", "size": "30ml", "note": "5% niacinamide with hibiscus extract." },
+      { "name": "Shea Dew Moisturiser", "size": "50ml", "note": "Whipped raw shea for soft, comfortable skin." }
+    ],
+    "benefits": [
+      "Four full-size rituals, one GH₵60 saving",
+      "A complete inside-out routine with no guesswork",
+      "Wrapped by hand with a hand-written gift note",
+      "Free delivery on this bundle (GH₵500+)"
+    ],
+    "how_to_use": [
+      "Morning: stir one scoop of Moringa Glow into 250ml of cold water.",
+      "Cleanse with Gentle Clarity Cleanser, then press in 3–4 drops of Sunrise Glow Serum.",
+      "Seal with Shea Dew Moisturiser and finish with sunscreen.",
+      "Evening: repeat the three-step skin ritual. No second scoop needed."
+    ],
+    "ingredients": "See individual product pages for full ingredient lists.",
+    "allergens": "Moringa Glow is made in a facility that handles tree nuts and soy. Shea Dew Moisturiser contains shea (tree nut).",
+    "faqs": [
+      { "q": "Can I send this as a gift?", "a": "Yes. Add your gift message at checkout and we'll write it on the note card. Prices are kept off the packing slip." },
+      { "q": "Does the bundle arrive assembled?", "a": "It arrives wrapped as one gift-ready box, with each full-size product in its own carton or pouch inside." },
+      { "q": "Can I swap an item in the bundle?", "a": "Not online, but message us on WhatsApp and we'll see what we can do." }
+    ],
+    "important": "Moringa Glow is a food supplement: not intended to diagnose, treat, cure or prevent any disease. Not suitable for children, or for people who are pregnant or breastfeeding. Skincare is for external use only — patch test first. See individual products for full information.",
+    "reviews": [
+      { "name": "Naa A.", "location": "East Legon, Accra", "rating": 5, "title": "The perfect reset", "body": "I bought this as a birthday gift for my sister and ended up ordering one for myself. Everything works together and the wrapping is beautiful." },
+      { "name": "Selorm K.", "location": "Ashaiman", "rating": 5, "title": "Worth every cedi", "body": "Four products, one box, and I saved GH₵60. My skin has never looked so even." }
+    ],
+    "pairs_with": ["reusable-cotton-cloths", "shea-carrot-glow-bar", "fresh-bloom-intimate-care-duo"]
+  },
+  {
+    "slug": "inside-out-bundle",
+    "name": "The Inside & Out Bundle",
+    "short_name": "Inside & Out Bundle",
+    "subtitle": "Moringa Glow + Fresh Bloom Duo",
+    "price": 420,
+    "compare_at_price": 470,
+    "badge": "Save GH₵50",
+    "category": "Bundles & Gifts",
+    "collections": ["bundles"],
+    "featured": false,
+    "featured_rank": 9,
+    "is_bundle": true,
+    "rating": 4.8,
+    "review_count": 22,
+    "art": "bundle-inside",
+    "art_tone": "clay",
+    "size": "Moringa Glow 30 servings + Fresh Bloom Duo",
+    "images": [
+      { "src": "assets/img/products/inside-out-bundle-1.svg", "alt": "The Inside & Out Bundle with Moringa Glow pouch and Fresh Bloom Duo" },
+      { "src": "assets/img/products/inside-out-bundle-2.svg", "alt": "The Inside & Out Bundle arranged on a warm clay backdrop" },
+      { "src": "assets/img/products/inside-out-bundle-3.svg", "alt": "The Inside & Out Bundle wrapped with olive ribbon and botanical sprigs" }
+    ],
+    "short_description": "Daily gut wellness paired with gentle feminine care. A simple, complete rhythm from the inside out — GH₵470 when bought separately.",
+    "description": [
+      "Two quiet essentials, paired. Moringa Glow supports your everyday digestion from the inside, while Fresh Bloom takes a gentle, pH-minded approach to daily feminine freshness.",
+      "Together they make a simple rhythm that covers how you feel on the inside and how you care for yourself on the outside — no complicated routines, just two small rituals a day.",
+      "Bought separately, the pair is GH₵470. Together, they're GH₵420 — a GH₵50 saving, wrapped in ivory paper with a hand-written note."
+    ],
+    "includes": [
+      { "name": "Moringa Glow Daily Greens", "size": "330g · 30 servings", "note": "Peach-forward daily greens drink for gut and glow." },
+      { "name": "Fresh Bloom Gentle Daily Wash", "size": "200ml", "note": "Low-foam, pH-minded external wash with chamomile and aloe." },
+      { "name": "Fresh Bloom Botanical Care Pearls", "size": "5 pearls + applicator", "note": "Smooth, easy-to-use pearls for everyday comfort." }
+    ],
+    "benefits": [
+      "Moringa Glow 30 servings + Fresh Bloom Duo in one box",
+      "A GH₵50 saving on two everyday rituals",
+      "Wrapped by hand with a hand-written gift note",
+      "Free delivery on this bundle (GH₵500+ after other items)"
+    ],
+    "how_to_use": [
+      "Morning: stir one scoop of Moringa Glow into 250ml of cold water.",
+      "Evening: cleanse externally with a small amount of Fresh Bloom wash and rinse well.",
+      "Use one care pearl when needed, following the instructions inside the pack.",
+      "Visit the individual product pages for full guidance and important information."
+    ],
+    "ingredients": "See individual product pages for full ingredient lists.",
+    "allergens": "Moringa Glow is made in a facility that handles tree nuts and soy. Fresh Bloom contains chamomile.",
+    "faqs": [
+      { "q": "Can I send this as a gift?", "a": "Yes. Add your gift message at checkout and we'll write it on the note card. Prices are kept off the packing slip." },
+      { "q": "Is this bundle suitable during pregnancy?", "a": "Moringa Glow is not recommended during pregnancy or breastfeeding. Please speak with your healthcare professional before using any of these products." },
+      { "q": "Does the bundle arrive assembled?", "a": "It arrives wrapped as one gift-ready box, with each full-size product inside." }
+    ],
+    "important": "Moringa Glow is a food supplement: not intended to diagnose, treat, cure or prevent any disease. Not suitable for children, or for people who are pregnant or breastfeeding. Fresh Bloom is for external use only. See individual products for full information.",
+    "reviews": [
+      { "name": "Efua O.", "location": "Osu, Accra", "rating": 5, "title": "A gentle reset", "body": "I bought this to build a simple routine and it's exactly that. Both feel gentle and considered." },
+      { "name": "Hawa M.", "location": "Tamale", "rating": 4, "title": "Lovely pair", "body": "The bundle arrived beautifully wrapped and I saved GH₵50. The mini pouch would make a nice add-on." }
+    ],
+    "pairs_with": ["moringa-glow-mini", "shea-carrot-glow-bar", "reusable-cotton-cloths"]
+  }
+]

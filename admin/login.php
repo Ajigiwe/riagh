@@ -1,0 +1,118 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/auth.php';
+
+if (admin_logged_in()) {
+    admin_redirect('index.php');
+}
+
+$isSetup = !admin_is_configured();
+$error   = '';
+$userVal = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_csrf(is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : null)) {
+        $error = 'Your session expired. Please refresh and try again.';
+    } elseif ($isSetup) {
+        $userVal = trim((string) ($_POST['username'] ?? ''));
+        $pass    = (string) ($_POST['password'] ?? '');
+        $confirm = (string) ($_POST['confirm'] ?? '');
+        if ($userVal === '' || strlen($userVal) < 3) {
+            $error = 'Choose a username of at least 3 characters.';
+        } elseif (strlen($pass) < 8) {
+            $error = 'Choose a password of at least 8 characters.';
+        } elseif ($pass !== $confirm) {
+            $error = 'Passwords do not match.';
+        } elseif (!admin_save_config($userVal, $pass)) {
+            $error = 'Could not save admin credentials. Check write permissions on storage/.';
+        } else {
+            session_regenerate_id(true);
+            $_SESSION['admin_auth'] = true;
+            $_SESSION['admin_user'] = $userVal;
+            admin_flash('success', 'Welcome to riagh Studio Admin. Your account has been created.');
+            admin_redirect('index.php');
+        }
+    } else {
+        $userVal = trim((string) ($_POST['username'] ?? ''));
+        $pass    = (string) ($_POST['password'] ?? '');
+        $cfg     = admin_load_config();
+        $fails   = (int) ($_SESSION['admin_login_fails'] ?? 0);
+        if ($fails >= 5) {
+            usleep(400000);
+        }
+        if ($cfg && hash_equals((string) $cfg['username'], $userVal) && password_verify($pass, (string) $cfg['password_hash'])) {
+            unset($_SESSION['admin_login_fails']);
+            session_regenerate_id(true);
+            $_SESSION['admin_auth'] = true;
+            $_SESSION['admin_user'] = $cfg['username'];
+            admin_redirect('index.php');
+        } else {
+            $_SESSION['admin_login_fails'] = $fails + 1;
+            $error = 'Invalid username or password.';
+        }
+    }
+}
+
+$cssFile = RIAGH_ROOT . '/admin/assets/admin.css';
+$cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><?= $isSetup ? 'Set up admin' : 'Sign in' ?> — riagh admin</title>
+  <link rel="icon" type="image/svg+xml" href="<?= e(store_url('assets/img/favicon.svg')) ?>">
+  <link rel="stylesheet" href="<?= e(admin_url('assets/admin.css?v=' . $cssVer)) ?>">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__brand">
+      <span class="auth-card__mark" aria-hidden="true"><?= icon('leaf', 'icon-sm') ?></span>
+      <span>riagh</span>
+    </div>
+    <h1><?= $isSetup ? 'Create admin account' : 'Studio Admin' ?></h1>
+    <p class="auth-card__sub">
+      <?= $isSetup
+          ? 'First-time setup: choose a username and password to protect your riagh dashboard.'
+          : 'Sign in to manage orders, products, messages and store settings.' ?>
+    </p>
+
+    <?php if ($error !== ''): ?>
+      <div class="adm-flash adm-flash--error" role="alert">
+        <?= icon('info', 'icon-sm') ?>
+        <span><?= e($error) ?></span>
+      </div>
+    <?php endif; ?>
+
+    <form method="post" autocomplete="on" style="display:flex;flex-direction:column;gap:14px">
+      <?= csrf_field() ?>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" value="<?= e($userVal) ?>" required autofocus autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required autocomplete="<?= $isSetup ? 'new-password' : 'current-password' ?>"<?= $isSetup ? ' minlength="8"' : '' ?>>
+        <?php if ($isSetup): ?>
+          <span class="field__hint">Minimum 8 characters. Stored hashed in <code>storage/admin.json</code>.</span>
+        <?php endif; ?>
+      </div>
+      <?php if ($isSetup): ?>
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" type="password" name="confirm" required autocomplete="new-password" minlength="8">
+        </div>
+      <?php endif; ?>
+      <button class="btn btn--primary btn--block" type="submit" style="margin-top:6px;padding:12px 18px">
+        <?= $isSetup ? 'Create account & enter dashboard' : 'Sign in' ?>
+      </button>
+    </form>
+
+    <div class="auth-card__foot">
+      <a href="<?= e(store_url('index.php')) ?>">← Back to storefront</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "region": "Greater Accra",
+    "stockists": [
+      { "name": "Adom Beauty Bar", "area": "Osu, Ako Adjei", "whatsapp": "233200000000", "tag": "Full range" },
+      { "name": "The Green Shelf", "area": "East Legon", "whatsapp": "233200000000", "tag": "Wellness & skin" },
+      { "name": "Kukua Concept Store", "area": "Labone", "whatsapp": "233200000000", "tag": "Full range" },
+      { "name": "Nsuo Wellness", "area": "Cantonments", "whatsapp": "233200000000", "tag": "Wellness & bundles" },
+      { "name": "Mama Ama's Apothecary", "area": "Spintex", "whatsapp": "233200000000", "tag": "Skin & body" }
+    ]
+  },
+  {
+    "region": "Ashanti",
+    "stockists": [
+      { "name": "Aseda Naturals", "area": "Adum, Kumasi", "whatsapp": "233200000000", "tag": "Full range" },
+      { "name": "Odo Skin Studio", "area": "Ahodwo, Kumasi", "whatsapp": "233200000000", "tag": "Skin & body" }
+    ]
+  },
+  {
+    "region": "Eastern",
+    "stockists": [
+      { "name": "Akuapem Roots", "area": "Aburi", "whatsapp": "233200000000", "tag": "Wellness" },
+      { "name": "Ohemaa Beauty", "area": "Koforidua", "whatsapp": "233200000000", "tag": "Skin & feminine care" }
+    ]
+  },
+  {
+    "region": "Western",
+    "stockists": [
+      { "name": "Coastal Glow", "area": "Takoradi", "whatsapp": "233200000000", "tag": "Full range" }
+    ]
+  },
+  {
+    "region": "Central",
+    "stockists": [
+      { "name": "Efua's Pantry", "area": "Cape Coast", "whatsapp": "233200000000", "tag": "Wellness & bundles" }
+    ]
+  },
+  {
+    "region": "Volta",
+    "stockists": [
+      { "name": "Ho Health & Beauty", "area": "Ho", "whatsapp": "233200000000", "tag": "Skin & feminine care" }
+    ]
+  },
+  {
+    "region": "Northern",
+    "stockists": [
+      { "name": "Tamale Wellness Hub", "area": "Tamale", "whatsapp": "233200000000", "tag": "Wellness & skin" }
+    ]
+  }
+]

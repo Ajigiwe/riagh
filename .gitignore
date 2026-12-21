@@ -1,0 +1,28 @@
+# Secrets & live server config
+deploy/config.php
+storage/admin.json
+storage/deploy.log
+storage/deploy.lock
+
+# Live runtime data (orders, messages, wholesale)
+storage/*.json
+!storage/.htaccess
+
+# Uploaded media (preserved across deploys)
+assets/img/products/uploads/*
+!assets/img/products/uploads/.gitkeep
+assets/img/popup/*
+!assets/img/popup/.gitkeep
+
+# Local reference/review assets (not needed on live site)
+assets/img/reference/
+opalco-co-site-review.md
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+.env

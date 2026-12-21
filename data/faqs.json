@@ -1,0 +1,70 @@
+[
+  {
+    "group": "Orders & delivery",
+    "items": [
+      {
+        "q": "When will my order be dispatched?",
+        "a": "We pack and dispatch orders every Monday, Wednesday and Friday. Orders placed before 10am on a dispatch day usually leave the studio the same day."
+      },
+      {
+        "q": "How long does delivery take, and what does it cost?",
+        "a": "Greater Accra orders arrive within 24–48 hours for GH₵30. Nationwide orders are sent by trusted courier and arrive in 2–4 working days for GH₵45. Free delivery applies to orders over GH₵500, and studio pick-up in Osu is always free."
+      },
+      {
+        "q": "How do I pay?",
+        "a": "This is our online showcase, so no payment is taken on the site. When you place an order here, our team confirms stock and sends a secure Mobile Money or card payment link on WhatsApp before dispatch."
+      },
+      {
+        "q": "Can I track my order?",
+        "a": "Yes. Once your parcel leaves the studio we send a tracking reference by WhatsApp or email. For rider deliveries in Accra, we share the rider's contact details on the day of delivery."
+      }
+    ]
+  },
+  {
+    "group": "Products & rituals",
+    "items": [
+      {
+        "q": "Are riagh products suitable for sensitive skin?",
+        "a": "Our skin and body formulas are fragrance-light and designed for most skin types, but every skin is different. Patch test a new product on a small area first, and stop if irritation occurs."
+      },
+      {
+        "q": "Can I use Moringa Glow while pregnant or breastfeeding?",
+        "a": "We don't recommend Moringa Glow during pregnancy or breastfeeding. Please speak with your healthcare professional before starting any supplement, especially if you take medication or manage a health condition."
+      },
+      {
+        "q": "How long will one pouch of Moringa Glow last?",
+        "a": "The full-size pouch holds 30 servings (one level scoop a day). The Mini holds 5 servings — a good way to try the blend before committing to a full pouch."
+      },
+      {
+        "q": "Are the bundles gift-ready?",
+        "a": "Every bundle is wrapped in ivory tissue paper with a hand-written note card and sealed with an olive sticker. Add your gift message at checkout and we'll write it for you."
+      }
+    ]
+  },
+  {
+    "group": "Wholesale & stockists",
+    "items": [
+      {
+        "q": "How do I become a riagh stockist?",
+        "a": "Start with the enquiry form on our Wholesale page or message us on WhatsApp. We'll send our current trade price list, minimum order quantities and lead times, usually within one working day."
+      },
+      {
+        "q": "Do you offer testers or shelf displays?",
+        "a": "Yes. Wholesale and Regional Partner tiers include a shelf talker, tester bar for the Shea & Carrot Glow Bar, and social assets for your shop's channels."
+      }
+    ]
+  },
+  {
+    "group": "Returns & support",
+    "items": [
+      {
+        "q": "What is your returns policy?",
+        "a": "Because our products are personal care and supplements, we can't accept opened or used items. If something arrives damaged or incorrect, message us within 48 hours of delivery with your order reference and a photo, and we'll make it right with a replacement or refund."
+      },
+      {
+        "q": "How do I reach a real person?",
+        "a": "Message us on WhatsApp at +233 20 000 0000 or email hello@riagh.com, Monday to Friday, 9am–5pm GMT. We usually reply within a few hours during working days."
+      }
+    ]
+  }
+]
