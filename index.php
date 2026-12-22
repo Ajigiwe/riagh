@@ -4,6 +4,8 @@ require __DIR__ . '/app/bootstrap.php';
 
 $stats    = catalogue_stats();
 $featured = featured_products(4);
+$core     = product_by_slug('detox-30-days') ?? product_by_slug('moringa-glow-daily-greens');
+$core7    = product_by_slug('detox-7-days');
 $moringa  = product_by_slug('moringa-glow-daily-greens');
 $bundles  = products_in_collection('bundles');
 $values   = [
@@ -43,90 +45,142 @@ foreach ($products as $p) {
 $reviewPool = array_slice($reviewPool, 0, 8);
 
 $pageTitle       = 'riagh — Rooted in Ghana. Made for your whole self.';
-$pageDescription = 'riagh is a small-batch Ghanaian wellness house blending gut, skin and feminine care rituals in Accra. Free delivery on orders over GH₵500.';
+$pageDescription = 'riagh is a small-batch Ghanaian women’s supplement shop blending daily gut, energy, skin and feminine wellness formulas in Accra. Free delivery on orders over GH₵500.';
 $pageKey         = 'home';
 $bodyClass       = 'page-home';
 render_partial('header');
 ?>
 
-<!-- ============================== HERO ============================== -->
-<section class="hero" aria-labelledby="heroTitle">
-  <div class="container hero__grid">
-    <div class="hero__copy">
-      <span class="hero__pill">
-        <span class="hero__pill-dot"><?= icon('leaf') ?></span>
-        Small-batch wellness · Accra, Ghana
-      </span>
-      <h1 id="heroTitle">
-        <span class="line"><span style="--d:80ms">Wellness,</span></span>
-        <span class="line"><span style="--d:220ms">rooted in</span></span>
-        <span class="line"><span style="--d:360ms"><em>who you are.</em></span></span>
-      </h1>
-      <p class="hero__lead">
-        From your morning glass to your evening cleanse, riagh makes gentle, food-first rituals for your gut, your skin and your whole self — blended in small batches here in Accra.
-      </p>
-      <div class="hero__ctas">
-        <a class="btn btn--primary btn--lg" href="#bestsellers">Shop bestsellers <?= icon('arrow-right', 'icon-xs') ?></a>
-        <a class="btn btn--outline btn--lg" href="<?= e(base_url('story.php')) ?>">Meet Rita, our founder</a>
-      </div>
-      <div class="hero__proof">
-        <div class="hero__rating">
-          <strong><?= e(number_format((float) $stats['average'], 1)) ?></strong>
-          <div>
-            <?= stars((float) $stats['average']) ?>
-            <small>from <?= (int) $stats['reviews'] ?> community reviews</small>
+<!-- ============================== HERO SLIDER ============================== -->
+<?php
+$heroSlides = array_values(array_filter(
+    (array) ($hero['slides'] ?? []),
+    static fn(array $s): bool => !empty($s['enabled']) && trim((string) ($s['image'] ?? '')) !== ''
+));
+if (empty($heroSlides)) {
+    $heroSlides[] = [
+        'eyebrow' => '',
+        'headline' => 'Wellness, rooted in',
+        'accent' => 'who you are.',
+        'lead' => 'Daily supplements crafted for women’s health — blended in Accra.',
+        'cta_label' => 'Shop bestsellers',
+        'cta_url' => '#bestsellers',
+        'secondary_label' => 'Meet Rita, our founder',
+        'secondary_url' => 'story.php',
+        'image' => 'assets/img/photos/hero.jpg',
+        'alt' => 'Ria Essentialsgh wellness portrait',
+    ];
+}
+$heroAutoplay  = !empty($hero['autoplay']) && count($heroSlides) > 1;
+$heroInterval  = max(3, min(20, (int) ($hero['interval_seconds'] ?? 6)));
+$resolveHeroUrl = static function (string $raw): string {
+    $raw = trim($raw);
+    if ($raw === '') return base_url('shop.php');
+    if (str_starts_with($raw, '#') || preg_match('#^https?://#i', $raw)) return $raw;
+    return base_url($raw);
+};
+?>
+<section
+  class="hero hero--slider"
+  aria-roledescription="carousel"
+  aria-label="Featured supplements"
+  data-hero-slider
+  data-autoplay="<?= $heroAutoplay ? '1' : '0' ?>"
+  data-interval="<?= $heroInterval ?>"
+>
+  <div class="hero-slider__viewport">
+    <?php foreach ($heroSlides as $i => $slide):
+        $isActive = $i === 0;
+        $ctaRaw   = (string) ($slide['cta_url'] ?? '');
+        $secRaw   = (string) ($slide['secondary_url'] ?? '');
+        $ctaExt   = (bool) preg_match('#^https?://#i', $ctaRaw);
+        $secExt   = (bool) preg_match('#^https?://#i', $secRaw);
+        $hTag     = $isActive ? 'h1' : 'h2';
+        ?>
+      <article
+        class="hero-slide<?= $isActive ? ' is-active' : '' ?>"
+        data-hero-slide="<?= $i ?>"
+        aria-hidden="<?= $isActive ? 'false' : 'true' ?>"
+      >
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <?php if (trim((string) ($slide['eyebrow'] ?? '')) !== ''): ?>
+              <p class="eyebrow"><?= e((string) $slide['eyebrow']) ?></p>
+            <?php endif; ?>
+            <<?= $hTag ?> class="hero-slide__title"<?= $isActive ? ' id="heroTitle"' : '' ?>>
+              <?= e((string) ($slide['headline'] ?? '')) ?>
+              <?php if (trim((string) ($slide['accent'] ?? '')) !== ''): ?>
+                <em><?= e((string) $slide['accent']) ?></em>
+              <?php endif; ?>
+            </<?= $hTag ?>>
+            <?php if (trim((string) ($slide['lead'] ?? '')) !== ''): ?>
+              <p class="hero__lead"><?= e((string) $slide['lead']) ?></p>
+            <?php endif; ?>
+            <div class="hero__ctas">
+              <?php if (trim((string) ($slide['cta_label'] ?? '')) !== ''): ?>
+                <a class="btn btn--primary btn--lg" href="<?= e($resolveHeroUrl($ctaRaw)) ?>"<?= $ctaExt ? ' target="_blank" rel="noopener"' : '' ?>>
+                  <?= e((string) $slide['cta_label']) ?> <?= icon('arrow-right', 'icon-xs') ?>
+                </a>
+              <?php endif; ?>
+              <?php if (trim((string) ($slide['secondary_label'] ?? '')) !== ''): ?>
+                <a class="btn btn--outline btn--lg" href="<?= e($resolveHeroUrl($secRaw)) ?>"<?= $secExt ? ' target="_blank" rel="noopener"' : '' ?>>
+                  <?= e((string) $slide['secondary_label']) ?>
+                </a>
+              <?php endif; ?>
+            </div>
+            <?php if ($i === 0): ?>
+              <div class="hero__proof">
+                <div class="hero__rating">
+                  <strong><?= e(number_format((float) $stats['average'], 1)) ?></strong>
+                  <div>
+                    <?= stars((float) $stats['average']) ?>
+                    <small>from <?= (int) $stats['reviews'] ?> community reviews</small>
+                  </div>
+                </div>
+              </div>
+            <?php endif; ?>
+          </div>
+
+          <div class="hero__visual">
+            <span class="hero__blob" aria-hidden="true"></span>
+            <div class="hero__arch">
+              <img
+                src="<?= e(base_url((string) $slide['image'])) ?>"
+                alt="<?= e((string) ($slide['alt'] ?? '')) ?>"
+                width="900"
+                height="1200"
+                <?= $isActive ? 'fetchpriority="high"' : 'loading="lazy"' ?>
+                style="width:100%;height:100%;object-fit:cover;object-position:center top"
+              >
+            </div>
+            <span class="hero__leaf" aria-hidden="true"><?= icon('leaf') ?></span>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="hero__visual">
-      <span class="hero__blob" aria-hidden="true"></span>
-      <div class="hero__arch">
-        <img src="<?= e(base_url('assets/img/art/hero.svg')) ?>" alt="Illustration of a Ghanaian woman cradling a bowl of moringa leaves, wrapped in an ivory and olive arch" width="900" height="1080" fetchpriority="high">
-      </div>
-
-      <div class="seal" aria-hidden="true">
-        <svg viewBox="0 0 120 120" focusable="false">
-          <defs>
-            <path id="sealPath" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/>
-          </defs>
-          <g class="seal__ring">
-            <text font-family="Karla, Arial, sans-serif" font-size="9.4" font-weight="700" letter-spacing="1.9" fill="#F6F1E6">
-              <textPath href="#sealPath" startOffset="0">SMALL BATCH · ACCRA · WHOLE SELF · </textPath>
-            </text>
-          </g>
-        </svg>
-        <span class="seal__center"><?= icon('leaf') ?></span>
-      </div>
-
-      <span class="hero__leaf" aria-hidden="true"><?= icon('leaf') ?></span>
-
-      <a class="hero-chip" href="<?= e(product_url($moringa)) ?>">
-        <span class="hero-chip__img">
-          <img src="<?= e(base_url($moringa['images'][0]['src'])) ?>" alt="" width="900" height="1100">
-        </span>
-        <span class="hero-chip__body">
-          <span class="hero-chip__eyebrow">Bestseller</span>
-          <span class="hero-chip__name">Moringa Glow</span>
-          <span class="hero-chip__meta"><strong><?= e(money((float) $moringa['price'])) ?></strong> · 30 servings</span>
-        </span>
-        <span class="hero-chip__arrow"><?= icon('arrow-up-right') ?></span>
-      </a>
-    </div>
+      </article>
+    <?php endforeach; ?>
   </div>
+
+  <?php if (count($heroSlides) > 1): ?>
+    <div class="container hero-slider__controls">
+      <div class="hero-slider__dots" role="tablist" aria-label="Choose slide">
+        <?php foreach ($heroSlides as $i => $slide): ?>
+          <button
+            class="hero-slider__dot<?= $i === 0 ? ' is-active' : '' ?>"
+            type="button"
+            role="tab"
+            aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"
+            aria-label="Go to slide <?= $i + 1 ?>"
+            data-hero-dot="<?= $i ?>"
+          ></button>
+        <?php endforeach; ?>
+      </div>
+      <div class="hero-slider__arrows">
+        <button class="hero-slider__arrow" type="button" data-hero-prev aria-label="Previous slide"><?= icon('arrow-left', 'icon-sm') ?></button>
+        <button class="hero-slider__arrow" type="button" data-hero-next aria-label="Next slide"><?= icon('arrow-right', 'icon-sm') ?></button>
+      </div>
+    </div>
+  <?php endif; ?>
 </section>
-
-<!-- ============================== VALUE MARQUEE ============================== -->
-<div class="value-marquee" aria-hidden="true">
-  <div class="value-marquee__track">
-    <?php for ($pass = 0; $pass < 2; $pass++): ?>
-      <?php foreach ($values as $value): ?>
-        <span class="value-marquee__item"><?= e($value) ?> <?= icon('leaf') ?></span>
-      <?php endforeach; ?>
-    <?php endfor; ?>
-  </div>
-</div>
 
 <!-- ============================== FEATURED ============================== -->
 <section class="section" id="bestsellers" aria-labelledby="featuredTitle">
@@ -136,7 +190,7 @@ render_partial('header');
         <p class="eyebrow">The shelf favourites</p>
         <h2 id="featuredTitle">The ones everyone <em>comes back for.</em></h2>
       </div>
-      <a class="text-link reveal" data-reveal href="<?= e(base_url('shop.php')) ?>" style="--reveal-delay:120ms">Shop all rituals <?= icon('arrow-right', 'icon-xs') ?></a>
+      <a class="text-link reveal" data-reveal href="<?= e(base_url('shop.php')) ?>" style="--reveal-delay:120ms">Shop all supplements <?= icon('arrow-right', 'icon-xs') ?></a>
     </div>
     <div class="product-grid">
       <?php foreach ($featured as $i => $product): ?>
@@ -166,25 +220,11 @@ render_partial('header');
       <p class="founder__quote">“I wanted products that felt like they belonged on my own shelf — honest, gentle, and unapologetically Ghanaian.”</p>
       <div class="founder__copy">
         <p>riagh began at Rita Asmah’s kitchen table in Accra, with a blender, a notebook and a simple question: why should looking after your whole self mean choosing between what works and what feels like home?</p>
-        <p>So she started with one ritual — Moringa Glow, built around moringa grown in Ghana’s Eastern Region — and grew the range slowly, one considered formula at a time. Every batch is still blended in small quantities, sealed by hand and checked before it leaves the studio.</p>
+        <p>So she started with one daily supplement — Moringa Glow, built around moringa grown in Ghana’s Eastern Region — and grew the range slowly, one considered formula at a time. Every batch is still blended in small quantities, sealed by hand and checked before it leaves the studio.</p>
       </div>
       <div class="founder__sign">
         <span class="founder__sign-name">Rita Asmah</span>
         <small>Founder &amp; formulator<br>riagh · Accra</small>
-      </div>
-      <div class="founder__stats">
-        <div class="stat">
-          <div class="stat__num" data-count="<?= (int) $stats['products'] ?>"><?= (int) $stats['products'] ?></div>
-          <div class="stat__label">small-batch formulas</div>
-        </div>
-        <div class="stat">
-          <div class="stat__num" data-count="<?= (int) $stats['reviews'] ?>"><?= (int) $stats['reviews'] ?></div>
-          <div class="stat__label">community reviews &amp; counting</div>
-        </div>
-        <div class="stat">
-          <div class="stat__num" data-count="4">4</div>
-          <div class="stat__label">collections for your whole self</div>
-        </div>
       </div>
       <p style="margin-top:22px"><a class="text-link" href="<?= e(base_url('story.php')) ?>">Read the riagh story <?= icon('arrow-right', 'icon-xs') ?></a></p>
     </div>
@@ -196,7 +236,7 @@ render_partial('header');
   <div class="container">
     <div class="section-head section-head--center">
       <div class="section-head__copy reveal" data-reveal>
-        <p class="eyebrow eyebrow--plain">Find your ritual</p>
+        <p class="eyebrow eyebrow--plain">Find your supplement</p>
         <h2 id="ritualTitle">Start where your body <em>is asking.</em></h2>
         <p class="lead" style="margin-top:10px">Four small collections, one idea: care that meets you where you are — inside and out.</p>
       </div>
@@ -241,36 +281,41 @@ render_partial('header');
   </div>
 </section>
 
-<!-- ============================== MORINGA SPOTLIGHT ============================== -->
-<section class="section section--olive spotlight" id="moringa" aria-labelledby="spotlightTitle">
+<!-- ============================== CORE PRODUCT SPOTLIGHT ============================== -->
+<section class="section section--olive spotlight" id="detox" aria-labelledby="spotlightTitle">
   <div class="container spotlight__grid">
     <div class="spotlight__visual reveal reveal--left" data-reveal>
       <div class="spotlight__frame">
-        <img src="<?= e(base_url($moringa['images'][2]['src'])) ?>" alt="<?= e($moringa['images'][2]['alt']) ?>" width="900" height="1100" loading="lazy">
+        <img src="<?= e(base_url($core['images'][0]['src'])) ?>" alt="<?= e($core['images'][0]['alt']) ?>" width="900" height="1100" loading="lazy" style="width:100%;height:100%;object-fit:cover">
       </div>
+      <?php if (!empty($core['images'][1]['src'])): ?>
+        <div class="spotlight__inset" aria-hidden="true">
+          <img src="<?= e(base_url($core['images'][1]['src'])) ?>" alt="" width="360" height="440" loading="lazy">
+        </div>
+      <?php endif; ?>
       <div class="spotlight__stamp" aria-hidden="true">
-        <span><strong>30</strong><small>servings</small></span>
+        <span><strong>30</strong><small>days</small></span>
       </div>
     </div>
     <div class="spotlight__body reveal reveal--right" data-reveal style="--reveal-delay:100ms">
-      <p class="eyebrow eyebrow--light">The daily non-negotiable</p>
-      <h2 id="spotlightTitle">Moringa Glow, <em>your new morning ritual.</em></h2>
-      <p><?= e($moringa['short_description']) ?></p>
+      <p class="eyebrow eyebrow--light">Our core product · 100% natural organic</p>
+      <h2 id="spotlightTitle">Detox 30 Days, <em>restore, balance &amp; feel light.</em></h2>
+      <p><?= e($core['short_description']) ?></p>
       <ul class="spotlight__list">
-        <?php foreach ($moringa['benefits'] as $benefit): ?>
+        <?php foreach ($core['benefits'] as $benefit): ?>
           <li><?= icon('check') ?><span><?= e($benefit) ?></span></li>
         <?php endforeach; ?>
       </ul>
       <div class="spotlight__buy">
         <div class="spotlight__price">
-          <strong><?= e(money((float) $moringa['price'])) ?></strong>
-          <small><?= e($moringa['size']) ?></small>
+          <strong><?= e(money((float) $core['price'])) ?></strong>
+          <small><?= e($core['size']) ?></small>
         </div>
         <form class="spotlight__form" method="post" action="<?= e(base_url('cart.php')) ?>" data-add-form>
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="add">
-          <input type="hidden" name="slug" value="<?= e($moringa['slug']) ?>">
-          <input type="hidden" name="return" value="index.php#moringa">
+          <input type="hidden" name="slug" value="<?= e($core['slug']) ?>">
+          <input type="hidden" name="return" value="index.php#detox">
           <div class="qty" data-qty data-min="1" data-max="20">
             <button class="qty__btn" type="button" data-qty-btn="-1" aria-label="Decrease quantity"><?= icon('minus', 'icon-xs') ?></button>
             <label class="sr-only" for="spotQty">Quantity</label>
@@ -281,11 +326,16 @@ render_partial('header');
         </form>
       </div>
       <div class="spotlight__stats">
-        <div class="spotlight__stat"><strong><?= e(number_format((float) $moringa['rating'], 1)) ?> ★</strong><span>average rating</span></div>
-        <div class="spotlight__stat"><strong><?= (int) $moringa['review_count'] ?></strong><span>glowing reviews</span></div>
-        <div class="spotlight__stat"><strong>1 scoop</strong><span>in 250ml cold water</span></div>
+        <div class="spotlight__stat"><strong><?= e(number_format((float) $core['rating'], 1)) ?> ★</strong><span>average rating</span></div>
+        <div class="spotlight__stat"><strong><?= (int) $core['review_count'] ?></strong><span>happy customers</span></div>
+        <div class="spotlight__stat"><strong>100%</strong><span>natural &amp; organic</span></div>
       </div>
-      <p style="margin-top:22px"><a class="text-link" style="color:var(--ivory)" href="<?= e(product_url($moringa)) ?>">See the full ritual <?= icon('arrow-right', 'icon-xs') ?></a></p>
+      <p style="margin-top:22px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
+        <a class="text-link" style="color:var(--ivory)" href="<?= e(product_url($core)) ?>">View 30-day details <?= icon('arrow-right', 'icon-xs') ?></a>
+        <?php if ($core7): ?>
+          <a class="text-link" style="color:var(--olive-200)" href="<?= e(product_url($core7)) ?>">Also in 7-day starter (<?= e(money((float) $core7['price'])) ?>) <?= icon('arrow-right', 'icon-xs') ?></a>
+        <?php endif; ?>
+      </p>
     </div>
   </div>
 </section>
@@ -297,7 +347,7 @@ render_partial('header');
       <div class="section-head__copy reveal" data-reveal>
         <p class="eyebrow eyebrow--plain">Bundles &amp; gifts</p>
         <h2 id="bundlesTitle">Better together, <em>wrapped with care.</em></h2>
-        <p class="lead" style="margin-top:10px">Our best-loved rituals paired up and priced a little kinder. Every bundle arrives wrapped in ivory paper with a hand-written note.</p>
+        <p class="lead" style="margin-top:10px">Our best-loved women’s supplements paired up and priced a little kinder — made to build lasting daily habits.</p>
       </div>
     </div>
     <div class="bundle-grid">
@@ -424,9 +474,9 @@ render_partial('header');
   <div class="container">
     <div class="newsletter reveal reveal--scale" data-reveal>
       <div class="newsletter__copy">
-        <p class="eyebrow">The Sunday ritual</p>
+        <p class="eyebrow">The Sunday note</p>
         <h2>A little calm, <em>once a month.</em></h2>
-        <p>Seasonal rituals, ingredient stories and first access to small-batch drops — written by Rita, never more than once a month.</p>
+        <p>Women’s wellness tips, ingredient guides and first access to small-batch supplement drops — written by Rita, never more than once a month.</p>
       </div>
       <form class="newsletter__form" data-newsletter novalidate>
         <div class="newsletter__row">

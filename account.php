@@ -1,0 +1,271 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/app/bootstrap.php';
+
+$action = (string) ($_GET['action'] ?? '');
+if ($action === 'logout') {
+    unset($_SESSION['customer']);
+    flash('info', 'You’ve signed out. You can still shop anytime as a guest.');
+    redirect('account.php');
+}
+
+$tab    = (($_GET['tab'] ?? 'login') === 'register') ? 'register' : 'login';
+$errors = [];
+$old    = ['name' => '', 'phone' => ''];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_csrf(is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : null)) {
+        $errors['form'] = 'Your session expired. Please refresh and try again.';
+    } else {
+        $postAction = (string) ($_POST['action'] ?? '');
+
+        if ($postAction === 'apply_coupon' && customer_logged_in()) {
+            $code = (string) ($_POST['code'] ?? '');
+            [$ok, $msg] = apply_coupon($code);
+            flash($ok ? 'success' : 'info', $msg);
+            redirect($ok ? 'cart.php' : 'account.php');
+        }
+
+        if ($postAction === 'register') {
+            $tab = 'register';
+            $old['name']  = trim((string) ($_POST['name'] ?? ''));
+            $old['phone'] = trim((string) ($_POST['phone'] ?? ''));
+            $password     = (string) ($_POST['password'] ?? '');
+
+            if ($old['name'] === '' || mb_strlen($old['name']) < 2) {
+                $errors['name'] = 'Please enter your name.';
+            }
+            $digits = normalize_phone($old['phone']);
+            if (strlen($digits) < 9) {
+                $errors['phone'] = 'Enter a valid phone or WhatsApp number (e.g. 024 000 0000).';
+            }
+            if (strlen($password) < 6) {
+                $errors['password'] = 'Choose a password of at least 6 characters.';
+            }
+            if (empty($errors)) {
+                [$ok, $result] = customer_create($old['name'], $old['phone'], $password);
+                if ($ok && is_array($result)) {
+                    session_regenerate_id(true);
+                    $_SESSION['customer'] = [
+                        'id'        => $result['id'],
+                        'name'      => $result['name'],
+                        'phone'     => $result['phone'],
+                        'phone_key' => $result['phone_key'],
+                    ];
+                    flash('success', 'Welcome to Ria Essentialsgh, ' . $result['name'] . '! Your promo codes are waiting below.');
+                    redirect('account.php');
+                }
+                $errors['form'] = is_string($result) ? $result : 'Could not create your account.';
+            }
+        }
+
+        if ($postAction === 'login') {
+            $tab = 'login';
+            $old['phone'] = trim((string) ($_POST['phone'] ?? ''));
+            $password     = (string) ($_POST['password'] ?? '');
+
+            $found = customer_find_by_phone($old['phone']);
+            if ($found && password_verify($password, (string) ($found['password_hash'] ?? ''))) {
+                session_regenerate_id(true);
+                $_SESSION['customer'] = [
+                    'id'        => $found['id'],
+                    'name'      => $found['name'],
+                    'phone'     => $found['phone'],
+                    'phone_key' => $found['phone_key'],
+                ];
+                flash('success', 'Welcome back, ' . $found['name'] . '!');
+                redirect('account.php');
+            }
+            $errors['form'] = 'Invalid phone number or password.';
+        }
+    }
+}
+
+$customer = current_customer();
+$orders   = $customer ? customer_orders($customer) : [];
+$coupons  = (array) ($site['coupons'] ?? []);
+
+$pageTitle       = $customer ? 'My account — riagh' : 'Sign in or create account — riagh';
+$pageDescription = 'Optional customer account to track your Ria Essentialsgh orders and unlock promo codes and discounts.';
+$pageKey         = 'account';
+$bodyClass       = 'page-account';
+render_partial('header');
+?>
+
+<section class="page-hero">
+  <span class="page-hero__art" aria-hidden="true"></span>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="<?= e(base_url('index.php')) ?>">Home</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Account</span>
+    </nav>
+    <div class="page-hero__inner">
+      <?php if ($customer): ?>
+        <p class="eyebrow">Your account</p>
+        <h1>Welcome back, <em><?= e(explode(' ', $customer['name'])[0]) ?>.</em></h1>
+        <p class="page-hero__lead">Track your orders and grab your active promo codes below.</p>
+      <?php else: ?>
+        <p class="eyebrow">Optional account</p>
+        <h1>Track orders &amp; <em>member perks.</em></h1>
+        <p class="page-hero__lead">Create a free account with just your name, phone number and password to track orders and receive promo codes — or check out anytime as a guest.</p>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+
+<section class="section section--flush-top" style="padding-top:clamp(16px,2.8vw,30px)">
+  <div class="container">
+    <?php if (!$customer): ?>
+      <div class="account-auth">
+        <div class="account-tabs" role="tablist">
+          <a class="account-tab<?= $tab === 'login' ? ' is-active' : '' ?>" href="<?= e(base_url('account.php?tab=login')) ?>">Sign in</a>
+          <a class="account-tab<?= $tab === 'register' ? ' is-active' : '' ?>" href="<?= e(base_url('account.php?tab=register')) ?>">Create account</a>
+        </div>
+
+        <?php if (!empty($errors['form'])): ?>
+          <div class="flash flash--error" role="alert" style="margin-bottom:16px">
+            <?= icon('info') ?>
+            <div><?= e($errors['form']) ?></div>
+          </div>
+        <?php endif; ?>
+
+        <?php if ($tab === 'register'): ?>
+          <form method="post" action="<?= e(base_url('account.php?tab=register')) ?>" class="account-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="register">
+            <div class="field<?= isset($errors['name']) ? ' has-error' : '' ?>">
+              <label for="regName">Full name *</label>
+              <input id="regName" type="text" name="name" value="<?= e($old['name']) ?>" placeholder="e.g. Akosua Mensah" autocomplete="name" required>
+              <?php if (isset($errors['name'])): ?><span class="field__error"><?= e($errors['name']) ?></span><?php endif; ?>
+            </div>
+            <div class="field<?= isset($errors['phone']) ? ' has-error' : '' ?>">
+              <label for="regPhone">Phone / WhatsApp number *</label>
+              <input id="regPhone" type="tel" name="phone" value="<?= e($old['phone']) ?>" placeholder="e.g. 024 000 0000" autocomplete="tel" required>
+              <?php if (isset($errors['phone'])): ?><span class="field__error"><?= e($errors['phone']) ?></span><?php endif; ?>
+            </div>
+            <div class="field<?= isset($errors['password']) ? ' has-error' : '' ?>">
+              <label for="regPass">Password *</label>
+              <input id="regPass" type="password" name="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
+              <?php if (isset($errors['password'])): ?><span class="field__error"><?= e($errors['password']) ?></span><?php endif; ?>
+            </div>
+            <button class="btn btn--primary btn--block btn--lg" type="submit">Create free account <?= icon('arrow-right', 'icon-xs') ?></button>
+          </form>
+        <?php else: ?>
+          <form method="post" action="<?= e(base_url('account.php?tab=login')) ?>" class="account-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="login">
+            <div class="field">
+              <label for="loginPhone">Phone / WhatsApp number *</label>
+              <input id="loginPhone" type="tel" name="phone" value="<?= e($old['phone']) ?>" placeholder="e.g. 024 000 0000" autocomplete="tel" required>
+            </div>
+            <div class="field">
+              <label for="loginPass">Password *</label>
+              <input id="loginPass" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn--primary btn--block btn--lg" type="submit">Sign in <?= icon('arrow-right', 'icon-xs') ?></button>
+          </form>
+        <?php endif; ?>
+
+        <p class="account-guest-note">
+          No account required to order — <a href="<?= e(base_url('shop.php')) ?>">continue shopping as a guest</a>.
+        </p>
+      </div>
+    <?php else: ?>
+      <div class="account-dashboard">
+        <!-- Profile & quick actions -->
+        <aside class="account-side">
+          <div class="summary-card">
+            <h2>Your details</h2>
+            <p style="margin-bottom:4px"><strong><?= e($customer['name']) ?></strong></p>
+            <p class="muted" style="font-size:.9rem;margin-bottom:18px"><?= e($customer['phone']) ?></p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <a class="btn btn--primary btn--block" href="<?= e(base_url('shop.php')) ?>">Shop supplements</a>
+              <a class="btn btn--outline btn--block" href="<?= e(base_url('account.php?action=logout')) ?>">Sign out</a>
+            </div>
+          </div>
+
+          <div class="summary-card" id="promos">
+            <h2>Promo codes &amp; offers</h2>
+            <?php if (empty($coupons)): ?>
+              <p class="muted" style="font-size:.9rem">No active promo codes right now — check back soon!</p>
+            <?php else: ?>
+              <div class="promo-list">
+                <?php foreach ($coupons as $code => $c): ?>
+                  <div class="promo-item">
+                    <div>
+                      <strong class="mono"><?= e((string) $code) ?></strong>
+                      <small><?= e((string) ($c['label'] ?? ($c['value'] ?? 0) . '% off')) ?></small>
+                    </div>
+                    <form method="post">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="apply_coupon">
+                      <input type="hidden" name="code" value="<?= e((string) $code) ?>">
+                      <button class="btn btn--outline btn--sm" type="submit">Apply</button>
+                    </form>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </aside>
+
+        <!-- Order tracking -->
+        <div class="account-orders">
+          <div class="summary-card">
+            <h2>Track your orders (<?= count($orders) ?>)</h2>
+            <?php if (empty($orders)): ?>
+              <div class="empty-state" style="padding:36px 20px;border:0;background:transparent">
+                <span class="empty-state__icon"><?= icon('bag') ?></span>
+                <h3>No orders yet</h3>
+                <p>When you place an order using <strong><?= e($customer['phone']) ?></strong>, it will appear here with live status updates.</p>
+                <a class="btn btn--primary" href="<?= e(base_url('shop.php')) ?>">Start shopping</a>
+              </div>
+            <?php else: ?>
+              <div class="track-list">
+                <?php foreach ($orders as $o):
+                    $stRaw = strtolower((string) ($o['status'] ?? 'pending'));
+                    if ($stRaw === 'demo-unpaid') {
+                        $stRaw = 'pending';
+                    }
+                    $statusLabels = [
+                        'pending'    => ['Pending confirmation', 'amber'],
+                        'confirmed'  => ['Confirmed', 'olive'],
+                        'dispatched' => ['Dispatched', 'blue'],
+                        'delivered'  => ['Delivered', 'green'],
+                        'cancelled'  => ['Cancelled', 'red'],
+                    ];
+                    [$stLabel, $stTone] = $statusLabels[$stRaw] ?? [ucfirst($stRaw), 'muted'];
+                    $dateStr = !empty($o['created_at']) ? date('j M Y', strtotime((string) $o['created_at'])) : ''; ?>
+                  <article class="track-card">
+                    <div class="track-card__head">
+                      <div>
+                        <strong class="mono"><?= e((string) ($o['reference'] ?? '')) ?></strong>
+                        <?php if ($dateStr !== ''): ?><span class="muted"> · <?= e($dateStr) ?></span><?php endif; ?>
+                      </div>
+                      <span class="status-pill status-pill--<?= e($stTone) ?>"><?= e($stLabel) ?></span>
+                    </div>
+                    <ul class="track-card__items">
+                      <?php foreach ((array) ($o['items'] ?? []) as $item): ?>
+                        <li>
+                          <span><?= e((string) ($item['name'] ?? '')) ?> × <?= (int) ($item['qty'] ?? 1) ?></span>
+                          <strong><?= e(money((float) ($item['line_total'] ?? 0))) ?></strong>
+                        </li>
+                      <?php endforeach; ?>
+                    </ul>
+                    <div class="track-card__foot">
+                      <span class="muted"><?= e((string) ($o['delivery']['label'] ?? '')) ?><?php if (!empty($o['delivery']['eta'])): ?> · <?= e((string) $o['delivery']['eta']) ?><?php endif; ?></span>
+                      <strong>Total: <?= e(money((float) ($o['total'] ?? 0))) ?></strong>
+                    </div>
+                  </article>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    <?php endif; ?>
+  </div>
+</section>
+
+<?php render_partial('footer'); ?>

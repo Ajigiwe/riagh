@@ -63,14 +63,14 @@ $cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title><?= $isSetup ? 'Set up admin' : 'Sign in' ?> — riagh admin</title>
-  <link rel="icon" type="image/svg+xml" href="<?= e(store_url('assets/img/favicon.svg')) ?>">
+  <link rel="icon" type="image/png" href="<?= e(store_url('assets/img/favicon.png')) ?>">
+  <link rel="apple-touch-icon" href="<?= e(store_url('assets/img/apple-touch-icon.png')) ?>">
   <link rel="stylesheet" href="<?= e(admin_url('assets/admin.css?v=' . $cssVer)) ?>">
 </head>
 <body class="auth-page">
   <div class="auth-card">
     <div class="auth-card__brand">
-      <span class="auth-card__mark" aria-hidden="true"><?= icon('leaf', 'icon-sm') ?></span>
-      <span>riagh</span>
+      <img src="<?= e(store_url('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" style="height:58px;width:auto">
     </div>
     <h1><?= $isSetup ? 'Create admin account' : 'Studio Admin' ?></h1>
     <p class="auth-card__sub">

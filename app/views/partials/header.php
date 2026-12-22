@@ -30,9 +30,10 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   <meta property="og:site_name" content="riagh">
   <meta property="og:title" content="<?= e($title) ?>">
   <meta property="og:description" content="<?= e($desc) ?>">
-  <meta property="og:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/art/hero.svg')) ?>">
+  <meta property="og:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/hero.jpg')) ?>">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="<?= e(base_url('assets/img/favicon.svg')) ?>">
+  <link rel="icon" type="image/png" href="<?= e(asset('assets/img/favicon.png')) ?>">
+  <link rel="apple-touch-icon" href="<?= e(asset('assets/img/apple-touch-icon.png')) ?>">
   <link rel="preload" href="<?= e(base_url('assets/fonts/cormorant-600-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="<?= e(base_url('assets/fonts/karla-400-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
@@ -49,9 +50,8 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
       <?= icon('menu') ?>
     </button>
 
-    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="riagh — home">
-      <span class="brand__mark" aria-hidden="true"><?= icon('leaf') ?></span>
-      <span class="brand__word">riagh</span>
+    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Ria Essentialsgh — home">
+      <img class="brand__logo" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" width="1108" height="706">
     </a>
 
     <nav class="desktop-nav" aria-label="Primary navigation">
@@ -62,7 +62,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
         <div class="mega" id="megaShop" aria-hidden="true">
           <div class="mega__inner">
             <div class="mega__col mega__col--links">
-              <p class="eyebrow">Shop by ritual</p>
+              <p class="eyebrow">Shop by goal</p>
               <ul class="mega__list">
                 <?php foreach ($navCollections as $col): ?>
                   <li>
@@ -79,7 +79,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
                   <a href="<?= e(base_url('shop.php')) ?>" class="mega__link mega__link--all">
                     <span class="mega__link-icon"><?= icon('bag') ?></span>
                     <span>
-                      <strong>Shop all rituals</strong>
+                      <strong>Shop all supplements</strong>
                       <small>Explore the full riagh range</small>
                     </span>
                   </a>
@@ -101,9 +101,9 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
             </div>
             <div class="mega__col mega__col--note">
               <p class="eyebrow">A little note</p>
-              <p class="mega__quote">“Start with one ritual. Let it become a rhythm.”</p>
+              <p class="mega__quote">“Start with one daily supplement. Let it become a habit.”</p>
               <p class="mega__quote-by">Rita Asmah, Founder</p>
-              <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hi riagh! I have a question about which ritual to start with.')) ?>" target="_blank" rel="noopener">
+              <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hi riagh! I have a question about which supplement to start with.')) ?>" target="_blank" rel="noopener">
                 <?= icon('whatsapp') ?> Ask Rita’s team
               </a>
               <ul class="mega__help">
@@ -121,9 +121,12 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
     </nav>
 
     <div class="header__actions">
-      <button class="icon-btn" type="button" data-search-open aria-label="Search rituals">
+      <button class="icon-btn" type="button" data-search-open aria-label="Search supplements">
         <?= icon('search') ?>
       </button>
+      <a class="icon-btn" href="<?= e(base_url('account.php')) ?>" aria-label="<?= customer_logged_in() ? 'My account' : 'Sign in or create account' ?>" title="<?= customer_logged_in() ? 'My account (' . e(explode(' ', current_customer()['name'])[0]) . ')' : 'Account (optional)' ?>">
+        <?= icon('user') ?>
+      </a>
       <button class="cart-btn" type="button" data-cart-open aria-label="Open your bag">
         <span class="cart-btn__icon"><?= icon('bag') ?><span class="cart-count<?= $totals['count'] > 0 ? ' is-filled' : '' ?>" data-cart-count><?= (int) $totals['count'] ?></span></span>
         <span class="cart-btn__label">Bag</span>
@@ -135,14 +138,13 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
 <!-- Mobile / compact navigation drawer -->
 <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="Menu">
   <div class="nav-drawer__head">
-    <a class="brand brand--sm" href="<?= e(base_url('index.php')) ?>" aria-label="riagh — home">
-      <span class="brand__mark" aria-hidden="true"><?= icon('leaf') ?></span>
-      <span class="brand__word">riagh</span>
+    <a class="brand brand--sm" href="<?= e(base_url('index.php')) ?>" aria-label="Ria Essentialsgh — home">
+      <img class="brand__logo brand__logo--sm" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" width="1108" height="706">
     </a>
     <button class="icon-btn" type="button" data-nav-close aria-label="Close menu"><?= icon('close') ?></button>
   </div>
   <div class="nav-drawer__body">
-    <p class="eyebrow">Shop by ritual</p>
+    <p class="eyebrow">Shop by goal</p>
     <ul class="nav-drawer__list nav-drawer__list--grid">
       <?php foreach ($navCollections as $col): ?>
         <li>
@@ -155,7 +157,8 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
     </ul>
     <p class="eyebrow">Explore</p>
     <ul class="nav-drawer__list">
-      <li><a href="<?= e(base_url('shop.php')) ?>">Shop all rituals</a></li>
+      <li><a href="<?= e(base_url('shop.php')) ?>">Shop all supplements</a></li>
+      <li><a href="<?= e(base_url('account.php')) ?>"><?= customer_logged_in() ? 'My Account &amp; Orders' : 'Sign in / Create Account' ?></a></li>
       <li><a href="<?= e(base_url('story.php')) ?>">Our Story</a></li>
       <li><a href="<?= e(base_url('wholesale.php')) ?>">Wholesale &amp; Stockists</a></li>
       <li><a href="<?= e(base_url('contact.php')) ?>">Contact</a></li>
@@ -164,7 +167,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   </div>
   <div class="nav-drawer__foot">
     <p class="nav-drawer__note">Free delivery on orders over <?= e(money($site['shipping']['free_threshold'])) ?> · Dispatch <?= e(strtolower($site['shipping']['dispatch_days'])) ?></p>
-    <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riagh! I’d love help choosing a ritual.')) ?>" target="_blank" rel="noopener">
+    <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riagh! I’d love help choosing a supplement.')) ?>" target="_blank" rel="noopener">
       <?= icon('whatsapp') ?> Chat with us on WhatsApp
     </a>
   </div>

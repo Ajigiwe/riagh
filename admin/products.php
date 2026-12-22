@@ -113,8 +113,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $subtitle     = trim((string) ($_POST['subtitle'] ?? ''));
         $price        = (float) ($_POST['price'] ?? 0);
         $compareRaw   = trim((string) ($_POST['compare_at_price'] ?? ''));
-        $compareAt    = $compareRaw !== '' ? (float) $compareRaw : null;
-        $badge        = trim((string) ($_POST['badge'] ?? '')) ?: null;
+        $compareAt    = ($compareRaw !== '' && (float) $compareRaw > $price) ? (float) $compareRaw : null;
+        $badge        = trim((string) ($_POST['badge'] ?? ''));
+        if ($badge === '' && $compareAt !== null) {
+            $saveAmt = $compareAt - $price;
+            $badge = 'Save ' . money($saveAmt);
+        }
+        $badge = $badge !== '' ? $badge : null;
         $category     = trim((string) ($_POST['category'] ?? 'Gut & Wellness'));
         $size         = trim((string) ($_POST['size'] ?? ''));
         $shortDesc    = trim((string) ($_POST['short_description'] ?? ''));
@@ -335,8 +340,9 @@ if ($isNew || $editSlug !== '') {
               <input id="pPrice" type="number" step="0.01" min="1" name="price" value="<?= e((string) $v('price')) ?>" required>
             </div>
             <div class="field">
-              <label for="pCompare">Compare-at price (GH₵)</label>
-              <input id="pCompare" type="number" step="0.01" min="0" name="compare_at_price" value="<?= e((string) ($v('compare_at_price') ?? '')) ?>" placeholder="Leave blank if not on sale">
+              <label for="pCompare">Original price (slashed-out sale, GH₵)</label>
+              <input id="pCompare" type="number" step="0.01" min="0" name="compare_at_price" value="<?= e((string) ($v('compare_at_price') ?? '')) ?>" placeholder="Higher than sale price, e.g. 300">
+              <span class="field__hint">Leave blank if not on sale. If higher than Price, it shows slashed out and auto-adds a “Save GH₵…” badge.</span>
             </div>
             <div class="field">
               <label for="pCategory">Category</label>

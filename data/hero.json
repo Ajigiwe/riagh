@@ -1,0 +1,62 @@
+{
+  "autoplay": true,
+  "interval_seconds": 6,
+  "slides": [
+    {
+      "id": "slide-detox",
+      "eyebrow": "Our Core Product · 100% Natural Organic",
+      "headline": "Detox 30 Days,",
+      "accent": "Restore · Balance · Feel Light.",
+      "lead": "Our signature herbal detox supplement crafted for women — gently supporting digestion, reducing bloating and helping you feel lighter from day one.",
+      "cta_label": "Shop Detox 30 Days",
+      "cta_url": "product.php?slug=detox-30-days",
+      "secondary_label": "Learn more",
+      "secondary_url": "#detox",
+      "image": "assets/img/products/detox-30-days-1.jpg",
+      "alt": "Ria Essentials Detox 30 Days herbal detox pouch beside a warm cup of tea and white blossom",
+      "enabled": true
+    },
+    {
+      "id": "slide-wellness",
+      "eyebrow": "Women's Daily Supplements",
+      "headline": "Wellness, rooted in",
+      "accent": "who you are.",
+      "lead": "Daily supplements crafted for women's health — supporting your gut, energy, glow and hormonal balance with clean, food-first ingredients.",
+      "cta_label": "Shop bestsellers",
+      "cta_url": "#bestsellers",
+      "secondary_label": "Meet our founder",
+      "secondary_url": "story.php",
+      "image": "assets/img/photos/hero.jpg",
+      "alt": "A Ghanaian woman holding a glass of green moringa drink in warm morning light",
+      "enabled": true
+    },
+    {
+      "id": "slide-moringa",
+      "eyebrow": "Bestseller · 30 Servings",
+      "headline": "Moringa Glow,",
+      "accent": "your daily greens.",
+      "lead": "A bright, peach-forward daily greens drink built on Ghana-grown moringa, ginger and baobab — with prebiotic fibre and live cultures.",
+      "cta_label": "Shop Moringa Glow",
+      "cta_url": "product.php?slug=moringa-glow-daily-greens",
+      "secondary_label": "Browse all supplements",
+      "secondary_url": "shop.php",
+      "image": "assets/img/photos/col-wellness.jpg",
+      "alt": "Moringa Glow matte olive pouch beside a chilled glass of iced peach-green drink and wooden scoop",
+      "enabled": true
+    },
+    {
+      "id": "slide-bundles",
+      "eyebrow": "Save Together",
+      "headline": "Better together,",
+      "accent": "built for balance.",
+      "lead": "Pair our best-loved women's supplements for steady daily consistency — bundled cleanly and delivered straight to your door.",
+      "cta_label": "Explore bundles",
+      "cta_url": "shop.php?collection=bundles",
+      "secondary_label": "Ask on WhatsApp",
+      "secondary_url": "contact.php",
+      "image": "assets/img/photos/daily-glow-bundle.jpg",
+      "alt": "The Daily Glow Bundle featuring the olive moringa pouch, three frosted skincare bottles and iced green drink",
+      "enabled": true
+    }
+  ]
+}

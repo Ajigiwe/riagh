@@ -2,7 +2,7 @@
   "name": "riagh",
   "legal_name": "Riagh Wellness Ltd.",
   "tagline": "Rooted in Ghana. Made for your whole self.",
-  "short_description": "Small-batch gut, skin and feminine care rituals, blended in Accra.",
+  "short_description": "Small-batch women's supplements for gut, energy, skin and feminine wellness, blended in Accra.",
   "founder": {
     "name": "Rita Asmah",
     "role": "Founder",
@@ -32,12 +32,12 @@
     "RIAGH10": {
       "type": "percent",
       "value": 10,
-      "label": "10% off your first ritual"
+      "label": "10% off your first order"
     }
   },
   "announcements": [
     "Free delivery on orders over GH₵500",
-    "Small-batch rituals, blended in Accra",
+    "Small-batch women's supplements, blended in Accra",
     "Dispatch days: Monday, Wednesday & Friday",
     "New here? Take 10% off with RIAGH10"
   ],

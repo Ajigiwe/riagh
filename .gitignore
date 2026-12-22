@@ -4,7 +4,10 @@ storage/admin.json
 storage/deploy.log
 storage/deploy.lock
 
-# Live runtime data (orders, messages, wholesale)
+# Live runtime data (SQLite DB, orders, messages, wholesale)
+storage/*.sqlite
+storage/*.sqlite-wal
+storage/*.sqlite-shm
 storage/*.json
 !storage/.htaccess
 
@@ -13,6 +16,8 @@ assets/img/products/uploads/*
 !assets/img/products/uploads/.gitkeep
 assets/img/popup/*
 !assets/img/popup/.gitkeep
+assets/img/hero/*
+!assets/img/hero/.gitkeep
 
 # Local reference/review assets (not needed on live site)
 assets/img/reference/

@@ -642,6 +642,61 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /*  Hero slider                                                        */
+  /* ------------------------------------------------------------------ */
+  const heroSlider = $('[data-hero-slider]');
+  if (heroSlider) {
+    const slides   = $$('[data-hero-slide]', heroSlider);
+    const dots     = $$('[data-hero-dot]', heroSlider);
+    const prevBtn  = $('[data-hero-prev]', heroSlider);
+    const nextBtn  = $('[data-hero-next]', heroSlider);
+    const autoplay = heroSlider.getAttribute('data-autoplay') === '1' && !reduceMotion;
+    const interval = Math.max(3, parseInt(heroSlider.getAttribute('data-interval') || '6', 10) || 6) * 1000;
+    let current = 0;
+    let timer   = null;
+
+    const go = (idx) => {
+      if (slides.length < 2) return;
+      current = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const active = i === current;
+        s.classList.toggle('is-active', active);
+        s.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      dots.forEach((d, i) => {
+        const active = i === current;
+        d.classList.toggle('is-active', active);
+        d.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    };
+
+    const stop  = () => { if (timer) { window.clearInterval(timer); timer = null; } };
+    const start = () => { stop(); if (autoplay && slides.length > 1) timer = window.setInterval(() => go(current + 1), interval); };
+
+    prevBtn?.addEventListener('click', () => { go(current - 1); start(); });
+    nextBtn?.addEventListener('click', () => { go(current + 1); start(); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { go(i); start(); }));
+
+    heroSlider.addEventListener('mouseenter', stop);
+    heroSlider.addEventListener('mouseleave', start);
+    heroSlider.addEventListener('focusin', stop);
+    heroSlider.addEventListener('focusout', start);
+
+    // Touch swipe support on phones
+    let touchX = 0;
+    heroSlider.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0]?.clientX || 0; }, { passive: true });
+    heroSlider.addEventListener('touchend', (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchX;
+      if (Math.abs(dx) > 48) {
+        go(dx < 0 ? current + 1 : current - 1);
+        start();
+      }
+    }, { passive: true });
+
+    start();
+  }
+
+  /* ------------------------------------------------------------------ */
   /*  First-time visitor welcome popup                                   */
   /* ------------------------------------------------------------------ */
   const welcomePopup = $('#welcomePopup');
@@ -723,6 +778,62 @@
         closePopup();
       }
     });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Ambient spring bloom falling leaves & petals                       */
+  /* ------------------------------------------------------------------ */
+  if (!reduceMotion && !document.querySelector('.spring-bloom')) {
+    const layer = document.createElement('div');
+    layer.className = 'spring-bloom';
+    layer.setAttribute('aria-hidden', 'true');
+
+    const leafSvg = (fill) =>
+      '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M4 20C4 11 10 4 20 4C20 14 13 20 4 20Z" fill="' + fill + '" fill-opacity="0.72"/>' +
+      '<path d="M5 19L16 8" stroke="#3A4520" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/>' +
+      '</svg>';
+
+    const petalSvg = (fill) =>
+      '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M12 2C17 6 19 13 12 22C5 13 7 6 12 2Z" fill="' + fill + '" fill-opacity="0.78"/>' +
+      '</svg>';
+
+    const palette = [
+      { type: 'leaf', color: '#A8B889' },
+      { type: 'leaf', color: '#8FA46A' },
+      { type: 'petal', color: '#F0D9C8' },
+      { type: 'petal', color: '#E8C5B0' },
+      { type: 'petal', color: '#F4EAE0' },
+    ];
+
+    const count = window.innerWidth <= 640 ? 7 : 12;
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'spring-bloom__piece';
+      const item = palette[i % palette.length];
+      piece.innerHTML = item.type === 'leaf' ? leafSvg(item.color) : petalSvg(item.color);
+
+      const x     = (Math.random() * 96 + 2).toFixed(1) + '%';
+      const size  = (item.type === 'leaf' ? (15 + Math.random() * 11) : (12 + Math.random() * 9)).toFixed(0) + 'px';
+      const dur   = (13 + Math.random() * 11).toFixed(1) + 's';
+      const delay = (-Math.random() * 20).toFixed(1) + 's';
+      const sway  = (3.4 + Math.random() * 2.8).toFixed(1) + 's';
+      const drift = (Math.random() * 110 - 55).toFixed(0) + 'px';
+      const rot   = (Math.random() > 0.5 ? '' : '-') + (160 + Math.random() * 200).toFixed(0) + 'deg';
+      const op    = (0.34 + Math.random() * 0.28).toFixed(2);
+
+      piece.style.setProperty('--x', x);
+      piece.style.setProperty('--size', size);
+      piece.style.setProperty('--dur', dur);
+      piece.style.setProperty('--delay', delay);
+      piece.style.setProperty('--sway-dur', sway);
+      piece.style.setProperty('--drift', drift);
+      piece.style.setProperty('--rot', rot);
+      piece.style.setProperty('--op', op);
+      layer.appendChild(piece);
+    }
+    document.body.prepend(layer);
   }
 
   /* ------------------------------------------------------------------ */

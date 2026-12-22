@@ -12,12 +12,23 @@ $totals  = cart_totals();
 $options = delivery_options();
 $regions = ['Greater Accra', 'Ashanti', 'Eastern', 'Western', 'Central', 'Volta', 'Northern', 'Upper East', 'Upper West', 'Bono', 'Ahafo', 'Oti', 'Savannah', 'North East', 'Western North', 'Other'];
 
+$customer = current_customer();
+$custFirst = '';
+$custLast  = '';
+$custPhone = '';
+if ($customer) {
+    $parts = preg_split('/\s+/', trim((string) $customer['name']), 2) ?: [];
+    $custFirst = $parts[0] ?? '';
+    $custLast  = $parts[1] ?? '';
+    $custPhone = (string) ($customer['phone'] ?? '');
+}
+
 $errors = [];
 $old = [
-    'first_name'      => '',
-    'last_name'       => '',
+    'first_name'      => $custFirst,
+    'last_name'       => $custLast,
     'email'           => '',
-    'phone'           => '',
+    'phone'           => $custPhone,
     'delivery_method' => 'accra',
     'street'          => '',
     'area'            => '',
@@ -80,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'reference'   => $reference,
             'created_at'  => $createdAt,
             'status'      => 'pending',
+            'customer_id' => $customer['id'] ?? null,
             'customer'    => [
                 'first_name' => $old['first_name'],
                 'last_name'  => $old['last_name'],
@@ -159,6 +171,12 @@ render_partial('header');
 
 <section class="section section--flush-top" style="padding-top:clamp(16px,2.4vw,26px)" aria-label="Checkout">
   <div class="container">
+    <?php if (!$customer): ?>
+      <div class="flash" style="margin-bottom:18px;background:var(--olive-50);border-color:var(--line)">
+        <?= icon('user') ?>
+        <div><strong>Optional:</strong> <a href="<?= e(base_url('account.php?tab=register')) ?>" style="text-decoration:underline;text-underline-offset:3px">Create a free account</a> or <a href="<?= e(base_url('account.php?tab=login')) ?>" style="text-decoration:underline;text-underline-offset:3px">sign in</a> to track orders &amp; unlock promo codes — or continue below as a guest.</div>
+      </div>
+    <?php endif; ?>
     <?php if (!empty($errors)): ?>
       <div class="flash flash--error" role="alert" style="margin-bottom:18px">
         <?= icon('info') ?>

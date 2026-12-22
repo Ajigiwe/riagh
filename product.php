@@ -10,6 +10,52 @@ if (!$product) {
     exit;
 }
 
+/* Handle inline customer review submission (name + review) */
+$reviewError = '';
+$reviewOld   = ['name' => '', 'body' => '', 'rating' => 5];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_review') {
+    $reviewOld['name']   = trim((string) ($_POST['reviewer_name'] ?? ''));
+    $reviewOld['body']   = trim((string) ($_POST['review_body'] ?? ''));
+    $reviewOld['rating'] = max(1, min(5, (int) ($_POST['review_rating'] ?? 5)));
+
+    if (!verify_csrf(is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : null)) {
+        $reviewError = 'Your session expired. Please refresh and try again.';
+    } elseif (trim((string) ($_POST['website'] ?? '')) !== '') {
+        $reviewError = 'Something went wrong. Please try again.';
+    } elseif ($reviewOld['name'] === '' || mb_strlen($reviewOld['name']) > 60) {
+        $reviewError = 'Please enter your name.';
+    } elseif (mb_strlen($reviewOld['body']) < 5) {
+        $reviewError = 'Please write a short review (at least 5 characters).';
+    } else {
+        $newReview = [
+            'name'     => $reviewOld['name'],
+            'location' => '',
+            'rating'   => $reviewOld['rating'],
+            'title'    => '',
+            'body'     => mb_substr($reviewOld['body'], 0, 1000),
+            'date'     => date('Y-m-d'),
+        ];
+        $all = db_all_products();
+        foreach ($all as &$p) {
+            if (($p['slug'] ?? '') === $slug) {
+                $reviews = (array) ($p['reviews'] ?? []);
+                array_unshift($reviews, $newReview);
+                $p['reviews']      = $reviews;
+                $prevCount         = max(0, (int) ($p['review_count'] ?? 0));
+                $prevAvg           = (float) ($p['rating'] ?? $reviewOld['rating']);
+                $newCount          = $prevCount + 1;
+                $p['review_count'] = $newCount;
+                $p['rating']       = round((($prevAvg * $prevCount) + $reviewOld['rating']) / $newCount, 1);
+                break;
+            }
+        }
+        unset($p);
+        db_save_products($all);
+        flash('success', 'Thank you, ' . $reviewOld['name'] . '! Your review has been posted.');
+        redirect('product.php?slug=' . urlencode($slug) . '#reviews');
+    }
+}
+
 $price   = (float) $product['price'];
 $compare = isset($product['compare_at_price']) && $product['compare_at_price'] !== null ? (float) $product['compare_at_price'] : null;
 $saving  = $compare !== null ? max(0.0, $compare - $price) : 0.0;
@@ -281,24 +327,70 @@ render_partial('header');
       <div class="review-grid">
         <?php foreach ($product['reviews'] as $i => $review):
             $words = preg_split('/\s+/', trim((string) $review['name'])) ?: [];
-            $initials = strtoupper(substr($words[0] ?? 'R', 0, 1) . substr($words[1] ?? '', 0, 1)); ?>
+            $initials = strtoupper(substr($words[0] ?? 'R', 0, 1) . substr($words[1] ?? '', 0, 1));
+            $rTitle = trim((string) ($review['title'] ?? ''));
+            $rLoc   = trim((string) ($review['location'] ?? '')); ?>
           <article class="review-card reveal" data-reveal style="--reveal-delay:<?= $i * 70 ?>ms">
             <div class="review-card__top">
               <?= stars((float) $review['rating']) ?>
               <span class="review-card__quote" aria-hidden="true"><?= icon('quote') ?></span>
             </div>
-            <h3 class="review-card__title"><?= e($review['title']) ?></h3>
+            <?php if ($rTitle !== ''): ?>
+              <h3 class="review-card__title"><?= e($rTitle) ?></h3>
+            <?php endif; ?>
             <p class="review-card__body">“<?= e($review['body']) ?>”</p>
             <div class="review-card__author">
               <span class="review-card__avatar" aria-hidden="true"><?= e($initials) ?></span>
               <span>
                 <strong><?= e($review['name']) ?></strong>
-                <small><?= e($review['location']) ?> · Verified buyer</small>
+                <small><?= $rLoc !== '' ? e($rLoc) . ' · ' : '' ?><?= !empty($review['date']) ? e(date('j M Y', strtotime((string) $review['date']))) : 'Verified buyer' ?></small>
               </span>
             </div>
           </article>
         <?php endforeach; ?>
       </div>
+    </div>
+
+    <!-- Leave a review (just name + review) -->
+    <div class="review-form-card" id="write-review">
+      <div class="review-form-card__head">
+        <h3>Leave a review</h3>
+        <p>Tried <?= e($product['short_name'] ?? $product['name']) ?>? Just add your name and share what you think.</p>
+      </div>
+      <?php if ($reviewError !== ''): ?>
+        <div class="flash flash--error" role="alert" style="margin-bottom:14px">
+          <?= icon('info') ?>
+          <div><?= e($reviewError) ?></div>
+        </div>
+      <?php endif; ?>
+      <form method="post" action="<?= e(product_url($product)) ?>#write-review" class="review-form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="add_review">
+        <div class="hp" aria-hidden="true" style="position:absolute;left:-9999px">
+          <label for="revWebsite">Website</label>
+          <input id="revWebsite" type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="review-form__row">
+          <div class="field">
+            <label for="reviewerName">Your name *</label>
+            <input id="reviewerName" type="text" name="reviewer_name" value="<?= e($reviewOld['name']) ?>" placeholder="e.g. Abena M." maxlength="60" required>
+          </div>
+          <div class="field">
+            <label>Rating <span class="muted" style="font-weight:400">(optional)</span></label>
+            <div class="star-picker" role="radiogroup" aria-label="Choose a star rating">
+              <?php for ($s = 5; $s >= 1; $s--): ?>
+                <input type="radio" id="revStar<?= $s ?>" name="review_rating" value="<?= $s ?>"<?= (int) $reviewOld['rating'] === $s ? ' checked' : '' ?>>
+                <label for="revStar<?= $s ?>" title="<?= $s ?> star<?= $s > 1 ? 's' : '' ?>">★</label>
+              <?php endfor; ?>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="reviewBody">Your review *</label>
+          <textarea id="reviewBody" name="review_body" rows="3" maxlength="1000" placeholder="Share your experience…" required><?= e($reviewOld['body']) ?></textarea>
+        </div>
+        <button class="btn btn--primary" type="submit">Post review <?= icon('arrow-right', 'icon-xs') ?></button>
+      </form>
     </div>
   </div>
 </section>
@@ -309,9 +401,9 @@ render_partial('header');
     <div class="section-head">
       <div class="section-head__copy reveal" data-reveal>
         <p class="eyebrow">Pairs well with</p>
-        <h2 id="relatedTitle">Complete <em>the ritual.</em></h2>
+        <h2 id="relatedTitle">Complete <em>your routine.</em></h2>
       </div>
-      <a class="text-link reveal" data-reveal href="<?= e(base_url('shop.php')) ?>">Shop all rituals <?= icon('arrow-right', 'icon-xs') ?></a>
+      <a class="text-link reveal" data-reveal href="<?= e(base_url('shop.php')) ?>">Shop all supplements <?= icon('arrow-right', 'icon-xs') ?></a>
     </div>
     <div class="product-grid product-grid--3">
       <?php foreach ($related as $i => $rel): ?>

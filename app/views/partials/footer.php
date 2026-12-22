@@ -7,12 +7,11 @@ $footerCollections = $collections;
   <div class="container">
     <div class="footer__top">
       <div class="footer__brand">
-        <a class="brand brand--footer" href="<?= e(base_url('index.php')) ?>" aria-label="riagh — home">
-          <span class="brand__mark" aria-hidden="true"><?= icon('leaf') ?></span>
-          <span class="brand__word">riagh</span>
+        <a class="brand brand--footer" href="<?= e(base_url('index.php')) ?>" aria-label="Ria Essentialsgh — home">
+          <img class="brand__logo brand__logo--footer" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" width="1108" height="706">
         </a>
         <p class="footer__tagline">Rooted in Ghana. Made for your whole self.</p>
-        <p class="footer__blurb">Small-batch gut, skin and feminine care rituals, blended in Accra with ingredients we know by name.</p>
+        <p class="footer__blurb">Small-batch women’s supplements for gut, energy, skin and feminine balance — blended in Accra with ingredients we know by name.</p>
         <div class="footer__socials">
           <a href="<?= e($site['contact']['instagram']) ?>" target="_blank" rel="noopener" aria-label="riagh on Instagram"><?= icon('instagram') ?></a>
           <a href="<?= e($site['contact']['tiktok']) ?>" target="_blank" rel="noopener" aria-label="riagh on TikTok"><?= icon('tiktok') ?></a>
@@ -24,7 +23,7 @@ $footerCollections = $collections;
       <div class="footer__col">
         <h3 class="footer__heading">Shop</h3>
         <ul class="footer__links">
-          <li><a href="<?= e(base_url('shop.php')) ?>">All rituals</a></li>
+          <li><a href="<?= e(base_url('shop.php')) ?>">All supplements</a></li>
           <?php foreach ($footerCollections as $col): ?>
             <li><a href="<?= e(collection_url($col['slug'])) ?>"><?= e($col['name']) ?></a></li>
           <?php endforeach; ?>
@@ -78,7 +77,7 @@ $footerCollections = $collections;
 
 <!-- Floating helpers -->
 <button class="to-top" type="button" data-to-top aria-label="Back to top"><?= icon('arrow-up') ?><span>Top</span></button>
-<a class="whatsapp-float" href="<?= e(whatsapp_link('Hi riagh! I’d love some help choosing a ritual.')) ?>" target="_blank" rel="noopener" aria-label="Chat with riagh on WhatsApp">
+<a class="whatsapp-float" href="<?= e(whatsapp_link('Hi riagh! I’d love some help choosing a supplement.')) ?>" target="_blank" rel="noopener" aria-label="Chat with riagh on WhatsApp">
   <?= icon('whatsapp') ?>
   <span class="whatsapp-float__label">Need a hand?</span>
 </a>

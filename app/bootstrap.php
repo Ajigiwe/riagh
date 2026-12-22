@@ -11,15 +11,17 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 define('RIAGH_ROOT', dirname(__DIR__));
 
+require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/icons.php';
 
-$site        = json_read('site.json');
-$products    = json_read('products.json');
-$collections = json_read('collections.json');
-$stockists   = json_read('stockists.json');
-$faqs        = json_read('faqs.json');
-$popup       = is_file(RIAGH_ROOT . '/data/popup.json') ? json_read('popup.json') : ['enabled' => false];
+$site        = db_get_setting('site');
+$products    = db_all_products();
+$collections = db_get_setting('collections');
+$stockists   = db_get_setting('stockists');
+$faqs        = db_get_setting('faqs');
+$popup       = db_get_setting('popup', ['enabled' => false]);
+$hero        = db_get_setting('hero', ['autoplay' => true, 'interval_seconds' => 6, 'slides' => []]);
 
 // Make sure a coupon left in the session still exists.
 if (!empty($_SESSION['coupon']) && empty($site['coupons'][$_SESSION['coupon']])) {

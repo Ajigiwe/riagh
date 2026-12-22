@@ -50,35 +50,18 @@ function admin_config_path(): string
 
 function admin_is_configured(): bool
 {
-    return is_file(admin_config_path());
+    return db_admin_get() !== null;
 }
 
 function admin_load_config(): ?array
 {
-    $path = admin_config_path();
-    if (!is_file($path)) {
-        return null;
-    }
-    $data = json_decode((string) file_get_contents($path), true);
-    return is_array($data) && !empty($data['username']) && !empty($data['password_hash']) ? $data : null;
+    $row = db_admin_get();
+    return $row && !empty($row['username']) && !empty($row['password_hash']) ? $row : null;
 }
 
 function admin_save_config(string $username, string $password): bool
 {
-    $dir = RIAGH_ROOT . '/storage';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0775, true);
-    }
-    $payload = [
-        'username'      => trim($username),
-        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-        'updated_at'    => date('c'),
-    ];
-    return file_put_contents(
-        admin_config_path(),
-        json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL,
-        LOCK_EX
-    ) !== false;
+    return db_admin_save($username, $password);
 }
 
 function admin_logged_in(): bool
@@ -110,55 +93,35 @@ function admin_get_flashes(): array
 /* ------------------------------------------------------------------ */
 function jsonl_read(string $file): array
 {
-    $path = RIAGH_ROOT . '/storage/' . $file;
-    if (!is_file($path)) {
-        return [];
+    if ($file === 'orders.json') {
+        return db_orders_read();
     }
-    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if (!is_array($lines)) {
-        return [];
+    $inbox = db_inbox_table($file);
+    if ($inbox !== null) {
+        return db_inbox_read($inbox);
     }
-    $rows = [];
-    foreach ($lines as $idx => $line) {
-        $decoded = json_decode($line, true);
-        if (is_array($decoded)) {
-            $decoded['_idx'] = $idx;
-            $rows[] = $decoded;
-        }
-    }
-    return $rows;
+    return [];
 }
 
 function jsonl_write(string $file, array $rows): bool
 {
-    $dir = RIAGH_ROOT . '/storage';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0775, true);
+    if ($file === 'orders.json') {
+        return db_orders_replace_all($rows);
     }
-    $lines = [];
-    foreach ($rows as $row) {
-        unset($row['_idx']);
-        $encoded = json_encode($row, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        if ($encoded !== false) {
-            $lines[] = $encoded;
-        }
+    $inbox = db_inbox_table($file);
+    if ($inbox !== null) {
+        return db_inbox_replace_all($inbox, $rows);
     }
-    $content = empty($lines) ? '' : implode(PHP_EOL, $lines) . PHP_EOL;
-    return file_put_contents($dir . '/' . $file, $content, LOCK_EX) !== false;
+    return false;
 }
 
 function data_write(string $file, array $data): bool
 {
-    $path = RIAGH_ROOT . '/data/' . $file;
-    $tmp  = $path . '.tmp';
-    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    if ($json === false) {
-        return false;
+    if ($file === 'products.json') {
+        return db_save_products($data);
     }
-    if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false) {
-        return false;
-    }
-    return rename($tmp, $path);
+    $key = pathinfo($file, PATHINFO_FILENAME);
+    return db_set_setting($key, $data);
 }
 
 /* ------------------------------------------------------------------ */

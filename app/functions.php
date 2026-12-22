@@ -6,6 +6,18 @@ declare(strict_types=1);
 /* ------------------------------------------------------------------ */
 function json_read(string $file): array
 {
+    if (function_exists('db')) {
+        if ($file === 'products.json') {
+            return db_all_products();
+        }
+        $key = pathinfo($file, PATHINFO_FILENAME);
+        if (in_array($key, ['site', 'collections', 'stockists', 'faqs', 'popup', 'hero'], true)) {
+            $data = db_get_setting($key);
+            if (!empty($data) || in_array($key, ['popup', 'hero'], true)) {
+                return $data;
+            }
+        }
+    }
     $path = RIAGH_ROOT . '/data/' . $file;
     if (!is_file($path)) {
         throw new RuntimeException("Missing data file: {$file}");
@@ -477,11 +489,25 @@ function get_flashes(): array
 
 function log_entry(string $file, array $entry): bool
 {
+    $entry['at'] = $entry['at'] ?? date('c');
+    if (function_exists('db')) {
+        if ($file === 'orders.json') {
+            return db_order_insert($entry);
+        }
+        if ($file === 'messages.json') {
+            return db_inbox_insert('messages', $entry);
+        }
+        if ($file === 'wholesale.json') {
+            return db_inbox_insert('wholesale', $entry);
+        }
+        if ($file === 'customers.json') {
+            return db_customer_insert($entry);
+        }
+    }
     $dir = RIAGH_ROOT . '/storage';
     if (!is_dir($dir)) {
         @mkdir($dir, 0775, true);
     }
-    $entry['at'] = date('c');
     $line = json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     return $line !== false && file_put_contents($dir . '/' . $file, $line . PHP_EOL, FILE_APPEND | LOCK_EX) !== false;
 }
@@ -533,4 +559,80 @@ function product_url(array $product): string
 function collection_url(string $slug): string
 {
     return base_url('shop.php?collection=' . urlencode($slug));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Optional customer accounts (name + phone + password)               */
+/* ------------------------------------------------------------------ */
+function normalize_phone(string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', $phone) ?? '';
+    if (strlen($digits) === 10 && str_starts_with($digits, '0')) {
+        return '233' . substr($digits, 1);
+    }
+    return $digits;
+}
+
+function customers_read(): array
+{
+    $path = RIAGH_ROOT . '/storage/customers.json';
+    if (!is_file($path)) {
+        return [];
+    }
+    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (!is_array($lines)) {
+        return [];
+    }
+    $rows = [];
+    foreach ($lines as $line) {
+        $row = json_decode($line, true);
+        if (is_array($row)) {
+            $rows[] = $row;
+        }
+    }
+    return $rows;
+}
+
+function customer_find_by_phone(string $phone): ?array
+{
+    $key = normalize_phone($phone);
+    return db_customer_find_by_phone($key);
+}
+
+function customer_create(string $name, string $phone, string $password): array
+{
+    $key = normalize_phone($phone);
+    if (customer_find_by_phone($phone) !== null) {
+        return [false, 'An account with this phone number already exists. Please sign in instead.'];
+    }
+    $record = [
+        'id'            => 'CUS-' . strtoupper(bin2hex(random_bytes(4))),
+        'name'          => trim($name),
+        'phone'         => trim($phone),
+        'phone_key'     => $key,
+        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+        'created_at'    => date('c'),
+    ];
+    if (!log_entry('customers.json', $record)) {
+        return [false, 'Could not create your account right now. Please try again.'];
+    }
+    return [true, $record];
+}
+
+function customer_logged_in(): bool
+{
+    return !empty($_SESSION['customer']['id']) && !empty($_SESSION['customer']['phone_key']);
+}
+
+function current_customer(): ?array
+{
+    return customer_logged_in() ? $_SESSION['customer'] : null;
+}
+
+function customer_orders(array $customer): array
+{
+    return db_orders_for_customer(
+        (string) ($customer['id'] ?? ''),
+        (string) ($customer['phone_key'] ?? '')
+    );
 }

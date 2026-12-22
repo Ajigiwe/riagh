@@ -16,18 +16,16 @@ function admin_header(string $title, string $active = 'dashboard'): void
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title><?= e($title) ?> — riagh admin</title>
-  <link rel="icon" type="image/svg+xml" href="<?= e(store_url('assets/img/favicon.svg')) ?>">
+  <link rel="icon" type="image/png" href="<?= e(store_url('assets/img/favicon.png')) ?>">
+  <link rel="apple-touch-icon" href="<?= e(store_url('assets/img/apple-touch-icon.png')) ?>">
   <link rel="stylesheet" href="<?= e(admin_url('assets/admin.css?v=' . $cssVer)) ?>">
 </head>
 <body>
 <div class="adm-shell">
   <aside class="adm-sidebar" id="admSidebar" aria-label="Admin navigation">
     <a class="adm-brand" href="<?= e(admin_url('index.php')) ?>">
-      <span class="adm-brand__mark" aria-hidden="true"><?= icon('leaf', 'icon-sm') ?></span>
-      <span>
-        <span class="adm-brand__word">riagh</span>
-        <span class="adm-brand__sub">Studio Admin</span>
-      </span>
+      <img class="adm-brand__logo" src="<?= e(store_url('assets/img/logo.png')) ?>" alt="Ria Essentialsgh">
+      <span class="adm-brand__sub">Studio Admin</span>
     </a>
 
     <nav class="adm-nav">
@@ -54,6 +52,9 @@ function admin_header(string $title, string $active = 'dashboard'): void
       </a>
 
       <div class="adm-nav__label">Configuration</div>
+      <a class="adm-nav__link<?= $active === 'hero' ? ' is-active' : '' ?>" href="<?= e(admin_url('hero.php')) ?>">
+        <?= icon('sun', 'icon-sm') ?><span>Hero Slider</span>
+      </a>
       <a class="adm-nav__link<?= $active === 'popup' ? ' is-active' : '' ?>" href="<?= e(admin_url('popup.php')) ?>">
         <?= icon('sparkle', 'icon-sm') ?><span>Popup Message</span>
       </a>
@@ -83,7 +84,9 @@ function admin_header(string $title, string $active = 'dashboard'): void
       <button type="button" id="admMenuBtn" aria-label="Open menu" style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--olive-ink)">
         <?= icon('menu') ?><span>Menu</span>
       </button>
-      <a href="<?= e(admin_url('index.php')) ?>" style="font-family:var(--font-display);font-size:1.45rem;font-weight:600;color:var(--olive-ink)">riagh</a>
+      <a href="<?= e(admin_url('index.php')) ?>" aria-label="Ria Essentialsgh admin">
+        <img src="<?= e(store_url('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" style="height:34px;width:auto">
+      </a>
       <a href="<?= e(store_url('index.php')) ?>" target="_blank" rel="noopener" aria-label="View storefront"><?= icon('arrow-up-right') ?></a>
     </div>
 
