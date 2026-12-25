@@ -67,7 +67,7 @@ function admin_header(string $title, string $active = 'dashboard'): void
         <?php endif; ?>
       <?php endif; ?>
 
-      <?php if (admin_can('hero') || admin_can('popup') || admin_can('sms') || admin_can('payments') || admin_can('settings') || admin_is_super()): ?>
+      <?php if (admin_can('hero') || admin_can('popup') || admin_can('sms') || admin_can('payments') || admin_can('settings') || admin_can('deploy') || admin_is_super()): ?>
         <div class="adm-nav__label">Configuration</div>
         <?php if (admin_can('hero')): ?>
           <a class="adm-nav__link<?= $active === 'hero' ? ' is-active' : '' ?>" href="<?= e(admin_url('hero.php')) ?>">
@@ -92,6 +92,11 @@ function admin_header(string $title, string $active = 'dashboard'): void
         <?php if (admin_can('settings')): ?>
           <a class="adm-nav__link<?= $active === 'settings' ? ' is-active' : '' ?>" href="<?= e(admin_url('settings.php')) ?>">
             <?= icon('filter', 'icon-sm') ?><span>Settings</span>
+          </a>
+        <?php endif; ?>
+        <?php if (admin_can('deploy')): ?>
+          <a class="adm-nav__link<?= $active === 'deploy' ? ' is-active' : '' ?>" href="<?= e(admin_url('deploy.php')) ?>">
+            <?= icon('cloud', 'icon-sm') ?><span>Deploy</span>
           </a>
         <?php endif; ?>
         <?php if (admin_is_super()): ?>

@@ -3,6 +3,12 @@
 Instant, secure Git deployment for the **riahgh** storefront.
 
 ## What's included
+- **Studio Admin → Deploy** (`/admin/deploy.php`) — one-click deployment from the dashboard.
+  - Downloads the latest `main` commit archive from GitHub (no SSH, Git client or cPanel access needed).
+  - Validates the archive and syncs code files into the live storefront.
+  - Preserves runtime configs, database files, logs, order JSON and uploaded media.
+  - Records the live version in `storage/deploy-state.json`, logs each deploy to `storage/deploy.log`, and uses `storage/deploy.lock` to prevent overlapping deploys.
+  - Requires the `Deploy` permission, which is enabled for Super Admins by default.
 - **`deploy/webhook.php`** — Verified HMAC-SHA256 webhook receiver (GitHub `X-Hub-Signature-256` & GitLab `X-Gitlab-Token`).
   - Fails closed if `deploy/config.php` is missing or unconfigured.
   - Constant-time signature verification (`hash_equals`).
@@ -19,9 +25,13 @@ Instant, secure Git deployment for the **riahgh** storefront.
 ## Data preserved on every deploy
 Because `.gitignore` excludes runtime files, deploys **never** overwrite:
 - `deploy/config.php`
+- `storage/db.config.php`, `storage/sms.config.php`, `storage/paystack.config.php`
 - `storage/admin.json`, `storage/orders.json`, `storage/messages.json`, `storage/wholesale.json`
+- `storage/*.log`, `storage/*.sqlite*`, `storage/*.sql` and `storage/*.json`
 - `assets/img/products/uploads/*`
-- `assets/img/popup/*`
+- `assets/img/popup/*`, `assets/img/hero/*`
+
+The dashboard deploy engine (`app/deploy.php`) follows the same preservation rules and also skips `.git`, `.well-known`, `cgi-bin`, `_autoindex`, `.htpasswd`, `.ftpquota`, `php.ini` and `.user.ini`.
 
 ## Go-live setup (5 minutes)
 

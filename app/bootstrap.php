@@ -15,6 +15,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/sms.php';
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/paystack.php';
+require_once __DIR__ . '/deploy.php';
 require_once __DIR__ . '/icons.php';
 
 db_migrate_delivery_flow();

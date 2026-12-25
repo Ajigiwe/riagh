@@ -8,6 +8,7 @@ Small-batch gut, skin and feminine care storefront crafted in Accra — flat-fil
 - `/admin/` — Studio Admin dashboard (orders, products with multiple image upload, inbox, first-time visitor popup editor, settings)
 - `/data/` — Flat-file JSON catalogue, collections, FAQs, stockists, popup & site settings
 - `/deploy/` — Secure HMAC-SHA256 webhook auto-deploy engine (`webhook.php`, `deploy.sh`, setup guide in `deploy/README.md`)
+- `/admin/deploy.php` — One-click dashboard deploy engine (latest `main` from GitHub, runtime data preserved)
 - `/storage/` — Gitignored runtime logs & hashed admin credentials
 
 ## Local development

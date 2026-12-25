@@ -77,6 +77,7 @@ function admin_permission_list(): array
         'sms'       => ['label' => 'SMS (Moolre)',  'page' => 'sms.php',      'desc' => 'Configure Moolre SMS & send bulk/test SMS'],
         'payments'  => ['label' => 'Payments',      'page' => 'payments.php', 'desc' => 'Configure Paystack keys, mode & webhook URLs'],
         'settings'  => ['label' => 'Settings',      'page' => 'settings.php', 'desc' => 'Store contact, delivery rates & own password'],
+        'deploy'    => ['label' => 'Deploy',        'page' => 'deploy.php',   'desc' => 'Pull latest main from GitHub and deploy live updates'],
     ];
 }
 

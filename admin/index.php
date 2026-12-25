@@ -137,6 +137,9 @@ admin_header('Dashboard', 'dashboard');
       <div class="card__body" style="display:flex;flex-direction:column;gap:10px">
         <a class="btn btn--outline btn--block" href="<?= e(admin_url('orders.php?export=csv')) ?>"><?= icon('arrow-up-right', 'icon-sm') ?> Export orders CSV</a>
         <a class="btn btn--outline btn--block" href="<?= e(admin_url('settings.php')) ?>"><?= icon('filter', 'icon-sm') ?> Dispatch, coupons &amp; contact</a>
+        <?php if (admin_can('deploy')): ?>
+          <a class="btn btn--outline btn--block" href="<?= e(admin_url('deploy.php')) ?>"><?= icon('cloud', 'icon-sm') ?> Deploy latest update</a>
+        <?php endif; ?>
         <a class="btn btn--outline btn--block" href="<?= e(store_url('index.php')) ?>" target="_blank" rel="noopener"><?= icon('bag', 'icon-sm') ?> Open live storefront</a>
       </div>
     </div>
