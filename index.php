@@ -5,12 +5,6 @@ require __DIR__ . '/app/bootstrap.php';
 $stats    = catalogue_stats();
 $featured = featured_products(4);
 $bundles  = products_in_collection('bundles');
-$trustPoints = [
-    ['icon' => 'leaf', 'title' => 'Blended in Accra', 'text' => 'Small batches, sealed by hand.'],
-    ['icon' => 'droplet', 'title' => 'Food-first formulas', 'text' => 'No harsh fillers or dyes.'],
-    ['icon' => 'truck', 'title' => money(dispatch_fee()) . ' dispatch', 'text' => 'To your chosen transport point; pay delivery fee on arrival.'],
-    ['icon' => 'shield', 'title' => 'Gentle by design', 'text' => 'Women-first care, inside and out.'],
-];
 
 // Pick one glowing review from each product, then top up to eight.
 $reviewPool = [];
@@ -198,23 +192,6 @@ $resolveHeroUrl = static function (string $raw): string {
   </div>
 </section>
 
-<!-- ============================== TRUST STRIP ============================== -->
-<section class="home-trust" aria-label="Why shop with riahgh">
-  <div class="container">
-    <ul class="home-trust__grid">
-      <?php foreach ($trustPoints as $point): ?>
-        <li class="home-trust__item">
-          <span class="home-trust__icon"><?= icon($point['icon']) ?></span>
-          <span>
-            <strong><?= e($point['title']) ?></strong>
-            <small><?= e($point['text']) ?></small>
-          </span>
-        </li>
-      <?php endforeach; ?>
-    </ul>
-  </div>
-</section>
-
 <!-- ============================== FIND YOUR SUPPLEMENT (TABS) ============================== -->
 <section class="section" id="shop-by-goal" aria-labelledby="ritualTitle">
   <div class="container">
@@ -284,9 +261,9 @@ $resolveHeroUrl = static function (string $raw): string {
       <p class="eyebrow">A note from our founder</p>
       <p class="founder__quote">“I wanted products that felt like they belonged on my own shelf — honest, gentle, and unapologetically Ghanaian.”</p>
       <div class="founder__copy">
-        <p><span class="kw">RIAHGH</span> began at <span class="kw">RITA ASMAH’S</span> kitchen table in <span class="kw">ACCRA</span>, with a simple question: why should looking after your <span class="kw">WHOLE SELF</span> mean choosing between <span class="kw">WHAT WORKS</span> and what <span class="kw">FEELS LIKE HOME</span>?</p>
         <div id="founderMore" hidden style="margin-top:12px">
-          <p>So she started with one <span class="kw">DAILY SUPPLEMENT</span> — <span class="kw">MORINGA GLOW</span>, built around moringa grown in <span class="kw">GHANA’S EASTERN REGION</span> — and grew the range slowly, one considered formula at a time. Every batch is still <span class="kw">BLENDED IN SMALL QUANTITIES</span>, <span class="kw">SEALED BY HAND</span> and checked before it leaves the studio.</p>
+          <p><span class="kw">RIAHGH</span> began at <span class="kw">RITA ASMAH’S</span> kitchen table in <span class="kw">ACCRA</span>, with a simple question: why should looking after your <span class="kw">WHOLE SELF</span> mean choosing between <span class="kw">WHAT WORKS</span> and what <span class="kw">FEELS LIKE HOME</span>?</p>
+          <p style="margin-top:12px">So she started with one <span class="kw">DAILY SUPPLEMENT</span> — <span class="kw">MORINGA GLOW</span>, built around moringa grown in <span class="kw">GHANA’S EASTERN REGION</span> — and grew the range slowly, one considered formula at a time. Every batch is still <span class="kw">BLENDED IN SMALL QUANTITIES</span>, <span class="kw">SEALED BY HAND</span> and checked before it leaves the studio.</p>
         </div>
         <button class="btn btn--outline btn--sm" type="button" data-readmore-toggle="founderMore" aria-expanded="false" aria-controls="founderMore" style="margin-top:12px">
           Read more
