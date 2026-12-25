@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/riahghco/public_html/
+    - /bin/mkdir -p "${DEPLOYPATH}storage" "${DEPLOYPATH}deploy" "${DEPLOYPATH}assets/img/products/uploads" "${DEPLOYPATH}assets/img/popup"
+    - if command -v rsync >/dev/null 2>&1; then rsync -a --delete --exclude='.git' --exclude='.cpanel.yml' --exclude='.well-known/' --exclude='cgi-bin/' --exclude='deploy/config.php' --exclude='storage/db.config.php' --exclude='storage/sms.config.php' --exclude='storage/paystack.config.php' --exclude='storage/*.log' --exclude='storage/*.json' --exclude='storage/*.sqlite*' --exclude='storage/*.sql' --exclude='assets/img/products/uploads/*' --exclude='assets/img/popup/*' ./ "${DEPLOYPATH}"; else /bin/cp -Rf ./* "${DEPLOYPATH}" && /bin/cp -f .htaccess "${DEPLOYPATH}" 2>/dev/null || true; fi
