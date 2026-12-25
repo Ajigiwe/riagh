@@ -22,12 +22,22 @@ Instant, secure Git deployment for the **riahgh** storefront.
 - **`deploy/.htaccess`** — Blocks web access to everything in `deploy/` except `webhook.php`.
 - **`.github/workflows/ci.yml`** — GitHub Actions syntax & JSON checks on every push/PR to `main`.
 
+## Backups, restore & data wipe
+Studio Admin → **Data & Backups** (`/admin/data.php`) manages store data safety.
+- **Create backup** — downloads nothing, writes a portable ZIP into `storage/backups/` containing all database tables (`database.json`), uploaded media, `data/*.json` seed snapshots, runtime configs and legacy data files. Newest 20 archives are kept.
+- **Download / upload** — download a backup through the authenticated admin (never a public URL), or upload a valid riagh backup ZIP to restore on another server.
+- **Restore** — choose exactly which tables, media and (optionally) runtime config files to restore. Admin accounts are unchecked by default so current logins stay active. A safety backup is always created first.
+- **Data wipe** — granular wipes for orders, inbox enquiries, customer accounts, products & product images, storefront content reset, promo codes, SMS/Paystack logs, or a full factory data reset. Each wipe requires typing `WIPE`, saves a safety backup first, and removes legacy JSONL files so wiped records are not re-seeded.
+- Backups are web-blocked (`storage/backups/.htaccess`) and gitignored; they contain order data, password hashes and runtime secrets. Operations are logged to `storage/backup.log` and serialized with `storage/backup.lock`.
+- Requires the **Data & Backups** permission (Super Admins have access automatically).
+
 ## Data preserved on every deploy
 Because `.gitignore` excludes runtime files, deploys **never** overwrite:
 - `deploy/config.php`
 - `storage/db.config.php`, `storage/sms.config.php`, `storage/paystack.config.php`
 - `storage/admin.json`, `storage/orders.json`, `storage/messages.json`, `storage/wholesale.json`
 - `storage/*.log`, `storage/*.sqlite*`, `storage/*.sql` and `storage/*.json`
+- `storage/backups/*` (backup archives & pre-restore/pre-wipe safety snapshots)
 - `assets/img/products/uploads/*`
 - `assets/img/popup/*`, `assets/img/hero/*`
 

@@ -140,6 +140,9 @@ admin_header('Dashboard', 'dashboard');
         <?php if (admin_can('deploy')): ?>
           <a class="btn btn--outline btn--block" href="<?= e(admin_url('deploy.php')) ?>"><?= icon('cloud', 'icon-sm') ?> Deploy latest update</a>
         <?php endif; ?>
+        <?php if (admin_can('data')): ?>
+          <a class="btn btn--outline btn--block" href="<?= e(admin_url('data.php')) ?>"><?= icon('database', 'icon-sm') ?> Backups &amp; data tools</a>
+        <?php endif; ?>
         <a class="btn btn--outline btn--block" href="<?= e(store_url('index.php')) ?>" target="_blank" rel="noopener"><?= icon('bag', 'icon-sm') ?> Open live storefront</a>
       </div>
     </div>

@@ -3,6 +3,13 @@ deploy/config.php
 storage/admin.json
 storage/deploy.log
 storage/deploy.lock
+storage/backup.log
+storage/backup.lock
+
+# Backups (archives contain store data, password hashes & runtime configs)
+storage/backups/*
+!storage/backups/.htaccess
+!storage/backups/.gitkeep
 
 # Live runtime data (SQLite DB, MySQL config, dumps, orders, messages, wholesale)
 storage/db.config.php

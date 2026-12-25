@@ -78,6 +78,7 @@ function admin_permission_list(): array
         'payments'  => ['label' => 'Payments',      'page' => 'payments.php', 'desc' => 'Configure Paystack keys, mode & webhook URLs'],
         'settings'  => ['label' => 'Settings',      'page' => 'settings.php', 'desc' => 'Store contact, delivery rates & own password'],
         'deploy'    => ['label' => 'Deploy',        'page' => 'deploy.php',   'desc' => 'Pull latest main from GitHub and deploy live updates'],
+        'data'      => ['label' => 'Data & Backups', 'page' => 'data.php',     'desc' => 'Backups, restore & data wipe tools'],
     ];
 }
 

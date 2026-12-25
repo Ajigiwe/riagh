@@ -224,6 +224,21 @@ function db_auto_seed(PDO $pdo): void
     }
     $checked = true;
 
+    // Once a database has been seeded, empty tables must stay empty after a
+    // deliberate wipe instead of being re-imported from legacy JSONL files.
+    try {
+        $markerSql = db_is_mysql()
+            ? 'SELECT 1 FROM settings WHERE `key` = :k LIMIT 1'
+            : 'SELECT 1 FROM settings WHERE key = :k LIMIT 1';
+        $markerStmt = $pdo->prepare($markerSql);
+        $markerStmt->execute([':k' => '_seed_completed_v1']);
+        if ($markerStmt->fetchColumn() !== false) {
+            return;
+        }
+    } catch (Throwable $e) {
+        // Marker check is best-effort; continue with the original seed checks.
+    }
+
     $now = date('c');
 
     // Settings keys from data/*.json
@@ -323,6 +338,37 @@ function db_auto_seed(PDO $pdo): void
             }
         }
     }
+
+    db_mark_seeded_with_pdo($pdo);
+}
+
+/**
+ * Marks the database as seeded so deliberately empty tables stay empty.
+ */
+function db_mark_seeded_with_pdo(PDO $pdo): void
+{
+    try {
+        $now  = date('c');
+        $json = json_encode(['done_at' => $now], JSON_UNESCAPED_SLASHES);
+        $sql  = db_is_mysql()
+            ? 'INSERT INTO settings (`key`, `value_json`, `updated_at`) VALUES (:k, :v, :u)
+               ON DUPLICATE KEY UPDATE `value_json` = VALUES(`value_json`), `updated_at` = VALUES(`updated_at`)'
+            : 'INSERT INTO settings (key, value_json, updated_at) VALUES (:k, :v, :u)
+               ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':k' => '_seed_completed_v1',
+            ':v' => $json !== false ? $json : '{}',
+            ':u' => $now,
+        ]);
+    } catch (Throwable $e) {
+        // Non-fatal marker write only.
+    }
+}
+
+function db_seed_mark_done(): void
+{
+    db_mark_seeded_with_pdo(db());
 }
 
 function db_read_jsonl_file(string $path): array

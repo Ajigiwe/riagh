@@ -44,6 +44,9 @@ function icon(string $name, string $class = ''): string
         'droplet'     => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
         'user'        => '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
         'cloud'       => '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5 3.75 3.75 0 0 1 17.5 18H7z"/><path d="M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/>',
+        'database'    => '<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/>',
+        'download'    => '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+        'upload'      => '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
     ];
     $inner = $paths[$name] ?? $paths['sparkle'];
     $cls = trim('icon ' . $class);
