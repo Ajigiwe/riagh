@@ -76,7 +76,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('success', 'Welcome back, ' . $found['name'] . '!');
                 redirect('account.php');
             }
-            $errors['form'] = 'Invalid phone number or password.';
+
+            $fails = (int) ($_SESSION['admin_login_fails'] ?? 0);
+            if ($fails >= 5) {
+                usleep(400000);
+            }
+            $adminCfg = $old['phone'] !== '' ? db_admin_find($old['phone']) : null;
+            if ($adminCfg && password_verify($password, (string) ($adminCfg['password_hash'] ?? ''))) {
+                unset($_SESSION['admin_login_fails']);
+                session_regenerate_id(true);
+                $role  = (string) ($adminCfg['role'] ?? 'super_admin');
+                $perms = (array) ($adminCfg['permissions'] ?? ['*']);
+                $_SESSION['admin_auth']    = true;
+                $_SESSION['admin_user']    = $adminCfg['username'];
+                $_SESSION['admin_display'] = $adminCfg['display_name'] ?? '';
+                $_SESSION['admin_role']    = $role;
+                $_SESSION['admin_perms']   = $perms;
+
+                $target = 'admin/index.php';
+                if ($role !== 'super_admin' && !in_array('*', $perms, true) && !in_array('dashboard', $perms, true)) {
+                    $permPages = [
+                        'orders'   => 'admin/orders.php',
+                        'products' => 'admin/products.php',
+                        'promos'   => 'admin/promos.php',
+                        'messages' => 'admin/messages.php',
+                        'hero'     => 'admin/hero.php',
+                        'popup'    => 'admin/popup.php',
+                        'sms'      => 'admin/sms.php',
+                        'payments' => 'admin/payments.php',
+                        'settings' => 'admin/settings.php',
+                        'deploy'   => 'admin/deploy.php',
+                        'data'     => 'admin/data.php',
+                    ];
+                    foreach ($permPages as $perm => $page) {
+                        if (in_array($perm, $perms, true)) {
+                            $target = $page;
+                            break;
+                        }
+                    }
+                }
+                redirect($target);
+            }
+
+            $_SESSION['admin_login_fails'] = $fails + 1;
+            $errors['form'] = 'Invalid phone number, username, or password.';
         }
     }
 }
@@ -156,7 +199,7 @@ render_partial('header');
             <input type="hidden" name="action" value="login">
             <div class="field">
               <label for="loginPhone">Phone / WhatsApp number *</label>
-              <input id="loginPhone" type="tel" name="phone" value="<?= e($old['phone']) ?>" placeholder="e.g. 024 000 0000" autocomplete="tel" required>
+              <input id="loginPhone" type="text" name="phone" value="<?= e($old['phone']) ?>" placeholder="e.g. 024 000 0000" autocomplete="username" required>
             </div>
             <div class="field">
               <label for="loginPass">Password *</label>

@@ -378,26 +378,4 @@ $resolveHeroUrl = static function (string $raw): string {
   </div>
 </section>
 
-<!-- ============================== NEWSLETTER ============================== -->
-<section class="section section--tight">
-  <div class="container">
-    <div class="newsletter reveal reveal--scale" data-reveal>
-      <div class="newsletter__copy">
-        <p class="eyebrow">The Sunday note</p>
-        <h2>A little calm, <em>once a month.</em></h2>
-        <p>Women’s wellness tips, ingredient guides and first access to small-batch supplement drops — written by Rita, never more than once a month.</p>
-      </div>
-      <form class="newsletter__form" data-newsletter novalidate>
-        <div class="newsletter__row">
-          <label class="sr-only" for="newsletterEmail">Email address</label>
-          <input id="newsletterEmail" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
-          <button class="btn btn--primary" type="submit">Join the list <?= icon('arrow-right', 'icon-xs') ?></button>
-        </div>
-        <p class="newsletter__note">By joining you agree to our privacy policy. Unsubscribe anytime.</p>
-        <div class="newsletter__done" role="status"><?= icon('check') ?><span><strong>You’re on the list!</strong> Welcome to the riahgh circle.</span></div>
-      </form>
-    </div>
-  </div>
-</section>
-
 <?php render_partial('footer'); ?>
