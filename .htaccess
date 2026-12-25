@@ -9,8 +9,6 @@ DirectoryIndex index.php
     RewriteRule ^ 404.php [L]
 </IfModule>
 
-ErrorDocument 404 /riagh/404.php
-
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
