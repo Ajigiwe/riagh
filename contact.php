@@ -56,8 +56,8 @@ $errAttr = static function (string $key) use ($errors): string {
     return isset($errors[$key]) ? ' aria-invalid="true" aria-describedby="err-' . e($key) . '"' : '';
 };
 
-$pageTitle       = 'Contact — riagh';
-$pageDescription = 'Questions about a ritual, an order or wholesale? Message the riagh studio in Accra by WhatsApp, email or our contact form.';
+$pageTitle       = 'Contact — riahgh';
+$pageDescription = 'Questions about a supplement, an order or wholesale? Message the riahgh studio in Accra by WhatsApp, email or our contact form.';
 $pageKey         = 'contact';
 $bodyClass       = 'page-contact';
 render_partial('header');
@@ -74,7 +74,7 @@ render_partial('header');
     <div class="page-hero__inner">
       <p class="eyebrow">Say hello</p>
       <h1>We’re a message <em>away.</em></h1>
-      <p class="page-hero__lead">Questions about a ritual, an order, or which cleanser suits your skin? Message the studio and a real person — usually Rita or someone on her small team — will get back to you.</p>
+      <p class="page-hero__lead">Questions about a supplement, an order, or which cleanser suits your skin? Message the studio and a real person — usually Rita or someone on her small team — will get back to you.</p>
     </div>
   </div>
 </section>
@@ -83,7 +83,7 @@ render_partial('header');
   <div class="container">
     <div class="contact-layout">
       <div class="contact-cards reveal reveal--left" data-reveal>
-        <a class="contact-card" href="<?= e(whatsapp_link('Hi riagh! I have a question.')) ?>" target="_blank" rel="noopener">
+        <a class="contact-card" href="<?= e(whatsapp_link('Hi riahgh! I have a question.')) ?>" target="_blank" rel="noopener">
           <span class="contact-card__icon"><?= icon('whatsapp') ?></span>
           <span>
             <strong>WhatsApp</strong>
@@ -117,8 +117,8 @@ render_partial('header');
         </div>
         <div class="contact-aside-note">
           <h3>Ordering on WhatsApp?</h3>
-          <p>Send us the ritual name and your delivery area, and we’ll confirm stock, total and the next dispatch day. Payment links are sent securely once your order is confirmed.</p>
-          <a class="btn btn--light btn--sm" href="<?= e(whatsapp_link('Hi riagh! I’d like to place an order. I’m interested in: ')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Start a WhatsApp order</a>
+          <p>Send us the supplement name and your delivery area, and we’ll confirm stock, total and the next dispatch day. Payment links are sent securely once your order is confirmed.</p>
+          <a class="btn btn--light btn--sm" href="<?= e(whatsapp_link('Hi riahgh! I’d like to place an order. I’m interested in: ')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Start a WhatsApp order</a>
         </div>
       </div>
 

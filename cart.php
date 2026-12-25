@@ -30,17 +30,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'add':
             if (cart_add($slug, $qty)) {
                 $product = product_by_slug($slug);
-                $message = ($product ? $product['short_name'] : 'Ritual') . ' was added to your bag.';
+                $message = ($product ? $product['short_name'] : 'Supplement') . ' was added to your bag.';
             } else {
                 $ok = false;
-                $message = 'Sorry, that ritual is no longer available.';
+                $message = 'Sorry, that supplement is no longer available.';
             }
             break;
 
         case 'update':
             if (!product_by_slug($slug)) {
                 $ok = false;
-                $message = 'Sorry, that ritual is no longer available.';
+                $message = 'Sorry, that supplement is no longer available.';
                 break;
             }
             cart_set($slug, $qty);
@@ -90,8 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 /* ------------------------------------------------------------------ */
 $items  = cart_items();
 $totals = cart_totals();
-$pageTitle       = 'Your bag — riagh';
-$pageDescription = 'Review your riagh bag and continue to checkout.';
+$pageTitle       = 'Your bag — riahgh';
+$pageDescription = 'Review your riahgh bag and continue to checkout.';
 $pageKey         = 'cart';
 $bodyClass       = 'page-cart';
 render_partial('header');
@@ -108,7 +108,6 @@ render_partial('header');
     <div class="page-hero__inner">
       <p class="eyebrow">Almost yours</p>
       <h1>Your bag<?php if ($totals['count'] > 0): ?> <em>(<?= (int) $totals['count'] ?>)</em><?php endif; ?></h1>
-      <p class="page-hero__lead">A little shelf of good intentions. Adjust quantities below, add a welcome code if you have one, then head to checkout.</p>
     </div>
   </div>
 </section>
@@ -119,9 +118,9 @@ render_partial('header');
       <div class="empty-state">
         <span class="empty-state__icon"><?= icon('bag') ?></span>
         <h2>Your bag is resting</h2>
-        <p>Start with the Moringa Glow bestseller, explore a bundle, or browse the full range of small-batch rituals.</p>
+        <p>Start with the Moringa Glow bestseller, explore a bundle, or browse the full range of small-batch supplements.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
-          <a class="btn btn--primary" href="<?= e(base_url('shop.php')) ?>">Shop all rituals <?= icon('arrow-right', 'icon-xs') ?></a>
+          <a class="btn btn--primary" href="<?= e(base_url('shop.php')) ?>">Shop all supplements <?= icon('arrow-right', 'icon-xs') ?></a>
           <a class="btn btn--outline" href="<?= e(collection_url('bundles')) ?>">Explore bundles</a>
         </div>
       </div>
@@ -130,7 +129,7 @@ render_partial('header');
         <!-- Line items -->
         <div class="cart-panel">
           <div class="cart-panel__head">
-            <h2>Your rituals</h2>
+            <h2>Your items</h2>
             <a class="text-link" href="<?= e(base_url('shop.php')) ?>">Continue shopping <?= icon('arrow-right', 'icon-xs') ?></a>
           </div>
 
@@ -164,15 +163,6 @@ render_partial('header');
               </div>
             </article>
           <?php endforeach; ?>
-
-          <div class="free-ship-note" style="margin-top:18px;margin-bottom:0">
-            <?= icon('truck') ?>
-            <?php if ($totals['free_delivery']): ?>
-              <span><strong>You’ve unlocked free delivery.</strong> Your order qualifies for free delivery on Accra rider and nationwide courier options.</span>
-            <?php else: ?>
-              <span>You’re <strong><?= e(money($totals['free_gap'])) ?></strong> away from free delivery. Add a little more to your bag — or choose free studio pick-up in Osu at checkout.</span>
-            <?php endif; ?>
-          </div>
         </div>
 
         <!-- Summary -->
@@ -215,7 +205,7 @@ render_partial('header');
                 <input id="couponCode" type="text" name="code" placeholder="Enter discount code" autocomplete="off" spellcheck="false" required>
                 <button class="btn btn--primary btn--sm" type="submit">Apply</button>
               </form>
-              <p class="coupon-hint">First time here? Try <code>RIAGH10</code> for 10% off your first ritual.</p>
+              <p class="coupon-hint">First time here? Try <code>RIAHGH10</code> for 10% off your first order.</p>
             <?php endif; ?>
           </div>
         </aside>

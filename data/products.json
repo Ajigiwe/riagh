@@ -1,7 +1,7 @@
 [
     {
         "slug": "detox-30-days",
-        "name": "Ria Essentials Detox 30 Days",
+        "name": "Riah Essentials Detox 30 Days",
         "short_name": "Detox 30 Days",
         "subtitle": "Restore · Balance · Feel Light · 100% Natural Organic",
         "price": 250,
@@ -22,16 +22,16 @@
         "images": [
             {
                 "src": "assets/img/products/detox-30-days-1.jpg",
-                "alt": "Ria Essentials Detox 30 Days herbal detox pouch beside a warm cup of tea and white blossom"
+                "alt": "Riah Essentials Detox 30 Days herbal detox pouch beside a warm cup of tea and white blossom"
             },
             {
                 "src": "assets/img/products/detox-30-days-2.jpg",
-                "alt": "Two Ria Essentials Detox 30 Days pouches resting on soft white fabric"
+                "alt": "Two Riah Essentials Detox 30 Days pouches resting on soft white fabric"
             }
         ],
         "short_description": "Our signature 30-day herbal detox tea crafted for women. Designed to gently restore digestion, support natural balance and help you feel light every day — 100% natural and organic.",
         "description": [
-            "Detox 30 Days is the heart of Ria Essentialsgh — a gentle, 100% natural herbal blend created to help women reset, restore balance and feel lighter from the inside out.",
+            "Detox 30 Days is the heart of Riah Essentials — a gentle, 100% natural herbal blend created to help women reset, restore balance and feel lighter from the inside out.",
             "Easy to make a daily habit: brew one cup as part of your morning or evening routine for 30 days. No harsh chemicals, no synthetic fillers — just honest, plant-based support you can trust."
         ],
         "benefits": [
@@ -94,7 +94,7 @@
     },
     {
         "slug": "detox-7-days",
-        "name": "Ria Essentials Detox 7 Days",
+        "name": "Riah Essentials Detox 7 Days",
         "short_name": "Detox 7 Days",
         "subtitle": "Starter pouch · Restore · Balance · Feel Light",
         "price": 95,
@@ -115,12 +115,12 @@
         "images": [
             {
                 "src": "assets/img/products/detox-7-days-1.jpg",
-                "alt": "Ria Essentials Detox 7 Days 100% natural organic herbal detox starter pouch"
+                "alt": "Riah Essentials Detox 7 Days 100% natural organic herbal detox starter pouch"
             }
         ],
         "short_description": "Want to try our signature herbal detox first? Detox 7 Days gives you a full week of gentle, 100% natural organic cleansing to restore balance and help you feel light.",
         "description": [
-            "Detox 7 Days is the ideal starter pouch for Ria Essentialsgh — the exact same gentle, 100% natural organic herbal formula as our 30-day pouch, sized for a full 7-day reset.",
+            "Detox 7 Days is the ideal starter pouch for Riah Essentials — the exact same gentle, 100% natural organic herbal formula as our 30-day pouch, sized for a full 7-day reset.",
             "Great for first-time customers, travel, or a quick weekly refresh before committing to the full Detox 30 Days programme."
         ],
         "benefits": [
@@ -209,7 +209,7 @@
         ],
         "short_description": "A bright, peach-forward daily greens drink built on Ghana-grown moringa, ginger and baobab — with prebiotic fibre and live cultures to support everyday digestion.",
         "description": [
-            "Mornings set the tone. Moringa Glow is the small, pleasant ritual that helps yours start steady: one scoop stirred into cold water, a short pause, then on with your day.",
+            "Mornings set the tone. Moringa Glow is the small, pleasant supplement that helps yours start steady: one scoop stirred into cold water, a short pause, then on with your day.",
             "We build every batch around ingredients we know well — moringa leaf from the Eastern Region, ginger from the forest belt and baobab fruit — with a gentle peach finish that makes it easy to keep going.",
             "No chalky aftertaste. No long list of things you can't pronounce. Just a clean, food-first blend that supports your gut and your glow from the inside."
         ],
@@ -366,9 +366,9 @@
     },
     {
         "slug": "radiant-ritual-set",
-        "name": "Radiant Ritual Set",
-        "short_name": "Radiant Ritual Set",
-        "subtitle": "3-step glow ritual · cleanse, treat, seal",
+        "name": "Radiant Supplement Set",
+        "short_name": "Radiant Supplement Set",
+        "subtitle": "3-step glow supplement · cleanse, treat, seal",
         "price": 260,
         "compare_at_price": null,
         "badge": "Set of 3",
@@ -387,20 +387,20 @@
         "images": [
             {
                 "src": "assets/img/products/radiant-ritual-set-1.svg",
-                "alt": "Radiant Ritual Set with cleanser, serum and moisturiser on an olive pedestal"
+                "alt": "Radiant Supplement Set with cleanser, serum and moisturiser on an olive pedestal"
             },
             {
                 "src": "assets/img/products/radiant-ritual-set-2.svg",
-                "alt": "Radiant Ritual Set arranged against a warm sand backdrop"
+                "alt": "Radiant Supplement Set arranged against a warm sand backdrop"
             },
             {
                 "src": "assets/img/products/radiant-ritual-set-3.svg",
-                "alt": "Radiant Ritual Set with botanical leaves and a drop of serum"
+                "alt": "Radiant Supplement Set with botanical leaves and a drop of serum"
             }
         ],
-        "short_description": "A complete morning-and-evening skin ritual: a gentle gel cleanser, a niacinamide-and-hibiscus serum, and a whipped shea moisturiser — made to work together.",
+        "short_description": "A complete morning-and-evening skin supplement: a gentle gel cleanser, a niacinamide-and-hibiscus serum, and a whipped shea moisturiser — made to work together.",
         "description": [
-            "Three steps, nothing extra. The Radiant Ritual Set brings together everything your skin needs to cleanse, treat and seal in moisture — with formulas designed to layer beautifully and never feel heavy.",
+            "Three steps, nothing extra. The Radiant Supplement Set brings together everything your skin needs to cleanse, treat and seal in moisture — with formulas designed to layer beautifully and never feel heavy.",
             "The Gentle Clarity Cleanser lifts the day without leaving skin tight. Sunrise Glow Serum pairs 5% niacinamide with hibiscus extract to help skin look brighter and more even over time. Shea Dew Moisturiser finishes with whipped raw shea and glycerin for a soft, cushioned finish.",
             "Fragrance-light, gentle, and made for real routines — morning and night."
         ],
@@ -517,9 +517,9 @@
                 "alt": "First Light Starter Set with a cotton pouch and leaves"
             }
         ],
-        "short_description": "New to riagh? Start here. Our three core skin rituals in travel-friendly sizes, tucked into a reusable cotton drawstring pouch.",
+        "short_description": "New to riahgh? Start here. Our three core skin supplements in travel-friendly sizes, tucked into a reusable cotton drawstring pouch.",
         "description": [
-            "A smaller way into the Radiant Ritual. First Light gives you roughly four weeks of our cleanser, serum and moisturiser in cabin-friendly sizes — ideal for testing the formulas or for keeping your ritual going while you travel.",
+            "A smaller way into the Radiant Supplement. First Light gives you roughly four weeks of our cleanser, serum and moisturiser in cabin-friendly sizes — ideal for testing the formulas or for keeping your routine going while you travel.",
             "Everything comes tucked inside a reusable cotton drawstring pouch that's handy for laundry, jewellery or your next weekend away."
         ],
         "includes": [
@@ -545,9 +545,9 @@
             }
         ],
         "benefits": [
-            "About four weeks of the full three-step ritual",
+            "About four weeks of the full three-step supplement",
             "Cabin-friendly sizes for travel",
-            "A low-commitment way to try riagh skincare",
+            "A low-commitment way to try riahgh skincare",
             "Comes in a reusable cotton pouch"
         ],
         "how_to_use": [
@@ -556,7 +556,7 @@
             "Finish with a pea-sized amount of moisturiser, day and night.",
             "Patch test before first use and wear sunscreen every morning."
         ],
-        "ingredients": "See the Radiant Ritual Set for full ingredient lists — First Light contains the same three formulas in travel sizes.",
+        "ingredients": "See the Radiant Supplement Set for full ingredient lists — First Light contains the same three formulas in travel sizes.",
         "allergens": "Contains shea (tree nut) in the moisturiser.",
         "faqs": [
             {
@@ -650,7 +650,7 @@
         "faqs": [
             {
                 "q": "Is this bar for face or body?",
-                "a": "It's made for the body. For the face, we recommend the Gentle Clarity Cleanser from the Radiant Ritual Set."
+                "a": "It's made for the body. For the face, we recommend the Gentle Clarity Cleanser from the Radiant Supplement Set."
             },
             {
                 "q": "Why does my bar look slightly different from the photo?",
@@ -808,7 +808,7 @@
                 "alt": "Fresh Bloom Intimate Care Duo with chamomile flowers and olive leaves"
             }
         ],
-        "short_description": "A considered two-step ritual for everyday freshness: a gentle, pH-minded external wash and five soothing botanical care pearls with a smooth applicator.",
+        "short_description": "A considered two-step supplement for everyday freshness: a gentle, pH-minded external wash and five soothing botanical care pearls with a smooth applicator.",
         "description": [
             "The intimate area deserves the same care and thought as the rest of your skin — and a little less fuss. Fresh Bloom pairs a low-foam daily wash with five soft botanical pearls for a simple, comfortable routine.",
             "The wash uses mild, plant-derived cleansers and lactic acid to help maintain a natural, slightly acidic pH, with chamomile and aloe to leave skin feeling calm. The pearls are smooth, easy to use and designed to support everyday comfort.",
@@ -858,7 +858,7 @@
                 "name": "Gifty A.",
                 "location": "Kumasi",
                 "rating": 5,
-                "title": "A thoughtful little ritual",
+                "title": "A thoughtful little supplement",
                 "body": "Lovely packaging, clear instructions, and everything feels considered. Would buy again."
             },
             {
@@ -879,10 +879,10 @@
         "slug": "daily-glow-bundle",
         "name": "The Daily Glow Bundle",
         "short_name": "Daily Glow Bundle",
-        "subtitle": "Moringa Glow + Radiant Ritual Set",
+        "subtitle": "Moringa Glow + Radiant Supplement Set",
         "price": 520,
         "compare_at_price": 580,
-        "badge": "Save GH₵60",
+        "badge": "Save GH₵ 60",
         "category": "Bundles & Gifts",
         "collections": [
             "bundles"
@@ -894,7 +894,7 @@
         "review_count": 38,
         "art": "bundle-glow",
         "art_tone": "olive",
-        "size": "4 full-size rituals in one gift-ready box",
+        "size": "4 full-size supplements in one gift-ready box",
         "images": [
             {
                 "src": "assets/img/photos/daily-glow-bundle.jpg",
@@ -909,11 +909,11 @@
                 "alt": "Green moringa powder and scoop"
             }
         ],
-        "short_description": "The inside-out glow routine: a 30-serving pouch of Moringa Glow Daily Greens paired with the three-step Radiant Ritual Set. Bought separately, GH₵580.",
+        "short_description": "The inside-out glow routine: a 30-serving pouch of Moringa Glow Daily Greens paired with the three-step Radiant Supplement Set. Bought separately, GH₵ 580.",
         "description": [
-            "The Daily Glow Bundle is our simplest answer to 'where do I start?' — the two rituals that work on your glow from the inside and out, paired together and wrapped by hand.",
+            "The Daily Glow Bundle is our simplest answer to 'where do I start?' — the two supplements that work on your glow from the inside and out, paired together and wrapped by hand.",
             "One scoop of Moringa Glow in cold water each morning; Gentle Clarity Cleanser, Sunrise Glow Serum and Shea Dew Moisturiser morning and night. Simple, steady, and easy to keep up with.",
-            "Bought separately, these four full-size rituals are GH₵580. Together, they're GH₵520 — a GH₵60 saving, wrapped in ivory paper with a hand-written note."
+            "Bought separately, these four full-size supplements are GH₵ 580. Together, they're GH₵ 520 — a GH₵ 60 saving, wrapped in ivory paper with a hand-written note."
         ],
         "includes": [
             {
@@ -938,16 +938,16 @@
             }
         ],
         "benefits": [
-            "Four full-size rituals, one GH₵60 saving",
+            "Four full-size supplements, one GH₵ 60 saving",
             "A complete inside-out routine with no guesswork",
             "Wrapped by hand with a hand-written gift note",
-            "Free delivery on this bundle (GH₵500+)"
+            "Free delivery on this bundle (GH₵ 500+)"
         ],
         "how_to_use": [
             "Morning: stir one scoop of Moringa Glow into 250ml of cold water.",
             "Cleanse with Gentle Clarity Cleanser, then press in 3–4 drops of Sunrise Glow Serum.",
             "Seal with Shea Dew Moisturiser and finish with sunscreen.",
-            "Evening: repeat the three-step skin ritual. No second scoop needed."
+            "Evening: repeat the three-step skin supplement. No second scoop needed."
         ],
         "ingredients": "See individual product pages for full ingredient lists.",
         "allergens": "Moringa Glow is made in a facility that handles tree nuts and soy. Shea Dew Moisturiser contains shea (tree nut).",
@@ -979,7 +979,7 @@
                 "location": "Ashaiman",
                 "rating": 5,
                 "title": "Worth every cedi",
-                "body": "Four products, one box, and I saved GH₵60. My skin has never looked so even."
+                "body": "Four products, one box, and I saved GH₵ 60. My skin has never looked so even."
             }
         ],
         "pairs_with": [
@@ -995,7 +995,7 @@
         "subtitle": "Moringa Glow + Fresh Bloom Duo",
         "price": 420,
         "compare_at_price": 470,
-        "badge": "Save GH₵50",
+        "badge": "Save GH₵ 50",
         "category": "Bundles & Gifts",
         "collections": [
             "bundles"
@@ -1018,11 +1018,11 @@
                 "alt": "Moringa Glow pouch beside fresh moringa leaves and chilled drink"
             }
         ],
-        "short_description": "Daily gut wellness paired with gentle feminine care. A simple, complete rhythm from the inside out — GH₵470 when bought separately.",
+        "short_description": "Daily gut wellness paired with gentle feminine care. A simple, complete rhythm from the inside out — GH₵ 470 when bought separately.",
         "description": [
             "Two quiet essentials, paired. Moringa Glow supports your everyday digestion from the inside, while Fresh Bloom takes a gentle, pH-minded approach to daily feminine freshness.",
-            "Together they make a simple rhythm that covers how you feel on the inside and how you care for yourself on the outside — no complicated routines, just two small rituals a day.",
-            "Bought separately, the pair is GH₵470. Together, they're GH₵420 — a GH₵50 saving, wrapped in ivory paper with a hand-written note."
+            "Together they make a simple rhythm that covers how you feel on the inside and how you care for yourself on the outside — no complicated routines, just two small supplements a day.",
+            "Bought separately, the pair is GH₵ 470. Together, they're GH₵ 420 — a GH₵ 50 saving, wrapped in ivory paper with a hand-written note."
         ],
         "includes": [
             {
@@ -1043,9 +1043,9 @@
         ],
         "benefits": [
             "Moringa Glow 30 servings + Fresh Bloom Duo in one box",
-            "A GH₵50 saving on two everyday rituals",
+            "A GH₵ 50 saving on two everyday supplements",
             "Wrapped by hand with a hand-written gift note",
-            "Free delivery on this bundle (GH₵500+ after other items)"
+            "Free delivery on this bundle (GH₵ 500+ after other items)"
         ],
         "how_to_use": [
             "Morning: stir one scoop of Moringa Glow into 250ml of cold water.",
@@ -1083,7 +1083,7 @@
                 "location": "Tamale",
                 "rating": 4,
                 "title": "Lovely pair",
-                "body": "The bundle arrived beautifully wrapped and I saved GH₵50. The mini pouch would make a nice add-on."
+                "body": "The bundle arrived beautifully wrapped and I saved GH₵ 50. The mini pouch would make a nice add-on."
             }
         ],
         "pairs_with": [

@@ -128,7 +128,7 @@ function money(float|int $amount): string
 {
     $amount = (float) $amount;
     $decimals = abs($amount - round($amount)) > 0.001 ? 2 : 0;
-    return 'GH₵' . number_format($amount, $decimals);
+    return 'GH₵ ' . number_format($amount, $decimals);
 }
 
 function current_page(): string
@@ -324,6 +324,35 @@ function cart_items(): array
     return $items;
 }
 
+function coupon_is_enabled(array $coupon): bool
+{
+    return !array_key_exists('enabled', $coupon) || !empty($coupon['enabled']);
+}
+
+function coupon_show_in_app(array $coupon): bool
+{
+    return !array_key_exists('show_in_app', $coupon) || !empty($coupon['show_in_app']);
+}
+
+function coupon_eligible_subtotal(array $coupon, array $items): float
+{
+    $allowed = array_values(array_filter(array_map('strval', (array) ($coupon['product_slugs'] ?? []))));
+    if (empty($allowed)) {
+        $sum = 0.0;
+        foreach ($items as $item) {
+            $sum += (float) $item['line_total'];
+        }
+        return $sum;
+    }
+    $sum = 0.0;
+    foreach ($items as $item) {
+        if (in_array((string) $item['slug'], $allowed, true)) {
+            $sum += (float) $item['line_total'];
+        }
+    }
+    return $sum;
+}
+
 function cart_totals(): array
 {
     global $site;
@@ -338,9 +367,16 @@ function cart_totals(): array
     $discount   = 0.0;
     $coupon     = null;
     if ($couponCode && isset($site['coupons'][$couponCode])) {
-        $coupon = $site['coupons'][$couponCode];
-        if (($coupon['type'] ?? '') === 'percent') {
-            $discount = round($subtotal * ((float) $coupon['value'] / 100), 2);
+        $candidate = $site['coupons'][$couponCode];
+        if (coupon_is_enabled($candidate)) {
+            $coupon = $candidate;
+            if (($coupon['type'] ?? 'percent') === 'percent') {
+                $eligible = coupon_eligible_subtotal($coupon, $items);
+                $discount = round($eligible * ((float) $coupon['value'] / 100), 2);
+            }
+        } else {
+            unset($_SESSION['coupon']);
+            $couponCode = null;
         }
     }
     $total       = max(0.0, $subtotal - $discount);
@@ -397,14 +433,23 @@ function apply_coupon(string $code): array
     if ($code === '') {
         return [false, 'Enter a code to apply.'];
     }
-    if (empty(cart_items())) {
-        return [false, 'Add a ritual to your bag before applying a code.'];
+    $items = cart_items();
+    if (empty($items)) {
+        return [false, 'Add a supplement to your bag before applying a code.'];
     }
     if (!isset($site['coupons'][$code])) {
         return [false, 'That code isn\'t valid. Check the spelling and try again.'];
     }
+    $coupon = $site['coupons'][$code];
+    if (!coupon_is_enabled($coupon)) {
+        return [false, 'That promo code is currently inactive.'];
+    }
+    $eligible = coupon_eligible_subtotal($coupon, $items);
+    if ($eligible <= 0.0) {
+        return [false, 'This promo code only applies to selected products not currently in your bag.'];
+    }
     $_SESSION['coupon'] = $code;
-    return [true, 'Code applied — ' . $site['coupons'][$code]['label'] . '.'];
+    return [true, 'Code applied — ' . ($coupon['label'] ?? ($coupon['value'] . '% off')) . '.'];
 }
 
 function remove_coupon(): void

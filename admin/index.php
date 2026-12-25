@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
-admin_require_auth();
+admin_require_perm('dashboard');
 
 $orders    = array_reverse(jsonl_read('orders.json'));
 $messages  = array_reverse(jsonl_read('messages.json'));

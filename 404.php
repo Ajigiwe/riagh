@@ -5,8 +5,8 @@ if (!defined('RIAGH_ROOT')) {
 }
 http_response_code(404);
 
-$pageTitle       = 'Page not found — riagh';
-$pageDescription = 'We couldn’t find that page. Explore the riagh range of gut, skin and feminine care rituals instead.';
+$pageTitle       = 'Page not found — riahgh';
+$pageDescription = 'We couldn’t find that page. Explore the riahgh range of gut, skin and feminine care rituals instead.';
 $pageKey         = '404';
 $bodyClass       = 'page-404';
 render_partial('header');
@@ -28,7 +28,7 @@ render_partial('header');
         <a class="chip" href="<?= e(collection_url($col['slug'])) ?>"><?= e($col['name']) ?></a>
       <?php endforeach; ?>
       <a class="chip" href="<?= e(base_url('faq.php')) ?>">FAQs</a>
-      <a class="chip" href="<?= e(whatsapp_link('Hi riagh! I followed a link that seems to be broken. Can you help?')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask on WhatsApp</a>
+      <a class="chip" href="<?= e(whatsapp_link('Hi riahgh! I followed a link that seems to be broken. Can you help?')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask on WhatsApp</a>
     </div>
   </div>
 </section>

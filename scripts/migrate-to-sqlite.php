@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * riagh — SQLite migration & status check script.
+ * riahgh — SQLite migration & status check script.
  * Usage: php scripts/migrate-to-sqlite.php
  */
 

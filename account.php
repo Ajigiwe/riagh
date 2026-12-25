@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'phone'     => $result['phone'],
                         'phone_key' => $result['phone_key'],
                     ];
-                    flash('success', 'Welcome to Ria Essentialsgh, ' . $result['name'] . '! Your promo codes are waiting below.');
+                    flash('success', 'Welcome to Riah Essentials, ' . $result['name'] . '! Your promo codes are waiting below.');
                     redirect('account.php');
                 }
                 $errors['form'] = is_string($result) ? $result : 'Could not create your account.';
@@ -85,8 +85,8 @@ $customer = current_customer();
 $orders   = $customer ? customer_orders($customer) : [];
 $coupons  = (array) ($site['coupons'] ?? []);
 
-$pageTitle       = $customer ? 'My account — riagh' : 'Sign in or create account — riagh';
-$pageDescription = 'Optional customer account to track your Ria Essentialsgh orders and unlock promo codes and discounts.';
+$pageTitle       = $customer ? 'My account — riahgh' : 'Sign in or create account — riahgh';
+$pageDescription = 'Optional customer account to track your Riah Essentials orders and unlock promo codes and discounts.';
 $pageKey         = 'account';
 $bodyClass       = 'page-account';
 render_partial('header');
@@ -106,7 +106,6 @@ render_partial('header');
         <h1>Welcome back, <em><?= e(explode(' ', $customer['name'])[0]) ?>.</em></h1>
         <p class="page-hero__lead">Track your orders and grab your active promo codes below.</p>
       <?php else: ?>
-        <p class="eyebrow">Optional account</p>
         <h1>Track orders &amp; <em>member perks.</em></h1>
         <p class="page-hero__lead">Create a free account with just your name, phone number and password to track orders and receive promo codes — or check out anytime as a guest.</p>
       <?php endif; ?>
@@ -187,15 +186,28 @@ render_partial('header');
 
           <div class="summary-card" id="promos">
             <h2>Promo codes &amp; offers</h2>
-            <?php if (empty($coupons)): ?>
+            <?php
+            $visibleCoupons = array_filter($coupons, static fn(array $c): bool => coupon_is_enabled($c) && coupon_show_in_app($c));
+            $prodLookup = [];
+            foreach ($products as $prodItem) {
+                $prodLookup[(string) $prodItem['slug']] = (string) ($prodItem['short_name'] ?? $prodItem['name']);
+            }
+            if (empty($visibleCoupons)): ?>
               <p class="muted" style="font-size:.9rem">No active promo codes right now — check back soon!</p>
             <?php else: ?>
               <div class="promo-list">
-                <?php foreach ($coupons as $code => $c): ?>
+                <?php foreach ($visibleCoupons as $code => $c):
+                    $slugs = (array) ($c['product_slugs'] ?? []);
+                    $scopeNote = empty($slugs)
+                        ? ''
+                        : 'Applies to: ' . implode(', ', array_map(static fn(string $s): string => $prodLookup[$s] ?? $s, $slugs)); ?>
                   <div class="promo-item">
                     <div>
                       <strong class="mono"><?= e((string) $code) ?></strong>
                       <small><?= e((string) ($c['label'] ?? ($c['value'] ?? 0) . '% off')) ?></small>
+                      <?php if ($scopeNote !== ''): ?>
+                        <small style="color:var(--olive);font-weight:600;margin-top:2px"><?= e($scopeNote) ?></small>
+                      <?php endif; ?>
                     </div>
                     <form method="post">
                       <?= csrf_field() ?>
@@ -229,13 +241,16 @@ render_partial('header');
                         $stRaw = 'pending';
                     }
                     $statusLabels = [
-                        'pending'    => ['Pending confirmation', 'amber'],
-                        'confirmed'  => ['Confirmed', 'olive'],
-                        'dispatched' => ['Dispatched', 'blue'],
-                        'delivered'  => ['Delivered', 'green'],
-                        'cancelled'  => ['Cancelled', 'red'],
+                        'pending'         => ['Pending confirmation', 'amber'],
+                        'pending_payment' => ['Awaiting payment', 'amber'],
+                        'payment_failed'  => ['Payment not completed', 'red'],
+                        'confirmed'       => ['Confirmed', 'olive'],
+                        'dispatched'      => ['Dispatched', 'blue'],
+                        'delivered'       => ['Delivered', 'green'],
+                        'cancelled'       => ['Cancelled', 'red'],
                     ];
                     [$stLabel, $stTone] = $statusLabels[$stRaw] ?? [ucfirst($stRaw), 'muted'];
+                    $paySummary = !empty($o['payment']) ? paystack_payment_summary($o) : null;
                     $dateStr = !empty($o['created_at']) ? date('j M Y', strtotime((string) $o['created_at'])) : ''; ?>
                   <article class="track-card">
                     <div class="track-card__head">
@@ -243,7 +258,12 @@ render_partial('header');
                         <strong class="mono"><?= e((string) ($o['reference'] ?? '')) ?></strong>
                         <?php if ($dateStr !== ''): ?><span class="muted"> · <?= e($dateStr) ?></span><?php endif; ?>
                       </div>
-                      <span class="status-pill status-pill--<?= e($stTone) ?>"><?= e($stLabel) ?></span>
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                        <?php if ($paySummary !== null): ?>
+                          <span class="status-pill status-pill--<?= e($paySummary['tone']) ?>"><?= e($paySummary['label']) ?></span>
+                        <?php endif; ?>
+                        <span class="status-pill status-pill--<?= e($stTone) ?>"><?= e($stLabel) ?></span>
+                      </div>
                     </div>
                     <ul class="track-card__items">
                       <?php foreach ((array) ($o['items'] ?? []) as $item): ?>
@@ -255,7 +275,10 @@ render_partial('header');
                     </ul>
                     <div class="track-card__foot">
                       <span class="muted"><?= e((string) ($o['delivery']['label'] ?? '')) ?><?php if (!empty($o['delivery']['eta'])): ?> · <?= e((string) $o['delivery']['eta']) ?><?php endif; ?></span>
-                      <strong>Total: <?= e(money((float) ($o['total'] ?? 0))) ?></strong>
+                      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                        <strong>Total: <?= e(money((float) ($o['total'] ?? 0))) ?></strong>
+                        <a class="btn btn--outline btn--sm" href="<?= e(base_url('receipt.php?ref=' . urlencode((string) ($o['reference'] ?? '')))) ?>" target="_blank" rel="noopener">Receipt</a>
+                      </div>
                     </div>
                   </article>
                 <?php endforeach; ?>

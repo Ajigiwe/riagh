@@ -1,6 +1,6 @@
-<div class="search-panel" id="searchPanel" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search riagh">
+<div class="search-panel" id="searchPanel" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search riahgh">
   <div class="search-panel__head">
-    <p class="eyebrow">Search riagh</p>
+    <p class="eyebrow">Search riahgh</p>
     <button class="icon-btn" type="button" data-search-close aria-label="Close search"><?= icon('close') ?></button>
   </div>
   <form class="search-form" action="<?= e(base_url('shop.php')) ?>" method="get" role="search">

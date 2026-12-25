@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
-admin_require_auth();
+admin_require_perm('orders');
 
 $orders   = jsonl_read('orders.json');
 $statuses = order_statuses();
@@ -10,7 +10,7 @@ $statuses = order_statuses();
 /* CSV export */
 if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="riagh-orders-' . date('Y-m-d') . '.csv"');
+    header('Content-Disposition: attachment; filename="riahgh-orders-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
     if ($out !== false) {
         fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Delivery Fee', 'Total']);
@@ -70,6 +70,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         unset($o);
         if ($found && jsonl_write('orders.json', $orders)) {
+            foreach ($orders as $updatedOrder) {
+                if (($updatedOrder['reference'] ?? '') === $ref) {
+                    sms_notify_order_status($updatedOrder, $newStatus);
+                    break;
+                }
+            }
             admin_flash('success', "Order {$ref} updated to " . $statuses[$newStatus]['label'] . '.');
         } else {
             admin_flash('error', 'Could not update order.');
@@ -121,7 +127,27 @@ if ($detailRef !== '') {
         if (str_starts_with($phoneDigits, '0')) {
             $phoneDigits = '233' . substr($phoneDigits, 1);
         }
-        $waMsg = 'Hi ' . ($order['customer']['first_name'] ?? 'there') . ', this is riagh confirming your order ' . $order['reference'] . ' (' . money((float) ($order['total'] ?? 0)) . ').';
+        $waItems = [];
+        foreach ((array) ($order['items'] ?? []) as $it) {
+            $waItems[] = '• ' . ($it['name'] ?? '') . ' × ' . (int) ($it['qty'] ?? 1) . ' — ' . money((float) ($it['line_total'] ?? 0));
+        }
+        $waLines = [
+            'Hi ' . ($order['customer']['first_name'] ?? 'there') . ', this is Riah Essentials confirming your order ' . $order['reference'] . ':',
+            '',
+            'Items:',
+            implode("\n", $waItems),
+            '',
+        ];
+        if ((float) ($order['discount'] ?? 0) > 0) {
+            $waLines[] = 'Discount' . (!empty($order['coupon']) ? ' (' . $order['coupon'] . ')' : '') . ': −' . money((float) $order['discount']);
+        }
+        $waFee = (float) ($order['delivery_fee'] ?? 0);
+        $waLines[] = 'Delivery: ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) : 'Free') . ')';
+        if ($addrStr !== '') {
+            $waLines[] = 'Address: ' . $addrStr;
+        }
+        $waLines[] = 'Total: ' . money((float) ($order['total'] ?? 0));
+        $waMsg = implode("\n", $waLines);
         $waUrl = $phoneDigits !== '' ? 'https://wa.me/' . $phoneDigits . '?text=' . rawurlencode($waMsg) : '';
         ?>
       <div class="adm-head">
@@ -131,6 +157,7 @@ if ($detailRef !== '') {
           <p class="adm-head__sub">Placed <?= e(admin_date($order['created_at'] ?? ($order['at'] ?? null))) ?></p>
         </div>
         <div class="adm-head__actions">
+          <a class="btn btn--outline" href="<?= e(store_url('receipt.php?ref=' . urlencode($order['reference']))) ?>" target="_blank" rel="noopener"><?= icon('arrow-up-right', 'icon-sm') ?> View / Download receipt</a>
           <?php if ($waUrl !== ''): ?>
             <a class="btn btn--primary" href="<?= e($waUrl) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-sm') ?> Message customer</a>
           <?php endif; ?>

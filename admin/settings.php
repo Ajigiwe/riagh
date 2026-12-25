@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
-admin_require_auth();
+admin_require_perm('settings');
 
 $cfg = json_read('site.json');
 
@@ -73,15 +73,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $current = (string) ($_POST['current_password'] ?? '');
         $newPass = (string) ($_POST['new_password'] ?? '');
         $confirm = (string) ($_POST['confirm_password'] ?? '');
-        $adminCfg = admin_load_config();
+        $adminCfg = db_admin_find((string) $_SESSION['admin_user']);
         if (!$adminCfg || !password_verify($current, (string) $adminCfg['password_hash'])) {
             admin_flash('error', 'Current password is incorrect.');
         } elseif (strlen($newPass) < 8) {
             admin_flash('error', 'New password must be at least 8 characters.');
         } elseif ($newPass !== $confirm) {
             admin_flash('error', 'New passwords do not match.');
-        } elseif (admin_save_config((string) $adminCfg['username'], $newPass)) {
-            admin_flash('success', 'Admin password updated.');
+        } elseif (db_admin_update_meta((string) $adminCfg['username'], (string) ($adminCfg['display_name'] ?? ''), (array) ($adminCfg['permissions'] ?? ['*']), $newPass)) {
+            admin_flash('success', 'Password updated.');
         } else {
             admin_flash('error', 'Could not update password.');
         }

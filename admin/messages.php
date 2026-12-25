@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
-admin_require_auth();
+admin_require_perm('messages');
 
 $tab = (($_GET['tab'] ?? 'contact') === 'wholesale') ? 'wholesale' : 'contact';
 $file = $tab === 'wholesale' ? 'wholesale.json' : 'messages.json';
@@ -85,7 +85,7 @@ admin_header('Inbox', 'messages');
         if (str_starts_with($digits, '0')) {
             $digits = '233' . substr($digits, 1);
         }
-        $waUrl = $digits !== '' ? 'https://wa.me/' . $digits . '?text=' . rawurlencode('Hi ' . $name . ', thanks for reaching out to riagh!') : '';
+        $waUrl = $digits !== '' ? 'https://wa.me/' . $digits . '?text=' . rawurlencode('Hi ' . $name . ', thanks for reaching out to riahgh!') : '';
         ?>
       <article class="msg-card<?= $st === 'new' ? ' is-unread' : '' ?>">
         <div class="msg-card__top">
@@ -123,7 +123,7 @@ admin_header('Inbox', 'messages');
 
         <div class="msg-card__actions">
           <?php if ($email !== ''): ?>
-            <a class="btn btn--primary btn--sm" href="mailto:<?= e($email) ?>?subject=<?= rawurlencode('Re: Your riagh enquiry') ?>"><?= icon('mail', 'icon-xs') ?> Email</a>
+            <a class="btn btn--primary btn--sm" href="mailto:<?= e($email) ?>?subject=<?= rawurlencode('Re: Your riahgh enquiry') ?>"><?= icon('mail', 'icon-xs') ?> Email</a>
           <?php endif; ?>
           <?php if ($waUrl !== ''): ?>
             <a class="btn btn--outline btn--sm" href="<?= e($waUrl) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> WhatsApp</a>

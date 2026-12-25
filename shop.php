@@ -74,20 +74,20 @@ $query = array_filter([
 $clearUrl = base_url('shop.php') . ($query ? '?' . http_build_query($query) : '');
 
 if ($activeCol) {
-    $pageTitle = $activeCol['name'] . ' — Shop | riagh';
+    $pageTitle = $activeCol['name'] . ' — Shop | riahgh';
     $pageDescription = $activeCol['tagline'] . ' ' . $activeCol['description'];
     $heroEyebrow = $activeCol['eyebrow'];
     $heroTitle = e($activeCol['name']);
     $heroLead = $activeCol['tagline'] . '. ' . $activeCol['description'];
 } else {
-    $pageTitle = 'Shop all supplements — riagh';
-    $pageDescription = 'Explore the full riagh range: gut and wellness, skin and body, feminine care, and bundles. Small-batch, blended in Accra.';
+    $pageTitle = 'Shop all supplements — riahgh';
+    $pageDescription = 'Explore the full riahgh range: gut and wellness, skin and body, feminine care, and bundles. Small-batch, blended in Accra.';
     $heroEyebrow = 'The full range';
     $heroTitle = 'Every supplement, <em>in one place.</em>';
     $heroLead = 'Nine small-batch formulas for your gut, skin and whole self. Not sure where to begin? Start with a bestseller, or try the Moringa Glow Mini.';
 }
 if ($q !== '') {
-    $pageTitle = 'Search: ' . $q . ' — riagh';
+    $pageTitle = 'Search: ' . $q . ' — riahgh';
 }
 $pageKey = ($activeCol && $activeCol['slug'] === 'bundles') ? 'bundles' : 'shop';
 $bodyClass = 'page-shop';
@@ -189,7 +189,7 @@ render_partial('header');
         <h2 style="font-size:clamp(1.6rem,2.6vw,2.1rem)">Not sure which supplement is right for you?</h2>
         <p>Tell us a little about your wellness goals and we’ll point you to the best women’s formula to start with — no pressure, just honest advice.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
-          <a class="btn btn--primary" href="<?= e(whatsapp_link('Hi riagh! I’m not sure which supplement to start with. Can you help me choose?')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask on WhatsApp</a>
+          <a class="btn btn--primary" href="<?= e(whatsapp_link('Hi riahgh! I’m not sure which supplement to start with. Can you help me choose?')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask on WhatsApp</a>
           <a class="btn btn--outline" href="<?= e(base_url('faq.php')) ?>">Read the FAQs</a>
         </div>
       </div>

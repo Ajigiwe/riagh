@@ -73,7 +73,7 @@ $ld = [
     'description' => $product['short_description'],
     'image'    => array_map(static fn(array $img): string => $scheme . '://' . $host . base_url($img['src']), $product['images']),
     'sku'      => strtoupper(substr(preg_replace('/[^a-z0-9]+/i', '-', $product['slug']) ?? '', 0, 18)),
-    'brand'    => ['@type' => 'Brand', 'name' => 'riagh'],
+    'brand'    => ['@type' => 'Brand', 'name' => 'Riah Essentials'],
     'category' => $product['category'],
     'offers'   => [
         '@type'         => 'Offer',
@@ -98,7 +98,7 @@ $ld = [
     ], array_slice($product['reviews'], 0, 3)),
 ];
 
-$pageTitle       = $product['name'] . ' — ' . money($price) . ' | riagh';
+$pageTitle       = $product['name'] . ' — ' . money($price) . ' | riahgh';
 $pageDescription = $product['short_description'];
 $pageKey         = ($primaryCol && $primaryCol['slug'] === 'bundles') ? 'bundles' : 'shop';
 $bodyClass       = 'page-product';
@@ -200,7 +200,7 @@ render_partial('header');
             </div>
             <button class="btn btn--primary btn--lg" type="submit"><?= icon('bag', 'icon-sm') ?> Add to bag · <?= e(money($price)) ?></button>
           </form>
-          <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riagh! I’d like to order ' . $product['name'] . ' (' . money($price) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
+          <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riahgh! I’d like to order ' . $product['name'] . ' (' . money($price) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
             <?= icon('whatsapp', 'icon-sm') ?> Order via WhatsApp instead
           </a>
           <p class="buy-box__note"><?= icon('info') ?> <span>No payment is taken online — we confirm stock and send a Mobile Money or card link on WhatsApp.</span></p>
@@ -209,7 +209,7 @@ render_partial('header');
         <div class="trust-row">
           <div class="trust-item"><?= icon('truck') ?><strong>Free over <?= e(money((float) $site['shipping']['free_threshold'])) ?></strong><small>Accra <?= e(money((float) $site['shipping']['accra_fee'])) ?> · Nationwide <?= e(money((float) $site['shipping']['nationwide_fee'])) ?></small></div>
           <div class="trust-item"><?= icon('clock') ?><strong>Dispatches <?= e(strtolower($site['shipping']['dispatch_days'])) ?></strong><small>Packed by hand in Osu</small></div>
-          <div class="trust-item"><?= icon('shield') ?><strong>Gentle by design</strong><small>Patch-test new skin rituals</small></div>
+          <div class="trust-item"><?= icon('shield') ?><strong>Gentle by design</strong><small>Patch-test new skin supplements</small></div>
         </div>
 
         <div class="product-note">
@@ -244,7 +244,7 @@ render_partial('header');
                   <ul>
                     <?php foreach ($product['how_to_use'] as $step): ?><li><?= e($step) ?></li><?php endforeach; ?>
                   </ul>
-                  <?php if (!empty($product['is_bundle'])): ?><p class="small">Use each ritual in the order it appears above — or mix and match to suit your own rhythm.</p><?php endif; ?>
+                  <?php if (!empty($product['is_bundle'])): ?><p class="small">Use each supplement in the order it appears above — or mix and match to suit your own rhythm.</p><?php endif; ?>
                 </div>
               </div>
             </div>
@@ -283,7 +283,7 @@ render_partial('header');
           <?php if (!empty($product['faqs'])): ?>
             <div class="accordion__item">
               <button class="accordion__btn" type="button" data-accordion-btn aria-expanded="false">
-                <span>Questions about this ritual</span>
+                <span>Questions about this supplement</span>
                 <span class="accordion__icon"><?= icon('plus') ?></span>
               </button>
               <div class="accordion__panel">
@@ -314,7 +314,7 @@ render_partial('header');
         <p class="eyebrow">Community notes</p>
         <h2 id="reviewsTitle">What people are <em>saying.</em></h2>
       </div>
-      <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hi riagh! I have a question about ' . $product['name'] . '.')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask a question</a>
+      <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hi riahgh! I have a question about ' . $product['name'] . '.')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask a question</a>
     </div>
     <div class="product-reviews">
       <aside class="reviews-summary reveal" data-reveal>

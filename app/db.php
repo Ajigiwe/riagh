@@ -2,10 +2,40 @@
 declare(strict_types=1);
 
 /**
- * riagh — SQLite database layer (PDO)
- * File: storage/riagh.sqlite (gitignored — survives Git deployments).
- * Automatically creates schema and seeds once from data/*.json & storage/*.json.
+ * riahgh — Dual-driver PDO database layer (MySQL/MariaDB primary, SQLite fallback).
+ *
+ * To activate MySQL:
+ *   Copy storage/db.config.example.php -> storage/db.config.php with your DB credentials.
+ *   Run `php scripts/migrate-to-mysql.php --import` (or import storage/seed-mysql.sql in phpMyAdmin).
  */
+
+function db_config(): array
+{
+    static $cfg = null;
+    if ($cfg !== null) {
+        return $cfg;
+    }
+    $file = RIAGH_ROOT . '/storage/db.config.php';
+    if (is_file($file)) {
+        $loaded = require $file;
+        if (is_array($loaded)) {
+            $cfg = $loaded;
+            return $cfg;
+        }
+    }
+    $cfg = ['driver' => 'sqlite'];
+    return $cfg;
+}
+
+function db_driver(): string
+{
+    return strtolower((string) (db_config()['driver'] ?? 'sqlite')) === 'mysql' ? 'mysql' : 'sqlite';
+}
+
+function db_is_mysql(): bool
+{
+    return db_driver() === 'mysql';
+}
 
 function db_path(): string
 {
@@ -16,6 +46,26 @@ function db(): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
+    $cfg = db_config();
+    if (db_is_mysql()) {
+        $dsn = sprintf(
+            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+            (string) ($cfg['host'] ?? '127.0.0.1'),
+            (int) ($cfg['port'] ?? 3306),
+            (string) ($cfg['database'] ?? 'riahgh'),
+            (string) ($cfg['charset'] ?? 'utf8mb4')
+        );
+        $pdo = new PDO($dsn, (string) ($cfg['username'] ?? 'root'), (string) ($cfg['password'] ?? ''), [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+        db_init_schema($pdo);
+        db_ensure_admin_rbac_columns($pdo);
+        db_auto_seed($pdo);
         return $pdo;
     }
 
@@ -34,13 +84,66 @@ function db(): PDO
     $pdo->exec('PRAGMA busy_timeout = 5000;');
 
     db_init_schema($pdo);
+    db_ensure_admin_rbac_columns($pdo);
     db_auto_seed($pdo);
 
     return $pdo;
 }
 
+/**
+ * Safely adds role, display_name, and permissions_json columns to existing admins tables.
+ * Existing accounts become super_admin automatically.
+ */
+function db_ensure_admin_rbac_columns(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (db_is_mysql()) {
+            $cols = $pdo->query('SHOW COLUMNS FROM `admins`')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('display_name', $cols, true)) {
+                $pdo->exec("ALTER TABLE `admins` ADD COLUMN `display_name` VARCHAR(150) NOT NULL DEFAULT '' AFTER `username`");
+            }
+            if (!in_array('role', $cols, true)) {
+                $pdo->exec("ALTER TABLE `admins` ADD COLUMN `role` VARCHAR(32) NOT NULL DEFAULT 'super_admin' AFTER `password_hash`");
+            }
+            if (!in_array('permissions_json', $cols, true)) {
+                $pdo->exec("ALTER TABLE `admins` ADD COLUMN `permissions_json` LONGTEXT NULL AFTER `role`");
+                $pdo->exec("UPDATE `admins` SET `permissions_json` = '[\"*\"]' WHERE `permissions_json` IS NULL");
+            }
+        } else {
+            $cols = [];
+            foreach ($pdo->query('PRAGMA table_info(admins)')->fetchAll() as $c) {
+                $cols[] = $c['name'] ?? '';
+            }
+            if (!in_array('display_name', $cols, true)) {
+                $pdo->exec("ALTER TABLE admins ADD COLUMN display_name TEXT NOT NULL DEFAULT ''");
+            }
+            if (!in_array('role', $cols, true)) {
+                $pdo->exec("ALTER TABLE admins ADD COLUMN role TEXT NOT NULL DEFAULT 'super_admin'");
+            }
+            if (!in_array('permissions_json', $cols, true)) {
+                $pdo->exec("ALTER TABLE admins ADD COLUMN permissions_json TEXT NOT NULL DEFAULT '[\"*\"]'");
+            }
+        }
+    } catch (Throwable $e) {
+        // Non-fatal on fresh schema creation where columns already exist.
+    }
+}
+
 function db_init_schema(PDO $pdo): void
 {
+    if (db_is_mysql()) {
+        $schemaFile = RIAGH_ROOT . '/database/schema.sql';
+        if (is_file($schemaFile)) {
+            $pdo->exec((string) file_get_contents($schemaFile));
+        }
+        return;
+    }
     $pdo->exec(<<<'SQL'
 CREATE TABLE IF NOT EXISTS settings (
     key        TEXT PRIMARY KEY,
@@ -127,7 +230,10 @@ function db_auto_seed(PDO $pdo): void
     $settingKeys = ['site', 'collections', 'stockists', 'faqs', 'popup', 'hero'];
     $stCount = (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn();
     if ($stCount === 0) {
-        $stmt = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value_json, updated_at) VALUES (:k, :v, :u)');
+        $sql = db_is_mysql()
+            ? 'INSERT IGNORE INTO settings (`key`, `value_json`, `updated_at`) VALUES (:k, :v, :u)'
+            : 'INSERT OR IGNORE INTO settings (key, value_json, updated_at) VALUES (:k, :v, :u)';
+        $stmt = $pdo->prepare($sql);
         foreach ($settingKeys as $key) {
             $path = RIAGH_ROOT . '/data/' . $key . '.json';
             if (!is_file($path)) {
@@ -160,7 +266,10 @@ function db_auto_seed(PDO $pdo): void
         if (is_file($path)) {
             $cfg = json_decode((string) file_get_contents($path), true);
             if (is_array($cfg) && !empty($cfg['username']) && !empty($cfg['password_hash'])) {
-                $stmt = $pdo->prepare('INSERT OR IGNORE INTO admins (username, password_hash, updated_at) VALUES (:u, :p, :t)');
+                $sql = db_is_mysql()
+                    ? 'INSERT IGNORE INTO admins (`username`, `password_hash`, `updated_at`) VALUES (:u, :p, :t)'
+                    : 'INSERT OR IGNORE INTO admins (username, password_hash, updated_at) VALUES (:u, :p, :t)';
+                $stmt = $pdo->prepare($sql);
                 $stmt->execute([
                     ':u' => (string) $cfg['username'],
                     ':p' => (string) $cfg['password_hash'],
@@ -181,7 +290,10 @@ function db_auto_seed(PDO $pdo): void
     // Customers from storage/customers.json (JSONL)
     $custCount = (int) $pdo->query('SELECT COUNT(*) FROM customers')->fetchColumn();
     if ($custCount === 0) {
-        $stmt = $pdo->prepare('INSERT OR IGNORE INTO customers (id, name, phone, phone_key, password_hash, created_at) VALUES (:id, :n, :ph, :pk, :pw, :c)');
+        $sql = db_is_mysql()
+            ? 'INSERT IGNORE INTO customers (`id`, `name`, `phone`, `phone_key`, `password_hash`, `created_at`) VALUES (:id, :n, :ph, :pk, :pw, :c)'
+            : 'INSERT OR IGNORE INTO customers (id, name, phone, phone_key, password_hash, created_at) VALUES (:id, :n, :ph, :pk, :pw, :c)';
+        $stmt = $pdo->prepare($sql);
         foreach (db_read_jsonl_file(RIAGH_ROOT . '/storage/customers.json') as $c) {
             if (empty($c['id']) || empty($c['phone_key']) || empty($c['password_hash'])) {
                 continue;
@@ -237,7 +349,10 @@ function db_read_jsonl_file(string $path): array
 /* ------------------------------------------------------------------ */
 function db_get_setting(string $key, array $default = []): array
 {
-    $stmt = db()->prepare('SELECT value_json FROM settings WHERE key = :k');
+    $sql = db_is_mysql()
+        ? 'SELECT `value_json` FROM settings WHERE `key` = :k'
+        : 'SELECT value_json FROM settings WHERE key = :k';
+    $stmt = db()->prepare($sql);
     $stmt->execute([':k' => $key]);
     $raw = $stmt->fetchColumn();
     if (!is_string($raw) || $raw === '') {
@@ -253,10 +368,12 @@ function db_set_setting(string $key, array $value): bool
     if ($json === false) {
         return false;
     }
-    $stmt = db()->prepare(
-        'INSERT INTO settings (key, value_json, updated_at) VALUES (:k, :v, :u)
-         ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at'
-    );
+    $sql = db_is_mysql()
+        ? 'INSERT INTO settings (`key`, `value_json`, `updated_at`) VALUES (:k, :v, :u)
+           ON DUPLICATE KEY UPDATE `value_json` = VALUES(`value_json`), `updated_at` = VALUES(`updated_at`)'
+        : 'INSERT INTO settings (key, value_json, updated_at) VALUES (:k, :v, :u)
+           ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at';
+    $stmt = db()->prepare($sql);
     return $stmt->execute([':k' => $key, ':v' => $json, ':u' => date('c')]);
 }
 
@@ -350,10 +467,12 @@ function db_order_insert_with_pdo(PDO $pdo, array $order): bool
     if ($json === false) {
         return false;
     }
-    $stmt = $pdo->prepare(
-        'INSERT OR REPLACE INTO orders (reference, customer_id, phone_key, status, total, data_json, created_at, updated_at)
-         VALUES (:ref, :cid, :pk, :st, :tot, :json, :cr, :up)'
-    );
+    $sql = db_is_mysql()
+        ? 'REPLACE INTO orders (`reference`, `customer_id`, `phone_key`, `status`, `total`, `data_json`, `created_at`, `updated_at`)
+           VALUES (:ref, :cid, :pk, :st, :tot, :json, :cr, :up)'
+        : 'INSERT OR REPLACE INTO orders (reference, customer_id, phone_key, status, total, data_json, created_at, updated_at)
+           VALUES (:ref, :cid, :pk, :st, :tot, :json, :cr, :up)';
+    $stmt = $pdo->prepare($sql);
     return $stmt->execute([
         ':ref'  => $ref,
         ':cid'  => !empty($order['customer_id']) ? (string) $order['customer_id'] : null,
@@ -369,6 +488,194 @@ function db_order_insert_with_pdo(PDO $pdo, array $order): bool
 function db_order_insert(array $order): bool
 {
     return db_order_insert_with_pdo(db(), $order);
+}
+
+function db_order_find(string $reference): ?array
+{
+    $reference = trim($reference);
+    if ($reference === '') {
+        return null;
+    }
+    $stmt = db()->prepare('SELECT data_json, status, updated_at FROM orders WHERE reference = :ref LIMIT 1');
+    $stmt->execute([':ref' => $reference]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($row)) {
+        return null;
+    }
+    $order = json_decode((string) $row['data_json'], true);
+    if (!is_array($order)) {
+        return null;
+    }
+    $order['status']     = (string) $row['status'];
+    $order['updated_at'] = (string) $row['updated_at'];
+    return $order;
+}
+
+function db_order_update(array $order): bool
+{
+    $ref = (string) ($order['reference'] ?? '');
+    if ($ref === '') {
+        return false;
+    }
+    $status = strtolower((string) ($order['status'] ?? 'pending'));
+    if ($status === 'demo-unpaid') {
+        $status = 'pending';
+    }
+    $order['status'] = $status;
+    $json = json_encode($order, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($json === false) {
+        return false;
+    }
+    $stmt = db()->prepare(
+        'UPDATE orders
+         SET customer_id = :cid, phone_key = :pk, status = :st, total = :tot,
+             data_json = :json, updated_at = :up
+         WHERE reference = :ref'
+    );
+    return $stmt->execute([
+        ':cid'  => !empty($order['customer_id']) ? (string) $order['customer_id'] : null,
+        ':pk'   => db_phone_key((string) ($order['customer']['phone'] ?? '')),
+        ':st'   => $status,
+        ':tot'  => (float) ($order['total'] ?? 0),
+        ':json' => $json,
+        ':up'   => (string) ($order['updated_at'] ?? date('c')),
+        ':ref'  => $ref,
+    ]);
+}
+
+function db_order_delete(string $reference): bool
+{
+    $reference = trim($reference);
+    if ($reference === '') {
+        return false;
+    }
+    $stmt = db()->prepare('DELETE FROM orders WHERE reference = :ref');
+    return $stmt->execute([':ref' => $reference]);
+}
+
+/**
+ * Run a read-modify-write callback against a single order under a row lock.
+ *
+ * The callback receives the freshest stored order and returns either:
+ *   ['order' => $updatedOrder, 'result' => $mixed]
+ *   ['result' => $mixed]              (no write)
+ *   ['error' => 'reason']             (rollback)
+ *
+ * @return array{ok:bool,found:bool,order:?array,result:mixed,error:string}
+ */
+function db_order_transaction(string $reference, callable $callback): array
+{
+    $reference = trim($reference);
+    if ($reference === '') {
+        return ['ok' => false, 'found' => false, 'order' => null, 'result' => null, 'error' => 'Missing order reference.'];
+    }
+
+    $pdo    = db();
+    $sqlite = !db_is_mysql();
+    $open   = false;
+
+    try {
+        if ($sqlite) {
+            $pdo->exec('BEGIN IMMEDIATE');
+        } else {
+            $pdo->beginTransaction();
+        }
+        $open = true;
+
+        $sql = $sqlite
+            ? 'SELECT data_json, status, updated_at FROM orders WHERE reference = :ref LIMIT 1'
+            : 'SELECT data_json, status, updated_at FROM orders WHERE reference = :ref LIMIT 1 FOR UPDATE';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':ref' => $reference]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!is_array($row)) {
+            if ($sqlite) {
+                $pdo->exec('ROLLBACK');
+            } else {
+                $pdo->rollBack();
+            }
+            return ['ok' => false, 'found' => false, 'order' => null, 'result' => null, 'error' => 'Order not found.'];
+        }
+
+        $order = json_decode((string) $row['data_json'], true);
+        if (!is_array($order)) {
+            if ($sqlite) {
+                $pdo->exec('ROLLBACK');
+            } else {
+                $pdo->rollBack();
+            }
+            return ['ok' => false, 'found' => true, 'order' => null, 'result' => null, 'error' => 'Stored order data is invalid.'];
+        }
+        $order['status']     = (string) $row['status'];
+        $order['updated_at'] = (string) $row['updated_at'];
+
+        $mutation = $callback($order);
+        if (!is_array($mutation)) {
+            if ($sqlite) {
+                $pdo->exec('ROLLBACK');
+            } else {
+                $pdo->rollBack();
+            }
+            return ['ok' => false, 'found' => true, 'order' => $order, 'result' => null, 'error' => 'Order update callback failed.'];
+        }
+        if (!empty($mutation['error'])) {
+            if ($sqlite) {
+                $pdo->exec('ROLLBACK');
+            } else {
+                $pdo->rollBack();
+            }
+            return [
+                'ok'     => false,
+                'found'  => true,
+                'order'  => $order,
+                'result' => $mutation['result'] ?? null,
+                'error'  => (string) $mutation['error'],
+            ];
+        }
+
+        $updated = is_array($mutation['order'] ?? null) ? $mutation['order'] : null;
+        if ($updated !== null) {
+            $updated['updated_at'] = (string) ($updated['updated_at'] ?? date('c'));
+            if (!db_order_update($updated)) {
+                if ($sqlite) {
+                    $pdo->exec('ROLLBACK');
+                } else {
+                    $pdo->rollBack();
+                }
+                return ['ok' => false, 'found' => true, 'order' => $order, 'result' => null, 'error' => 'Could not update order.'];
+            }
+            $order = $updated;
+        }
+
+        if ($sqlite) {
+            $pdo->exec('COMMIT');
+        } else {
+            $pdo->commit();
+        }
+        $open = false;
+
+        return [
+            'ok'     => true,
+            'found'  => true,
+            'order'  => $order,
+            'result' => $mutation['result'] ?? null,
+            'error'  => '',
+        ];
+    } catch (Throwable $e) {
+        if ($open) {
+            try {
+                if ($sqlite) {
+                    $pdo->exec('ROLLBACK');
+                } elseif ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+            } catch (Throwable $ignored) {
+                // Best-effort rollback only.
+            }
+        }
+        return ['ok' => false, 'found' => false, 'order' => null, 'result' => null, 'error' => 'Could not update order right now.'];
+    }
 }
 
 function db_orders_read(): array
@@ -544,28 +851,91 @@ function db_inbox_replace_all(string $table, array $rows): bool
 /* ------------------------------------------------------------------ */
 /*  Admins                                                             */
 /* ------------------------------------------------------------------ */
-function db_admin_get(): ?array
+function db_admin_row_normalize(array $row): array
 {
-    $row = db()->query('SELECT username, password_hash, updated_at FROM admins LIMIT 1')->fetch();
-    return is_array($row) ? $row : null;
+    $perms = json_decode((string) ($row['permissions_json'] ?? '["*"]'), true);
+    if (!is_array($perms)) {
+        $perms = (($row['role'] ?? 'super_admin') === 'super_admin') ? ['*'] : [];
+    }
+    return [
+        'username'      => (string) ($row['username'] ?? ''),
+        'display_name'  => (string) ($row['display_name'] ?? ''),
+        'password_hash' => (string) ($row['password_hash'] ?? ''),
+        'role'          => (string) ($row['role'] ?? 'super_admin'),
+        'permissions'   => array_values(array_map('strval', $perms)),
+        'updated_at'    => (string) ($row['updated_at'] ?? ''),
+    ];
 }
 
-function db_admin_save(string $username, string $password): bool
+function db_admin_get(): ?array
 {
-    $pdo = db();
-    $pdo->beginTransaction();
-    try {
-        $pdo->exec('DELETE FROM admins');
-        $stmt = $pdo->prepare('INSERT INTO admins (username, password_hash, updated_at) VALUES (:u, :p, :t)');
-        $stmt->execute([
-            ':u' => trim($username),
-            ':p' => password_hash($password, PASSWORD_DEFAULT),
-            ':t' => date('c'),
-        ]);
-        $pdo->commit();
-        return true;
-    } catch (Throwable $e) {
-        $pdo->rollBack();
+    $row = db()->query("SELECT * FROM admins ORDER BY CASE WHEN role = 'super_admin' THEN 0 ELSE 1 END, username ASC LIMIT 1")->fetch();
+    return is_array($row) ? db_admin_row_normalize($row) : null;
+}
+
+function db_admin_find(string $username): ?array
+{
+    $stmt = db()->prepare('SELECT * FROM admins WHERE username = :u LIMIT 1');
+    $stmt->execute([':u' => trim($username)]);
+    $row = $stmt->fetch();
+    return is_array($row) ? db_admin_row_normalize($row) : null;
+}
+
+function db_admins_all(): array
+{
+    $rows = db()->query("SELECT * FROM admins ORDER BY CASE WHEN role = 'super_admin' THEN 0 ELSE 1 END, username ASC")->fetchAll();
+    return array_map('db_admin_row_normalize', $rows);
+}
+
+function db_admin_save(string $username, string $password, string $role = 'super_admin', array $permissions = ['*'], string $displayName = ''): bool
+{
+    $username = trim($username);
+    if ($username === '') {
         return false;
     }
+    $permsJson = json_encode(array_values($permissions), JSON_UNESCAPED_SLASHES);
+    $sql = db_is_mysql()
+        ? 'INSERT INTO admins (`username`, `display_name`, `password_hash`, `role`, `permissions_json`, `updated_at`)
+           VALUES (:u, :d, :p, :r, :j, :t)
+           ON DUPLICATE KEY UPDATE `display_name` = VALUES(`display_name`), `password_hash` = VALUES(`password_hash`), `role` = VALUES(`role`), `permissions_json` = VALUES(`permissions_json`), `updated_at` = VALUES(`updated_at`)'
+        : 'INSERT INTO admins (username, display_name, password_hash, role, permissions_json, updated_at)
+           VALUES (:u, :d, :p, :r, :j, :t)
+           ON CONFLICT(username) DO UPDATE SET display_name = excluded.display_name, password_hash = excluded.password_hash, role = excluded.role, permissions_json = excluded.permissions_json, updated_at = excluded.updated_at';
+    $stmt = db()->prepare($sql);
+    return $stmt->execute([
+        ':u' => $username,
+        ':d' => trim($displayName),
+        ':p' => password_hash($password, PASSWORD_DEFAULT),
+        ':r' => $role === 'super_admin' ? 'super_admin' : 'admin',
+        ':j' => $permsJson !== false ? $permsJson : '[]',
+        ':t' => date('c'),
+    ]);
+}
+
+function db_admin_update_meta(string $username, string $displayName, array $permissions, ?string $newPassword = null): bool
+{
+    $permsJson = json_encode(array_values($permissions), JSON_UNESCAPED_SLASHES);
+    if ($newPassword !== null && $newPassword !== '') {
+        $stmt = db()->prepare('UPDATE admins SET display_name = :d, permissions_json = :j, password_hash = :p, updated_at = :t WHERE username = :u');
+        return $stmt->execute([
+            ':d' => trim($displayName),
+            ':j' => $permsJson !== false ? $permsJson : '[]',
+            ':p' => password_hash($newPassword, PASSWORD_DEFAULT),
+            ':t' => date('c'),
+            ':u' => trim($username),
+        ]);
+    }
+    $stmt = db()->prepare('UPDATE admins SET display_name = :d, permissions_json = :j, updated_at = :t WHERE username = :u');
+    return $stmt->execute([
+        ':d' => trim($displayName),
+        ':j' => $permsJson !== false ? $permsJson : '[]',
+        ':t' => date('c'),
+        ':u' => trim($username),
+    ]);
+}
+
+function db_admin_delete(string $username): bool
+{
+    $stmt = db()->prepare("DELETE FROM admins WHERE username = :u AND role != 'super_admin'");
+    return $stmt->execute([':u' => trim($username)]);
 }

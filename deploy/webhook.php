@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * riagh — Secure Git Webhook Auto-Deploy Engine
+ * riahgh — Secure Git Webhook Auto-Deploy Engine
  *
  * Supports GitHub (X-Hub-Signature-256) and GitLab (X-Gitlab-Token).
  * Fails closed if deploy/config.php is missing or secret is not configured.

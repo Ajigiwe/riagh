@@ -3,7 +3,7 @@
     "slug": "wellness",
     "name": "Gut & Wellness",
     "eyebrow": "Start inside",
-    "tagline": "Daily rituals for a settled gut and steady energy.",
+    "tagline": "Daily supplements for a settled gut and steady energy.",
     "description": "Food-first blends built around Ghana-grown moringa, ginger and baobab. One scoop, one glass of cold water, and a calmer start to the day.",
     "image": "assets/img/photos/col-wellness.jpg",
     "tone": "sage"
@@ -13,7 +13,7 @@
     "name": "Skin & Body",
     "eyebrow": "Glow, gently",
     "tagline": "Considered formulas for cleansing, softening and everyday glow.",
-    "description": "Low-fuss, fragrance-light rituals for skin that looks and feels like yours — from a complete three-step set to a hand-poured bar for the bathroom shelf.",
+    "description": "Low-fuss, fragrance-light supplements for skin that looks and feels like yours — from a complete three-step set to a hand-poured bar for the bathroom shelf.",
     "image": "assets/img/collections/skin.svg",
     "tone": "sand"
   },
@@ -22,7 +22,7 @@
     "name": "Feminine Care",
     "eyebrow": "Quiet confidence",
     "tagline": "Gentle, pH-minded essentials for everyday comfort.",
-    "description": "A simple two-step ritual made with mild, plant-derived cleansers and soothing botanicals — because intimate care deserves the same thought as the rest of your routine.",
+    "description": "A simple two-step supplement made with mild, plant-derived cleansers and soothing botanicals — because intimate care deserves the same thought as the rest of your routine.",
     "image": "assets/img/collections/feminine.svg",
     "tone": "clay"
   },
@@ -30,8 +30,8 @@
     "slug": "bundles",
     "name": "Bundles & Gifts",
     "eyebrow": "Better together",
-    "tagline": "Our best-loved rituals, paired and ready to gift.",
-    "description": "Save when you bring two rituals home together. Each bundle arrives wrapped in ivory paper with a hand-written note — no extra charge.",
+    "tagline": "Our best-loved supplements, paired and ready to gift.",
+    "description": "Save when you bring two supplements home together. Each bundle arrives wrapped in ivory paper with a hand-written note — no extra charge.",
     "image": "assets/img/photos/daily-glow-bundle.jpg",
     "tone": "olive"
   }

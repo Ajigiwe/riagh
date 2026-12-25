@@ -2,19 +2,19 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
-admin_require_auth();
+admin_require_perm('popup');
 
 $defaults = [
     'enabled'        => false,
     'id'             => 'welcome-1',
-    'eyebrow'        => 'Welcome to riagh',
-    'title'          => 'Start your daily ritual',
+    'eyebrow'        => 'Welcome to riahgh',
+    'title'          => 'Start your daily supplement',
     'body'           => 'Small-batch gut, skin and feminine care crafted in Accra. Enjoy 10% off your first order with the code below.',
-    'coupon_code'    => 'RIAGH10',
+    'coupon_code'    => 'RIAHGH10',
     'cta_label'      => 'Shop bestsellers',
     'cta_url'        => 'shop.php',
     'dismiss_label'  => 'Maybe later',
-    'delay_seconds'  => 3,
+    'delay_seconds'  => 6,
     'show_once_days' => 30,
     'theme'          => 'ivory',
     'image'          => '',
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cfg['cta_label']      = trim((string) ($_POST['cta_label'] ?? ''));
     $cfg['cta_url']        = trim((string) ($_POST['cta_url'] ?? ''));
     $cfg['dismiss_label']  = trim((string) ($_POST['dismiss_label'] ?? 'Maybe later'));
-    $cfg['delay_seconds']  = max(0, min(60, (int) ($_POST['delay_seconds'] ?? 3)));
+    $cfg['delay_seconds']  = max(0, min(60, (int) ($_POST['delay_seconds'] ?? 6)));
     $cfg['show_once_days'] = max(1, min(365, (int) ($_POST['show_once_days'] ?? 30)));
     $theme                 = (string) ($_POST['theme'] ?? 'ivory');
     $cfg['theme']          = in_array($theme, ['ivory', 'olive', 'sage'], true) ? $theme : 'ivory';
@@ -155,7 +155,7 @@ admin_header('Popup Message', 'popup');
 
           <div class="field">
             <label for="ppEyebrow">Eyebrow label</label>
-            <input id="ppEyebrow" type="text" name="eyebrow" value="<?= e((string) $cfg['eyebrow']) ?>" placeholder="e.g. Welcome to riagh">
+            <input id="ppEyebrow" type="text" name="eyebrow" value="<?= e((string) $cfg['eyebrow']) ?>" placeholder="e.g. Welcome to riahgh">
           </div>
           <div class="field">
             <label for="ppTheme">Colour theme</label>
@@ -177,7 +177,7 @@ admin_header('Popup Message', 'popup');
 
           <div class="field">
             <label for="ppCoupon">Discount code pill (optional)</label>
-            <input id="ppCoupon" type="text" name="coupon_code" value="<?= e((string) $cfg['coupon_code']) ?>" placeholder="e.g. RIAGH10">
+            <input id="ppCoupon" type="text" name="coupon_code" value="<?= e((string) $cfg['coupon_code']) ?>" placeholder="e.g. RIAHGH10">
             <span class="field__hint">Visitors can tap/click it to copy.</span>
           </div>
           <div class="field">

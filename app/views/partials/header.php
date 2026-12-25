@@ -3,7 +3,7 @@
  * Shared header. Expects (optional): $pageTitle, $pageDescription, $pageKey, $bodyClass.
  */
 $siteName  = $site['name'];
-$title     = isset($pageTitle) && $pageTitle !== '' ? $pageTitle : 'riagh — Rooted in Ghana. Made for your whole self.';
+$title     = isset($pageTitle) && $pageTitle !== '' ? $pageTitle : 'riahgh — Rooted in Ghana. Made for your whole self.';
 $desc      = $pageDescription ?? $site['short_description'];
 $pageKey   = $pageKey ?? '';
 $bodyClass = $bodyClass ?? '';
@@ -27,10 +27,10 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   <meta name="theme-color" content="#F6F1E6">
   <link rel="canonical" href="<?= e($canonical) ?>">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="riagh">
+  <meta property="og:site_name" content="riahgh">
   <meta property="og:title" content="<?= e($title) ?>">
   <meta property="og:description" content="<?= e($desc) ?>">
-  <meta property="og:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/hero.jpg')) ?>">
+  <meta property="og:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/founder-detox.jpg')) ?>">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="<?= e(asset('assets/img/favicon.png')) ?>">
   <link rel="apple-touch-icon" href="<?= e(asset('assets/img/apple-touch-icon.png')) ?>">
@@ -50,8 +50,8 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
       <?= icon('menu') ?>
     </button>
 
-    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Ria Essentialsgh — home">
-      <img class="brand__logo" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" width="1108" height="706">
+    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Riah Essentials — home">
+      <img class="brand__logo" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Riah Essentials" width="1150" height="654">
     </a>
 
     <nav class="desktop-nav" aria-label="Primary navigation">
@@ -80,7 +80,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
                     <span class="mega__link-icon"><?= icon('bag') ?></span>
                     <span>
                       <strong>Shop all supplements</strong>
-                      <small>Explore the full riagh range</small>
+                      <small>Explore the full riahgh range</small>
                     </span>
                   </a>
                 </li>
@@ -93,7 +93,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
                 </div>
                 <div class="mega-feature__body">
                   <p class="eyebrow">Bestseller</p>
-                  <h3><?= e($megaFeatured['name']) ?></h3>
+                  <p class="mega-feature__title"><?= e($megaFeatured['name']) ?></p>
                   <p><?= e($megaFeatured['subtitle']) ?></p>
                   <span class="text-link">Discover <?= icon('arrow-right', 'icon-xs') ?></span>
                 </div>
@@ -103,7 +103,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
               <p class="eyebrow">A little note</p>
               <p class="mega__quote">“Start with one daily supplement. Let it become a habit.”</p>
               <p class="mega__quote-by">Rita Asmah, Founder</p>
-              <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hi riagh! I have a question about which supplement to start with.')) ?>" target="_blank" rel="noopener">
+              <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hi riahgh! I have a question about which supplement to start with.')) ?>" target="_blank" rel="noopener">
                 <?= icon('whatsapp') ?> Ask Rita’s team
               </a>
               <ul class="mega__help">
@@ -127,10 +127,10 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
       <a class="icon-btn" href="<?= e(base_url('account.php')) ?>" aria-label="<?= customer_logged_in() ? 'My account' : 'Sign in or create account' ?>" title="<?= customer_logged_in() ? 'My account (' . e(explode(' ', current_customer()['name'])[0]) . ')' : 'Account (optional)' ?>">
         <?= icon('user') ?>
       </a>
-      <button class="cart-btn" type="button" data-cart-open aria-label="Open your bag">
+      <a class="cart-btn" href="<?= e(base_url('cart.php')) ?>" aria-label="View your bag">
         <span class="cart-btn__icon"><?= icon('bag') ?><span class="cart-count<?= $totals['count'] > 0 ? ' is-filled' : '' ?>" data-cart-count><?= (int) $totals['count'] ?></span></span>
         <span class="cart-btn__label">Bag</span>
-      </button>
+      </a>
     </div>
   </div>
 </header>
@@ -138,8 +138,8 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
 <!-- Mobile / compact navigation drawer -->
 <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="Menu">
   <div class="nav-drawer__head">
-    <a class="brand brand--sm" href="<?= e(base_url('index.php')) ?>" aria-label="Ria Essentialsgh — home">
-      <img class="brand__logo brand__logo--sm" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" width="1108" height="706">
+    <a class="brand brand--sm" href="<?= e(base_url('index.php')) ?>" aria-label="Riah Essentials — home">
+      <img class="brand__logo brand__logo--sm" src="<?= e(asset('assets/img/logo.png')) ?>" alt="Riah Essentials" width="1150" height="654">
     </a>
     <button class="icon-btn" type="button" data-nav-close aria-label="Close menu"><?= icon('close') ?></button>
   </div>
@@ -167,8 +167,10 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   </div>
   <div class="nav-drawer__foot">
     <p class="nav-drawer__note">Free delivery on orders over <?= e(money($site['shipping']['free_threshold'])) ?> · Dispatch <?= e(strtolower($site['shipping']['dispatch_days'])) ?></p>
-    <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riagh! I’d love help choosing a supplement.')) ?>" target="_blank" rel="noopener">
+    <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riahgh! I’d love help choosing a supplement.')) ?>" target="_blank" rel="noopener">
       <?= icon('whatsapp') ?> Chat with us on WhatsApp
     </a>
   </div>
 </aside>
+
+<main id="main" tabindex="-1">

@@ -27,25 +27,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Could not save admin credentials. Check write permissions on storage/.';
         } else {
             session_regenerate_id(true);
-            $_SESSION['admin_auth'] = true;
-            $_SESSION['admin_user'] = $userVal;
-            admin_flash('success', 'Welcome to riagh Studio Admin. Your account has been created.');
+            $_SESSION['admin_auth']    = true;
+            $_SESSION['admin_user']    = $userVal;
+            $_SESSION['admin_display'] = '';
+            $_SESSION['admin_role']    = 'super_admin';
+            $_SESSION['admin_perms']   = ['*'];
+            admin_flash('success', 'Welcome to riahgh Studio Admin. Your Super Admin account has been created.');
             admin_redirect('index.php');
         }
     } else {
         $userVal = trim((string) ($_POST['username'] ?? ''));
         $pass    = (string) ($_POST['password'] ?? '');
-        $cfg     = admin_load_config();
+        $cfg     = db_admin_find($userVal);
         $fails   = (int) ($_SESSION['admin_login_fails'] ?? 0);
         if ($fails >= 5) {
             usleep(400000);
         }
-        if ($cfg && hash_equals((string) $cfg['username'], $userVal) && password_verify($pass, (string) $cfg['password_hash'])) {
+        if ($cfg && password_verify($pass, (string) $cfg['password_hash'])) {
             unset($_SESSION['admin_login_fails']);
             session_regenerate_id(true);
-            $_SESSION['admin_auth'] = true;
-            $_SESSION['admin_user'] = $cfg['username'];
-            admin_redirect('index.php');
+            $_SESSION['admin_auth']    = true;
+            $_SESSION['admin_user']    = $cfg['username'];
+            $_SESSION['admin_display'] = $cfg['display_name'] ?? '';
+            $_SESSION['admin_role']    = $cfg['role'] ?? 'super_admin';
+            $_SESSION['admin_perms']   = (array) ($cfg['permissions'] ?? ['*']);
+            admin_redirect(admin_first_allowed_page());
         } else {
             $_SESSION['admin_login_fails'] = $fails + 1;
             $error = 'Invalid username or password.';
@@ -62,7 +68,7 @@ $cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= $isSetup ? 'Set up admin' : 'Sign in' ?> — riagh admin</title>
+  <title><?= $isSetup ? 'Set up admin' : 'Sign in' ?> — riahgh admin</title>
   <link rel="icon" type="image/png" href="<?= e(store_url('assets/img/favicon.png')) ?>">
   <link rel="apple-touch-icon" href="<?= e(store_url('assets/img/apple-touch-icon.png')) ?>">
   <link rel="stylesheet" href="<?= e(admin_url('assets/admin.css?v=' . $cssVer)) ?>">
@@ -70,12 +76,12 @@ $cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
 <body class="auth-page">
   <div class="auth-card">
     <div class="auth-card__brand">
-      <img src="<?= e(store_url('assets/img/logo.png')) ?>" alt="Ria Essentialsgh" style="height:58px;width:auto">
+      <img src="<?= e(store_url('assets/img/logo.png')) ?>" alt="Riah Essentials" style="height:58px;width:auto">
     </div>
     <h1><?= $isSetup ? 'Create admin account' : 'Studio Admin' ?></h1>
     <p class="auth-card__sub">
       <?= $isSetup
-          ? 'First-time setup: choose a username and password to protect your riagh dashboard.'
+          ? 'First-time setup: choose a username and password to protect your riahgh dashboard.'
           : 'Sign in to manage orders, products, messages and store settings.' ?>
     </p>
 

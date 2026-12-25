@@ -1,4 +1,4 @@
-# riagh
+# riahgh
 
 Small-batch gut, skin and feminine care storefront crafted in Accra — flat-file PHP, vanilla CSS/JS, self-hosted fonts, built-in Studio Admin, and secure Git webhook deployment.
 

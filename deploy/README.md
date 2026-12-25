@@ -1,6 +1,6 @@
-# riagh — Live Deployment Engine
+# riahgh — Live Deployment Engine
 
-Instant, secure Git deployment for the **riagh** storefront.
+Instant, secure Git deployment for the **riahgh** storefront.
 
 ## What's included
 - **`deploy/webhook.php`** — Verified HMAC-SHA256 webhook receiver (GitHub `X-Hub-Signature-256` & GitLab `X-Gitlab-Token`).

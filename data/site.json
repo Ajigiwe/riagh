@@ -1,6 +1,6 @@
 {
-  "name": "riagh",
-  "legal_name": "Riagh Wellness Ltd.",
+  "name": "riahgh",
+  "legal_name": "Riahgh Wellness Ltd.",
   "tagline": "Rooted in Ghana. Made for your whole self.",
   "short_description": "Small-batch women's supplements for gut, energy, skin and feminine wellness, blended in Accra.",
   "founder": {
@@ -9,14 +9,14 @@
     "location": "Accra, Ghana"
   },
   "contact": {
-    "whatsapp": "233200000000",
-    "whatsapp_display": "+233 20 000 0000",
-    "email": "hello@riagh.com",
+    "whatsapp": "233247554587",
+    "whatsapp_display": "+233 24 755 4587",
+    "email": "ritaasmah87@gmail.com",
     "address": "Studio 4, Osu Badu Street, Osu, Accra, Ghana",
     "hours": "Monday–Friday, 9am–5pm GMT",
-    "instagram": "https://www.instagram.com/riagh.gh",
-    "tiktok": "https://www.tiktok.com/@riagh.gh",
-    "facebook": "https://www.facebook.com/riagh.gh"
+    "instagram": "https://www.instagram.com/riahgh.gh",
+    "tiktok": "https://www.tiktok.com/@riahgh.gh",
+    "facebook": "https://www.facebook.com/riahgh.gh"
   },
   "shipping": {
     "free_threshold": 500,
@@ -29,21 +29,21 @@
     "pickup_location": "Studio 4, Osu Badu Street, Osu, Accra"
   },
   "coupons": {
-    "RIAGH10": {
+    "RIAHGH10": {
       "type": "percent",
       "value": 10,
       "label": "10% off your first order"
     }
   },
   "announcements": [
-    "Free delivery on orders over GH₵500",
+    "Free delivery on orders over GH₵ 500",
     "Small-batch women's supplements, blended in Accra",
     "Dispatch days: Monday, Wednesday & Friday",
-    "New here? Take 10% off with RIAGH10"
+    "New here? Take 10% off with RIAHGH10"
   ],
   "social_handles": {
-    "instagram": "@riagh.gh",
-    "tiktok": "@riagh.gh",
-    "facebook": "riagh.gh"
+    "instagram": "@riahgh.gh",
+    "tiktok": "@riahgh.gh",
+    "facebook": "riahgh.gh"
   }
 }

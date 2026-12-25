@@ -4,13 +4,14 @@ require __DIR__ . '/app/bootstrap.php';
 
 $items = cart_items();
 if (empty($items)) {
-    flash('info', 'Your bag is empty — add a ritual before checking out.');
+    flash('info', 'Your bag is empty — add a supplement before checking out.');
     redirect('cart.php');
 }
 
 $totals  = cart_totals();
 $options = delivery_options();
 $regions = ['Greater Accra', 'Ashanti', 'Eastern', 'Western', 'Central', 'Volta', 'Northern', 'Upper East', 'Upper West', 'Bono', 'Ahafo', 'Oti', 'Savannah', 'North East', 'Western North', 'Other'];
+$paystackActive = paystack_enabled();
 
 $customer = current_customer();
 $custFirst = '';
@@ -87,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fee       = delivery_fee_for($method);
         $createdAt = date('c');
         $isPickup  = $method === 'pickup';
+        $totalDue  = $totals['total'] + $fee;
         $order = [
             'reference'   => $reference,
             'created_at'  => $createdAt,
@@ -122,15 +124,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'discount'    => $totals['discount'],
             'coupon'      => $totals['coupon'],
             'delivery_fee'=> $fee,
-            'total'       => $totals['total'] + $fee,
+            'total'       => $totalDue,
             'order_notes' => $old['order_notes'],
             'gift_note'   => $old['gift_note'],
         ];
-        log_entry('orders.json', $order);
-        $_SESSION['last_order'] = $order;
-        cart_clear();
-        flash('success', 'Order ' . $reference . ' received — check the summary below.');
-        redirect('order-complete.php?ref=' . urlencode($reference));
+
+        $onlinePayment = $paystackActive && $totalDue > 0;
+        $freeOnlineOrder = $paystackActive && $totalDue <= 0;
+
+        if ($onlinePayment) {
+            $txReference    = paystack_generate_reference($reference);
+            $amountSubunits = paystack_amount_to_subunits($totalDue);
+            $order['status']         = 'pending_payment';
+            $order['payment_status'] = 'initialized';
+            $order['payment'] = [
+                'provider'        => 'paystack',
+                'mode'            => paystack_mode(),
+                'reference'       => $txReference,
+                'amount'          => $totalDue,
+                'amount_subunits' => $amountSubunits,
+                'currency'        => paystack_currency(),
+                'status'          => 'initialized',
+                'initialized_at'  => $createdAt,
+            ];
+
+            if (!log_entry('orders.json', $order)) {
+                $errors['form'] = 'We could not save your order right now. Please try again.';
+            } else {
+                $init = paystack_initialize_order($order);
+                if (!$init['ok']) {
+                    db_order_delete($reference);
+                    unset($_SESSION['pending_order_ref']);
+                    $errors['form'] = 'We could not start secure Paystack payment right now. Your bag is safe — please try again in a moment, or order via WhatsApp.';
+                } else {
+                    $_SESSION['pending_order_ref'] = $reference;
+                    redirect((string) $init['authorization_url']);
+                }
+            }
+        } elseif ($freeOnlineOrder) {
+            $order['status']         = 'confirmed';
+            $order['payment_status'] = 'not_required';
+            $order['payment'] = [
+                'provider'        => 'none',
+                'reference'       => '',
+                'amount'          => 0,
+                'amount_subunits' => 0,
+                'currency'        => paystack_currency(),
+                'status'          => 'not_required',
+                'completed_at'    => $createdAt,
+                'paid_at'         => $createdAt,
+            ];
+            if (!log_entry('orders.json', $order)) {
+                $errors['form'] = 'We could not save your order right now. Please try again.';
+            } else {
+                sms_notify_order_placed($order);
+                $_SESSION['last_order'] = $order;
+                unset($_SESSION['pending_order_ref']);
+                cart_clear();
+                flash('success', 'Order ' . $reference . ' confirmed — check the summary below.');
+                redirect('order-complete.php?ref=' . urlencode($reference));
+            }
+        } else {
+            if (!log_entry('orders.json', $order)) {
+                $errors['form'] = 'We could not save your order right now. Please try again.';
+            } else {
+                sms_notify_order_placed($order);
+                $_SESSION['last_order'] = $order;
+                cart_clear();
+                flash('success', 'Order ' . $reference . ' received — check the summary below.');
+                redirect('order-complete.php?ref=' . urlencode($reference));
+            }
+        }
     }
     http_response_code(422);
 }
@@ -138,15 +202,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $method  = $old['delivery_method'];
 $fee     = delivery_fee_for($method);
 $payable = $totals['total'] + $fee;
+$isOnlineCheckout = $paystackActive && $payable > 0;
 $fullName = trim($old['first_name'] . ' ' . $old['last_name']);
-$whatsappText = 'Hi riagh! I’ve just placed an order on the website and I’d like to confirm it.';
+$whatsappText = 'Hi riahgh! I’ve just placed an order on the website and I’d like to confirm it.';
 $fieldError = static fn(string $key): string => isset($errors[$key]) ? ' has-error' : '';
 $errAttr = static function (string $key) use ($errors): string {
     return isset($errors[$key]) ? ' aria-invalid="true" aria-describedby="err-' . e($key) . '"' : '';
 };
 
-$pageTitle       = 'Checkout — riagh';
-$pageDescription = 'Complete your riagh order. No payment is taken online.';
+$pageTitle       = 'Checkout — riahgh';
+$pageDescription = $isOnlineCheckout
+    ? 'Complete your riahgh order and pay securely via Paystack.'
+    : 'Complete your riahgh order. No payment is taken online.';
 $pageKey         = 'checkout';
 $bodyClass       = 'page-checkout';
 render_partial('header');
@@ -164,7 +231,9 @@ render_partial('header');
     <div class="page-hero__inner">
       <p class="eyebrow">Checkout</p>
       <h1>Almost there, <em>let’s get it to you.</em></h1>
-      <p class="page-hero__lead">Share your delivery details and we’ll save your order with a reference. Our team then confirms stock and sends a secure payment link on WhatsApp or email.</p>
+      <p class="page-hero__lead"><?= $isOnlineCheckout
+          ? 'Share your delivery details, then pay securely on Paystack by Mobile Money, card or bank. Your bag is only cleared once payment is confirmed.'
+          : 'Share your delivery details and we’ll save your order with a reference. Our team then confirms stock and sends a secure payment link on WhatsApp or email.' ?></p>
     </div>
   </div>
 </section>
@@ -174,7 +243,7 @@ render_partial('header');
     <?php if (!$customer): ?>
       <div class="flash" style="margin-bottom:18px;background:var(--olive-50);border-color:var(--line)">
         <?= icon('user') ?>
-        <div><strong>Optional:</strong> <a href="<?= e(base_url('account.php?tab=register')) ?>" style="text-decoration:underline;text-underline-offset:3px">Create a free account</a> or <a href="<?= e(base_url('account.php?tab=login')) ?>" style="text-decoration:underline;text-underline-offset:3px">sign in</a> to track orders &amp; unlock promo codes — or continue below as a guest.</div>
+        <div class="checkout-account-note"><strong>Optional:</strong> <a href="<?= e(base_url('account.php?tab=register')) ?>" style="text-decoration:underline;text-underline-offset:3px">Create a free account</a> or <a href="<?= e(base_url('account.php?tab=login')) ?>" style="text-decoration:underline;text-underline-offset:3px">sign in</a> to track orders &amp; unlock promo codes — or continue below as a guest.</div>
       </div>
     <?php endif; ?>
     <?php if (!empty($errors)): ?>
@@ -199,7 +268,7 @@ render_partial('header');
               <span class="form-card__step" aria-hidden="true">1</span>
               <div>
                 <h2>Contact details</h2>
-                <p>So we can confirm stock and send your payment link.</p>
+                <p><?= $isOnlineCheckout ? 'So we can send your receipt and payment confirmation.' : 'So we can confirm stock and send your payment link.' ?></p>
               </div>
             </div>
             <div class="form-grid">
@@ -312,9 +381,11 @@ render_partial('header');
 
           <div class="form-actions">
             <a class="form-actions__back" href="<?= e(base_url('cart.php')) ?>"><?= icon('arrow-left') ?> Back to bag</a>
-            <button class="btn btn--primary btn--lg" type="submit">Place order <?= icon('arrow-right', 'icon-xs') ?></button>
+            <button class="btn btn--primary btn--lg" type="submit"><?= $isOnlineCheckout ? 'Continue to secure payment' : 'Place order' ?> <?= icon('arrow-right', 'icon-xs') ?></button>
           </div>
-          <p class="field__hint" style="margin-top:12px;text-align:right">No payment is taken now. By placing this order you agree to our <a href="<?= e(base_url('policies.php#terms')) ?>" style="text-decoration:underline;text-underline-offset:3px">terms</a> and <a href="<?= e(base_url('policies.php#privacy')) ?>" style="text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>
+          <p class="field__hint" style="margin-top:12px;text-align:right"><?= $isOnlineCheckout
+              ? 'You’ll be redirected to Paystack to pay securely. By continuing you agree to our'
+              : 'No payment is taken now. By placing this order you agree to our' ?> <a href="<?= e(base_url('policies.php#terms')) ?>" style="text-decoration:underline;text-underline-offset:3px">terms</a> and <a href="<?= e(base_url('policies.php#privacy')) ?>" style="text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>
         </div>
 
         <!-- Summary -->
@@ -341,13 +412,23 @@ render_partial('header');
               <p class="summary-row"><span>Delivery · <span data-summary-delivery-label><?= e($options[$method]['label']) ?></span></span><strong data-summary-delivery><?= $method === 'pickup' ? 'Free' : e(money($fee)) ?></strong></p>
               <p class="summary-row summary-row--total"><span>Total due</span><strong data-summary-total><?= e(money($payable)) ?></strong></p>
             </div>
-            <p class="summary-card__note"><?= icon('lock') ?><span>After you place the order, we’ll send a secure Mobile Money or card payment link on WhatsApp before dispatch. Nothing is charged today.</span></p>
+            <p class="summary-card__note"><?= icon('lock') ?><span><?= $isOnlineCheckout
+                ? 'You’ll pay securely on Paystack by Mobile Money, card or bank. We never see or store your full card details, and your order is confirmed as soon as payment succeeds.'
+                : 'After you place the order, we’ll send a secure Mobile Money or card payment link on WhatsApp before dispatch. Nothing is charged today.' ?></span></p>
           </div>
 
           <div class="summary-card" style="padding:20px 24px">
             <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. Accra &amp; Tema: <?= e($site['shipping']['accra_eta']) ?>. Nationwide: <?= e($site['shipping']['nationwide_eta']) ?>.</span></p>
           </div>
         </aside>
+      </div>
+
+      <div class="checkout-sticky" aria-label="Order total and place order">
+        <div class="checkout-sticky__total">
+          <span><?= $isOnlineCheckout ? 'Total to pay' : 'Total due' ?></span>
+          <strong data-checkout-sticky-total><?= e(money($payable)) ?></strong>
+        </div>
+        <button class="btn btn--primary" type="submit"><?= $isOnlineCheckout ? 'Pay securely' : 'Place order' ?> <?= icon('arrow-right', 'icon-xs') ?></button>
       </div>
     </form>
   </div>

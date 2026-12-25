@@ -1,5 +1,5 @@
 /* ==========================================================================
-   riagh — Admin Dashboard Styles
+   riahgh — Admin Dashboard Styles
    Palette: ivory #F6F1E6 · olive #556B2F · deep olive #3A4520
    Type: Cormorant Garamond (display) + Karla (body)
    ========================================================================== */
@@ -483,5 +483,4 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; color: var(--ol
   background: transparent;
   border-radius: 0;
   object-fit: contain;
-  filter: brightness(0) invert(0.96);
 }

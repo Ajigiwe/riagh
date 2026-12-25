@@ -73,8 +73,8 @@ $errAttr = static function (string $key) use ($errors): string {
     return isset($errors[$key]) ? ' aria-invalid="true" aria-describedby="err-' . e($key) . '"' : '';
 };
 
-$pageTitle       = 'Wholesale & Stockists — riagh';
-$pageDescription = 'Stock riagh gut, skin and feminine care rituals in your store, spa or pharmacy. Request trade pricing, testers and shelf support.';
+$pageTitle       = 'Wholesale & Stockists — riahgh';
+$pageDescription = 'Stock riahgh gut, skin and feminine care supplements in your store, spa or pharmacy. Request trade pricing, testers and shelf support.';
 $pageKey         = 'wholesale';
 $bodyClass       = 'page-wholesale';
 render_partial('header');
@@ -91,27 +91,27 @@ render_partial('header');
     <div class="wholesale-hero">
       <div>
         <p class="eyebrow">Wholesale &amp; stockists</p>
-        <h1>Stock riagh <em>on your shelves.</em></h1>
+        <h1>Stock riahgh <em>on your shelves.</em></h1>
         <p class="lead" style="margin-bottom:16px">We partner with thoughtful beauty bars, wellness stores, concept shops, spas and online retailers across Ghana who care about honest ingredients as much as we do.</p>
         <p style="color:var(--ink-soft);margin-bottom:20px">From a curated starter case to a regional partnership, our trade programme is built to be simple, profitable and genuinely supportive — with testers, shelf talkers and a real person on WhatsApp when you need us.</p>
         <div class="page-hero__actions">
           <a class="btn btn--primary btn--lg" href="#enquiry">Request trade pricing <?= icon('arrow-right', 'icon-xs') ?></a>
-          <a class="btn btn--outline btn--lg" href="<?= e(whatsapp_link('Hi riagh! I’m interested in stocking riagh products in my store.')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-sm') ?> Chat on WhatsApp</a>
+          <a class="btn btn--outline btn--lg" href="<?= e(whatsapp_link('Hi riahgh! I’m interested in stocking riahgh products in my store.')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-sm') ?> Chat on WhatsApp</a>
         </div>
       </div>
       <div class="wholesale-hero__media reveal reveal--scale" data-reveal>
-        <img src="<?= e(base_url('assets/img/collections/bundles.svg')) ?>" alt="riagh bundles and gift sets arranged for retail shelves" width="900" height="700">
+        <img src="<?= e(base_url('assets/img/collections/bundles.svg')) ?>" alt="riahgh bundles and gift sets arranged for retail shelves" width="900" height="700">
       </div>
     </div>
   </div>
 </section>
 
-<!-- Why stock riagh -->
+<!-- Why stock riahgh -->
 <section class="section section--soft" aria-labelledby="whyTitle">
   <div class="container">
     <div class="section-head section-head--center">
       <div class="section-head__copy reveal" data-reveal>
-        <p class="eyebrow eyebrow--plain">Why stock riagh</p>
+        <p class="eyebrow eyebrow--plain">Why stock riahgh</p>
         <h2 id="whyTitle">A small range that <em>works hard for your shelf.</em></h2>
       </div>
     </div>
@@ -119,7 +119,7 @@ render_partial('header');
       <?php
       $benefits = [
           ['icon' => 'sparkle', 'title' => 'One brand, four reasons to buy', 'text' => 'Gut, skin, feminine care and gifting under one trusted roof — customers come back across categories instead of buying a single item and disappearing.'],
-          ['icon' => 'leaf', 'title' => 'Margins that make sense', 'text' => 'Clear trade pricing with tiered volume discounts so you can price riagh competitively and still keep a healthy margin on every unit.'],
+          ['icon' => 'leaf', 'title' => 'Margins that make sense', 'text' => 'Clear trade pricing with tiered volume discounts so you can price riahgh competitively and still keep a healthy margin on every unit.'],
           ['icon' => 'gift', 'title' => 'Testers &amp; shelf support', 'text' => 'Every stockist gets tester pouches, printed shelf talkers and a pack of social assets. We want your customers to try before they buy.'],
           ['icon' => 'whatsapp', 'title' => 'A team that answers', 'text' => 'A dedicated trade WhatsApp line, quick reorders and dispatch within 3–5 working days on confirmed trade orders. No ticket queues.'],
       ];
@@ -141,7 +141,7 @@ render_partial('header');
     <div class="section-head section-head--center">
       <div class="section-head__copy reveal" data-reveal>
         <p class="eyebrow eyebrow--plain">Ways to partner</p>
-        <h2 id="tiersTitle">Three ways to <em>stock riagh.</em></h2>
+        <h2 id="tiersTitle">Three ways to <em>stock riahgh.</em></h2>
         <p class="lead" style="margin-top:10px">Start where you feel comfortable and grow at your own pace. Trade prices are shared after we’ve had a quick chat about your store.</p>
       </div>
     </div>
@@ -176,7 +176,7 @@ render_partial('header');
       <article class="tier-card reveal" data-reveal style="--reveal-delay:180ms">
         <p class="tier-card__name">Tier 03</p>
         <h3>Regional Partner</h3>
-        <p>For ambitious retailers ready to become the home of riagh in their region.</p>
+        <p>For ambitious retailers ready to become the home of riahgh in their region.</p>
         <div class="tier-card__units">60 <small>units+ · best trade rate</small></div>
         <ul class="tier-card__list">
           <li><?= icon('check') ?>Best trade pricing on volume</li>
@@ -233,7 +233,7 @@ render_partial('header');
           <li><?= icon('check') ?><span><strong>Flexible first orders.</strong> Start with 12 units, or ask us to tailor a mix to your customers.</span></li>
         </ul>
         <p style="margin-bottom:14px;color:var(--ink-soft)">Prefer to chat first? We’re on WhatsApp, Monday to Friday, 9am–5pm.</p>
-        <a class="btn btn--primary" href="<?= e(whatsapp_link('Hi riagh! I’d like to talk about stocking riagh in my store. My business is called ')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-sm') ?> Message the trade team</a>
+        <a class="btn btn--primary" href="<?= e(whatsapp_link('Hi riahgh! I’d like to talk about stocking riahgh in my store. My business is called ')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-sm') ?> Message the trade team</a>
       </div>
 
       <div class="form-card reveal reveal--right" data-reveal style="--reveal-delay:100ms">
@@ -302,7 +302,7 @@ render_partial('header');
             </div>
             <div class="field field--full<?= $fieldError('message') ?>">
               <label for="wMessage">Tell us about your store *</label>
-              <textarea id="wMessage" name="message" placeholder="Your store’s style, the customers you serve, which riagh collections you’d like to carry, and anything else we should know." required<?= $errAttr('message') ?>><?= e($old['message']) ?></textarea>
+              <textarea id="wMessage" name="message" placeholder="Your store’s style, the customers you serve, which riahgh collections you’d like to carry, and anything else we should know." required<?= $errAttr('message') ?>><?= e($old['message']) ?></textarea>
               <span class="field__error" id="err-message"><?= e($errors['message'] ?? '') ?></span>
             </div>
           </div>

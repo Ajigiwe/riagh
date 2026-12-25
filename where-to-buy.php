@@ -8,8 +8,8 @@ foreach ($stockists as $region) {
 }
 $slugify = static fn(string $text): string => trim(strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', $text)), '-');
 
-$pageTitle       = 'Where to Buy — riagh stockists across Ghana';
-$pageDescription = 'Find riagh gut, skin and feminine care rituals at stockists across Ghana, or order online for delivery nationwide.';
+$pageTitle       = 'Where to Buy — riahgh stockists across Ghana';
+$pageDescription = 'Find riahgh gut, skin and feminine care supplements at stockists across Ghana, or order online for delivery nationwide.';
 $pageKey         = 'where';
 $bodyClass       = 'page-where';
 render_partial('header');
@@ -25,8 +25,8 @@ render_partial('header');
     </nav>
     <div class="page-hero__inner">
       <p class="eyebrow">Where to buy</p>
-      <h1>Find riagh <em>near you.</em></h1>
-      <p class="page-hero__lead">Prefer to shop in person? Our rituals are on the shelves of independent beauty bars, wellness stores and concept shops in <?= count($stockists) ?> regions across Ghana — with more stockists joining every season.</p>
+      <h1>Find riahgh <em>near you.</em></h1>
+      <p class="page-hero__lead">Prefer to shop in person? Our supplements are on the shelves of independent beauty bars, wellness stores and concept shops in <?= count($stockists) ?> regions across Ghana — with more stockists joining every season.</p>
       <div class="page-hero__actions">
         <span class="tag"><?= icon('pin', 'icon-xs') ?> <?= (int) $totalStockists ?> stockists</span>
         <span class="tag"><?= icon('leaf', 'icon-xs') ?> <?= count($stockists) ?> regions</span>
@@ -61,7 +61,7 @@ render_partial('header');
               <p class="stockist-card__area"><?= icon('pin') ?><span><?= e($stockist['area']) ?></span></p>
               <div class="stockist-card__foot">
                 <small>Call to confirm stock</small>
-                <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hello ' . $stockist['name'] . '! I’m looking for riagh products — could you let me know what you have in stock?', (string) $stockist['whatsapp'])) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Message store</a>
+                <a class="btn btn--outline btn--sm" href="<?= e(whatsapp_link('Hello ' . $stockist['name'] . '! I’m looking for riahgh products — could you let me know what you have in stock?', (string) $stockist['whatsapp'])) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Message store</a>
               </div>
             </article>
           <?php endforeach; ?>

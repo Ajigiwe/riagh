@@ -4,17 +4,12 @@ require __DIR__ . '/app/bootstrap.php';
 
 $stats    = catalogue_stats();
 $featured = featured_products(4);
-$core     = product_by_slug('detox-30-days') ?? product_by_slug('moringa-glow-daily-greens');
-$core7    = product_by_slug('detox-7-days');
-$moringa  = product_by_slug('moringa-glow-daily-greens');
 $bundles  = products_in_collection('bundles');
-$values   = [
-    'Gut-first formulas',
-    'Ghana-grown botanicals',
-    'Small batches, always fresh',
-    'No harsh fillers',
-    'Feminine care with intention',
-    'Made for your whole self',
+$trustPoints = [
+    ['icon' => 'leaf', 'title' => 'Blended in Accra', 'text' => 'Small batches, sealed by hand.'],
+    ['icon' => 'droplet', 'title' => 'Food-first formulas', 'text' => 'No harsh fillers or dyes.'],
+    ['icon' => 'truck', 'title' => 'Free delivery over ' . money((float) $site['shipping']['free_threshold']), 'text' => '24–48h in Accra, 2–4 days nationwide.'],
+    ['icon' => 'shield', 'title' => 'Gentle by design', 'text' => 'Women-first care, inside and out.'],
 ];
 
 // Pick one glowing review from each product, then top up to eight.
@@ -44,8 +39,8 @@ foreach ($products as $p) {
 }
 $reviewPool = array_slice($reviewPool, 0, 8);
 
-$pageTitle       = 'riagh — Rooted in Ghana. Made for your whole self.';
-$pageDescription = 'riagh is a small-batch Ghanaian women’s supplement shop blending daily gut, energy, skin and feminine wellness formulas in Accra. Free delivery on orders over GH₵500.';
+$pageTitle       = 'riahgh — Rooted in Ghana. Made for your whole self.';
+$pageDescription = 'riahgh is a small-batch Ghanaian women’s supplement shop blending daily gut, energy, skin and feminine wellness formulas in Accra. Free delivery on orders over GH₵ 500.';
 $pageKey         = 'home';
 $bodyClass       = 'page-home';
 render_partial('header');
@@ -68,7 +63,7 @@ if (empty($heroSlides)) {
         'secondary_label' => 'Meet Rita, our founder',
         'secondary_url' => 'story.php',
         'image' => 'assets/img/photos/hero.jpg',
-        'alt' => 'Ria Essentialsgh wellness portrait',
+        'alt' => 'Riah Essentials wellness portrait',
     ];
 }
 $heroAutoplay  = !empty($hero['autoplay']) && count($heroSlides) > 1;
@@ -88,31 +83,35 @@ $resolveHeroUrl = static function (string $raw): string {
   data-autoplay="<?= $heroAutoplay ? '1' : '0' ?>"
   data-interval="<?= $heroInterval ?>"
 >
-  <div class="hero-slider__viewport">
+  <h1 class="sr-only">Small-batch women’s wellness, blended in Accra</h1>
+  <div class="hero-slider__viewport" aria-live="off">
     <?php foreach ($heroSlides as $i => $slide):
         $isActive = $i === 0;
         $ctaRaw   = (string) ($slide['cta_url'] ?? '');
         $secRaw   = (string) ($slide['secondary_url'] ?? '');
         $ctaExt   = (bool) preg_match('#^https?://#i', $ctaRaw);
         $secExt   = (bool) preg_match('#^https?://#i', $secRaw);
-        $hTag     = $isActive ? 'h1' : 'h2';
         ?>
       <article
         class="hero-slide<?= $isActive ? ' is-active' : '' ?>"
         data-hero-slide="<?= $i ?>"
+        role="group"
+        aria-roledescription="slide"
+        aria-label="Slide <?= $i + 1 ?> of <?= count($heroSlides) ?>"
         aria-hidden="<?= $isActive ? 'false' : 'true' ?>"
+        <?= $isActive ? '' : 'inert' ?>
       >
         <div class="container hero__grid">
           <div class="hero__copy">
             <?php if (trim((string) ($slide['eyebrow'] ?? '')) !== ''): ?>
               <p class="eyebrow"><?= e((string) $slide['eyebrow']) ?></p>
             <?php endif; ?>
-            <<?= $hTag ?> class="hero-slide__title"<?= $isActive ? ' id="heroTitle"' : '' ?>>
+            <h2 class="hero-slide__title">
               <?= e((string) ($slide['headline'] ?? '')) ?>
               <?php if (trim((string) ($slide['accent'] ?? '')) !== ''): ?>
                 <em><?= e((string) $slide['accent']) ?></em>
               <?php endif; ?>
-            </<?= $hTag ?>>
+            </h2>
             <?php if (trim((string) ($slide['lead'] ?? '')) !== ''): ?>
               <p class="hero__lead"><?= e((string) $slide['lead']) ?></p>
             <?php endif; ?>
@@ -162,14 +161,13 @@ $resolveHeroUrl = static function (string $raw): string {
 
   <?php if (count($heroSlides) > 1): ?>
     <div class="container hero-slider__controls">
-      <div class="hero-slider__dots" role="tablist" aria-label="Choose slide">
+      <div class="hero-slider__dots" role="group" aria-label="Choose slide">
         <?php foreach ($heroSlides as $i => $slide): ?>
           <button
             class="hero-slider__dot<?= $i === 0 ? ' is-active' : '' ?>"
             type="button"
-            role="tab"
-            aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"
-            aria-label="Go to slide <?= $i + 1 ?>"
+            aria-current="<?= $i === 0 ? 'true' : 'false' ?>"
+            aria-label="Show slide <?= $i + 1 ?> of <?= count($heroSlides) ?>"
             data-hero-dot="<?= $i ?>"
           ></button>
         <?php endforeach; ?>
@@ -200,39 +198,25 @@ $resolveHeroUrl = static function (string $raw): string {
   </div>
 </section>
 
-<!-- ============================== FOUNDER NOTE ============================== -->
-<section class="section section--soft" aria-labelledby="founderTitle">
-  <div class="container founder">
-    <div class="founder__media reveal reveal--left" data-reveal>
-      <div class="founder__frame">
-        <img src="<?= e(base_url('assets/img/art/founder.svg')) ?>" alt="Illustrated portrait of Rita Asmah, founder of riagh, in a sand-coloured arch" width="900" height="1080" loading="lazy">
-      </div>
-      <div class="founder__badge">
-        <span class="founder__badge-icon"><?= icon('heart') ?></span>
-        <span>
-          <strong>Rita Asmah</strong>
-          <small>Founder, Accra</small>
-        </span>
-      </div>
-    </div>
-    <div class="founder__content reveal reveal--right" data-reveal style="--reveal-delay:120ms">
-      <p class="eyebrow">A note from our founder</p>
-      <p class="founder__quote">“I wanted products that felt like they belonged on my own shelf — honest, gentle, and unapologetically Ghanaian.”</p>
-      <div class="founder__copy">
-        <p>riagh began at Rita Asmah’s kitchen table in Accra, with a blender, a notebook and a simple question: why should looking after your whole self mean choosing between what works and what feels like home?</p>
-        <p>So she started with one daily supplement — Moringa Glow, built around moringa grown in Ghana’s Eastern Region — and grew the range slowly, one considered formula at a time. Every batch is still blended in small quantities, sealed by hand and checked before it leaves the studio.</p>
-      </div>
-      <div class="founder__sign">
-        <span class="founder__sign-name">Rita Asmah</span>
-        <small>Founder &amp; formulator<br>riagh · Accra</small>
-      </div>
-      <p style="margin-top:22px"><a class="text-link" href="<?= e(base_url('story.php')) ?>">Read the riagh story <?= icon('arrow-right', 'icon-xs') ?></a></p>
-    </div>
+<!-- ============================== TRUST STRIP ============================== -->
+<section class="home-trust" aria-label="Why shop with riahgh">
+  <div class="container">
+    <ul class="home-trust__grid">
+      <?php foreach ($trustPoints as $point): ?>
+        <li class="home-trust__item">
+          <span class="home-trust__icon"><?= icon($point['icon']) ?></span>
+          <span>
+            <strong><?= e($point['title']) ?></strong>
+            <small><?= e($point['text']) ?></small>
+          </span>
+        </li>
+      <?php endforeach; ?>
+    </ul>
   </div>
 </section>
 
-<!-- ============================== FIND YOUR RITUAL (TABS) ============================== -->
-<section class="section" aria-labelledby="ritualTitle">
+<!-- ============================== FIND YOUR SUPPLEMENT (TABS) ============================== -->
+<section class="section" id="shop-by-goal" aria-labelledby="ritualTitle">
   <div class="container">
     <div class="section-head section-head--center">
       <div class="section-head__copy reveal" data-reveal>
@@ -281,67 +265,44 @@ $resolveHeroUrl = static function (string $raw): string {
   </div>
 </section>
 
-<!-- ============================== CORE PRODUCT SPOTLIGHT ============================== -->
-<section class="section section--olive spotlight" id="detox" aria-labelledby="spotlightTitle">
-  <div class="container spotlight__grid">
-    <div class="spotlight__visual reveal reveal--left" data-reveal>
-      <div class="spotlight__frame">
-        <img src="<?= e(base_url($core['images'][0]['src'])) ?>" alt="<?= e($core['images'][0]['alt']) ?>" width="900" height="1100" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+<!-- ============================== FOUNDER NOTE ============================== -->
+<section class="section section--soft" aria-labelledby="founderTitle">
+  <div class="container founder">
+    <div class="founder__media reveal reveal--left" data-reveal>
+      <div class="founder__frame">
+        <img src="<?= e(base_url('assets/img/photos/founder-detox.jpg')) ?>" alt="Rita Asmah, founder of Riah Essentials, holding a branded gift bag with Detox 30 Days" width="900" height="1350" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center top">
       </div>
-      <?php if (!empty($core['images'][1]['src'])): ?>
-        <div class="spotlight__inset" aria-hidden="true">
-          <img src="<?= e(base_url($core['images'][1]['src'])) ?>" alt="" width="360" height="440" loading="lazy">
-        </div>
-      <?php endif; ?>
-      <div class="spotlight__stamp" aria-hidden="true">
-        <span><strong>30</strong><small>days</small></span>
+      <div class="founder__badge">
+        <span class="founder__badge-icon"><?= icon('heart') ?></span>
+        <span>
+          <strong>Rita Asmah</strong>
+          <small>Founder, Accra</small>
+        </span>
       </div>
     </div>
-    <div class="spotlight__body reveal reveal--right" data-reveal style="--reveal-delay:100ms">
-      <p class="eyebrow eyebrow--light">Our core product · 100% natural organic</p>
-      <h2 id="spotlightTitle">Detox 30 Days, <em>restore, balance &amp; feel light.</em></h2>
-      <p><?= e($core['short_description']) ?></p>
-      <ul class="spotlight__list">
-        <?php foreach ($core['benefits'] as $benefit): ?>
-          <li><?= icon('check') ?><span><?= e($benefit) ?></span></li>
-        <?php endforeach; ?>
-      </ul>
-      <div class="spotlight__buy">
-        <div class="spotlight__price">
-          <strong><?= e(money((float) $core['price'])) ?></strong>
-          <small><?= e($core['size']) ?></small>
+    <div class="founder__content reveal reveal--right" data-reveal style="--reveal-delay:120ms">
+      <p class="eyebrow">A note from our founder</p>
+      <p class="founder__quote">“I wanted products that felt like they belonged on my own shelf — honest, gentle, and unapologetically Ghanaian.”</p>
+      <div class="founder__copy">
+        <p><span class="kw">RIAHGH</span> began at <span class="kw">RITA ASMAH’S</span> kitchen table in <span class="kw">ACCRA</span>, with a simple question: why should looking after your <span class="kw">WHOLE SELF</span> mean choosing between <span class="kw">WHAT WORKS</span> and what <span class="kw">FEELS LIKE HOME</span>?</p>
+        <div id="founderMore" hidden style="margin-top:12px">
+          <p>So she started with one <span class="kw">DAILY SUPPLEMENT</span> — <span class="kw">MORINGA GLOW</span>, built around moringa grown in <span class="kw">GHANA’S EASTERN REGION</span> — and grew the range slowly, one considered formula at a time. Every batch is still <span class="kw">BLENDED IN SMALL QUANTITIES</span>, <span class="kw">SEALED BY HAND</span> and checked before it leaves the studio.</p>
         </div>
-        <form class="spotlight__form" method="post" action="<?= e(base_url('cart.php')) ?>" data-add-form>
-          <?= csrf_field() ?>
-          <input type="hidden" name="action" value="add">
-          <input type="hidden" name="slug" value="<?= e($core['slug']) ?>">
-          <input type="hidden" name="return" value="index.php#detox">
-          <div class="qty" data-qty data-min="1" data-max="20">
-            <button class="qty__btn" type="button" data-qty-btn="-1" aria-label="Decrease quantity"><?= icon('minus', 'icon-xs') ?></button>
-            <label class="sr-only" for="spotQty">Quantity</label>
-            <input id="spotQty" type="number" name="qty" value="1" min="1" max="20" inputmode="numeric">
-            <button class="qty__btn" type="button" data-qty-btn="1" aria-label="Increase quantity"><?= icon('plus', 'icon-xs') ?></button>
-          </div>
-          <button class="btn btn--light" type="submit"><?= icon('bag', 'icon-xs') ?> Add to bag</button>
-        </form>
+        <button class="btn btn--outline btn--sm" type="button" data-readmore-toggle="founderMore" aria-expanded="false" aria-controls="founderMore" style="margin-top:12px">
+          Read more
+        </button>
       </div>
-      <div class="spotlight__stats">
-        <div class="spotlight__stat"><strong><?= e(number_format((float) $core['rating'], 1)) ?> ★</strong><span>average rating</span></div>
-        <div class="spotlight__stat"><strong><?= (int) $core['review_count'] ?></strong><span>happy customers</span></div>
-        <div class="spotlight__stat"><strong>100%</strong><span>natural &amp; organic</span></div>
+      <div class="founder__sign">
+        <span class="founder__sign-name">Rita Asmah</span>
+        <small>Founder &amp; formulator<br>riahgh · Accra</small>
       </div>
-      <p style="margin-top:22px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center">
-        <a class="text-link" style="color:var(--ivory)" href="<?= e(product_url($core)) ?>">View 30-day details <?= icon('arrow-right', 'icon-xs') ?></a>
-        <?php if ($core7): ?>
-          <a class="text-link" style="color:var(--olive-200)" href="<?= e(product_url($core7)) ?>">Also in 7-day starter (<?= e(money((float) $core7['price'])) ?>) <?= icon('arrow-right', 'icon-xs') ?></a>
-        <?php endif; ?>
-      </p>
+      <p style="margin-top:22px"><a class="text-link" href="<?= e(base_url('story.php')) ?>">Read the riahgh story <?= icon('arrow-right', 'icon-xs') ?></a></p>
     </div>
   </div>
 </section>
 
 <!-- ============================== BUNDLES ============================== -->
-<section class="section section--soft" aria-labelledby="bundlesTitle">
+<section class="section section--soft" id="bundles" aria-labelledby="bundlesTitle">
   <div class="container">
     <div class="section-head section-head--center">
       <div class="section-head__copy reveal" data-reveal>
@@ -392,35 +353,6 @@ $resolveHeroUrl = static function (string $raw): string {
   </div>
 </section>
 
-<!-- ============================== PROMISE ============================== -->
-<section class="section" aria-labelledby="promiseTitle">
-  <div class="container">
-    <div class="section-head section-head--center">
-      <div class="section-head__copy reveal" data-reveal>
-        <p class="eyebrow eyebrow--plain">The riagh promise</p>
-        <h2 id="promiseTitle">Small house, <em>high standards.</em></h2>
-      </div>
-    </div>
-    <div class="promise-grid">
-      <?php
-      $promises = [
-          ['icon' => 'leaf', 'title' => 'Blended in Accra', 'text' => 'Every batch is weighed, mixed and sealed by hand in our Osu studio — never mass-produced, never sitting in a warehouse for months.'],
-          ['icon' => 'droplet', 'title' => 'Food-first formulas', 'text' => 'Moringa, ginger, baobab, shea and hibiscus lead the label. We keep fillers, harsh sulphates and synthetic dyes out of your ritual.'],
-          ['icon' => 'truck', 'title' => 'Delivered with care', 'text' => 'Free delivery on orders over ' . money((float) $site['shipping']['free_threshold']) . '. Accra & Tema riders in 24–48 hours, nationwide couriers in 2–4 working days.'],
-          ['icon' => 'shield', 'title' => 'Gentle by design', 'text' => 'Fragrance-light, pH-minded and tested on willing friends and family — never on animals. Patch-test first if your skin is easily upset.'],
-      ];
-      foreach ($promises as $i => $promise): ?>
-        <article class="promise-card reveal" data-reveal style="--reveal-delay:<?= $i * 90 ?>ms">
-          <span class="promise-card__num" aria-hidden="true">0<?= $i + 1 ?></span>
-          <span class="promise-card__icon"><?= icon($promise['icon']) ?></span>
-          <h3><?= e($promise['title']) ?></h3>
-          <p><?= e($promise['text']) ?></p>
-        </article>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-
 <!-- ============================== REVIEWS SLIDER ============================== -->
 <section class="section section--soft reviews" aria-labelledby="reviewsTitle">
   <div class="container" data-slider>
@@ -433,7 +365,7 @@ $resolveHeroUrl = static function (string $raw): string {
         <strong><?= e(number_format((float) $stats['average'], 1)) ?></strong>
         <div>
           <?= stars((float) $stats['average'], 'stars stars--lg') ?>
-          <small>from <?= (int) $stats['reviews'] ?> reviews across <?= (int) $stats['products'] ?> rituals</small>
+          <small>from <?= (int) $stats['reviews'] ?> reviews across <?= (int) $stats['products'] ?> supplements</small>
         </div>
         <div class="slider__nav" style="margin-left:12px">
           <button class="slider__btn" type="button" data-slider-prev aria-label="Previous reviews"><?= icon('arrow-left', 'icon-sm') ?></button>
@@ -485,7 +417,7 @@ $resolveHeroUrl = static function (string $raw): string {
           <button class="btn btn--primary" type="submit">Join the list <?= icon('arrow-right', 'icon-xs') ?></button>
         </div>
         <p class="newsletter__note">By joining you agree to our privacy policy. Unsubscribe anytime.</p>
-        <div class="newsletter__done" role="status"><?= icon('check') ?><span><strong>You’re on the list!</strong> Welcome to the riagh circle.</span></div>
+        <div class="newsletter__done" role="status"><?= icon('check') ?><span><strong>You’re on the list!</strong> Welcome to the riahgh circle.</span></div>
       </form>
     </div>
   </div>

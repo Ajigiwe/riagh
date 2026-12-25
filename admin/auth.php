@@ -59,9 +59,25 @@ function admin_load_config(): ?array
     return $row && !empty($row['username']) && !empty($row['password_hash']) ? $row : null;
 }
 
-function admin_save_config(string $username, string $password): bool
+function admin_save_config(string $username, string $password, string $role = 'super_admin', array $permissions = ['*'], string $displayName = ''): bool
 {
-    return db_admin_save($username, $password);
+    return db_admin_save($username, $password, $role, $permissions, $displayName);
+}
+
+function admin_permission_list(): array
+{
+    return [
+        'dashboard' => ['label' => 'Dashboard',     'page' => 'index.php',    'desc' => 'Overview KPIs & recent activity'],
+        'orders'    => ['label' => 'Orders',        'page' => 'orders.php',   'desc' => 'View orders, update status, export CSV & receipts'],
+        'products'  => ['label' => 'Products',      'page' => 'products.php', 'desc' => 'Add, edit, delete products & upload images'],
+        'promos'    => ['label' => 'Promo Codes',   'page' => 'promos.php',   'desc' => 'Create discounts & send promo SMS'],
+        'messages'  => ['label' => 'Inbox',         'page' => 'messages.php', 'desc' => 'Read & manage contact and wholesale enquiries'],
+        'hero'      => ['label' => 'Hero Slider',   'page' => 'hero.php',     'desc' => 'Edit homepage hero slides & images'],
+        'popup'     => ['label' => 'Popup Message', 'page' => 'popup.php',    'desc' => 'Manage first-time visitor welcome popup'],
+        'sms'       => ['label' => 'SMS (Moolre)',  'page' => 'sms.php',      'desc' => 'Configure Moolre SMS & send bulk/test SMS'],
+        'payments'  => ['label' => 'Payments',      'page' => 'payments.php', 'desc' => 'Configure Paystack keys, mode & webhook URLs'],
+        'settings'  => ['label' => 'Settings',      'page' => 'settings.php', 'desc' => 'Store contact, delivery rates & own password'],
+    ];
 }
 
 function admin_logged_in(): bool
@@ -69,10 +85,69 @@ function admin_logged_in(): bool
     return !empty($_SESSION['admin_auth']) && !empty($_SESSION['admin_user']);
 }
 
+function admin_is_super(): bool
+{
+    return admin_logged_in() && (($_SESSION['admin_role'] ?? 'super_admin') === 'super_admin');
+}
+
+function admin_can(string $perm): bool
+{
+    if (!admin_logged_in()) {
+        return false;
+    }
+    if (admin_is_super()) {
+        return true;
+    }
+    $perms = (array) ($_SESSION['admin_perms'] ?? []);
+    return in_array('*', $perms, true) || in_array($perm, $perms, true);
+}
+
+function admin_first_allowed_page(): string
+{
+    foreach (admin_permission_list() as $perm => $meta) {
+        if (admin_can($perm)) {
+            return $meta['page'];
+        }
+    }
+    return 'logout.php';
+}
+
 function admin_require_auth(): void
 {
     if (!admin_logged_in()) {
         admin_redirect('login.php');
+    }
+    // Refresh role & permissions from DB on each request so revocations apply immediately.
+    $fresh = db_admin_find((string) $_SESSION['admin_user']);
+    if (!$fresh) {
+        unset($_SESSION['admin_auth'], $_SESSION['admin_user'], $_SESSION['admin_role'], $_SESSION['admin_perms'], $_SESSION['admin_display']);
+        admin_redirect('login.php');
+    }
+    $_SESSION['admin_role']    = $fresh['role'];
+    $_SESSION['admin_perms']   = $fresh['permissions'];
+    $_SESSION['admin_display'] = $fresh['display_name'];
+}
+
+function admin_require_perm(string $perm): void
+{
+    admin_require_auth();
+    if (!admin_can($perm)) {
+        $fallback = admin_first_allowed_page();
+        if ($fallback === 'logout.php') {
+            admin_flash('error', 'Your account currently has no section permissions. Contact the Super Admin.');
+            admin_redirect('logout.php');
+        }
+        admin_flash('error', 'You do not have permission to access that section.');
+        admin_redirect($fallback);
+    }
+}
+
+function admin_require_super(): void
+{
+    admin_require_auth();
+    if (!admin_is_super()) {
+        admin_flash('error', 'Only the Super Admin can manage admin accounts.');
+        admin_redirect(admin_first_allowed_page());
     }
 }
 

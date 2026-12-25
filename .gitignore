@@ -4,7 +4,14 @@ storage/admin.json
 storage/deploy.log
 storage/deploy.lock
 
-# Live runtime data (SQLite DB, orders, messages, wholesale)
+# Live runtime data (SQLite DB, MySQL config, dumps, orders, messages, wholesale)
+storage/db.config.php
+storage/sms.config.php
+storage/sms.log
+storage/paystack.config.php
+storage/paystack.config.php.tmp-*
+storage/paystack.log
+storage/*.sql
 storage/*.sqlite
 storage/*.sqlite-wal
 storage/*.sqlite-shm

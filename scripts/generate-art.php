@@ -1,6 +1,6 @@
 <?php
 /**
- * riagh — artwork generator
+ * riahgh — artwork generator
  * Creates the on-brand SVG illustrations used across the storefront.
  * Run: php scripts/generate-art.php
  */
@@ -69,7 +69,7 @@ function pouch(array $lines, string $sub, string $weight, string $body = '#6F844
     $c .= '<rect x="-98" y="-292" width="196" height="226" rx="16" fill="' . $labelBg . '"/>';
     $c .= '<rect x="-89" y="-283" width="178" height="208" rx="10" fill="none" stroke="#3A4520" stroke-opacity="0.15" stroke-width="1.5"/>';
     $c .= '<g transform="translate(0,-252) scale(0.46)">' . leaf('#556B2F') . '</g>';
-    $c .= '<text x="0" y="-220" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="30" font-weight="700" letter-spacing="5" fill="#3A4520">riagh</text>';
+    $c .= '<text x="0" y="-220" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="30" font-weight="700" letter-spacing="5" fill="#3A4520">riahgh</text>';
     $c .= '<path d="M -36 -209 L 36 -209" stroke="#556B2F" stroke-opacity="0.55" stroke-width="2"/>';
     $yy = -176;
     foreach ($lines as $i => $line) {
@@ -96,7 +96,7 @@ function serum_core(): string {
     $c .= '<path d="M 50 -232 L 50 -34 Q 50 -14 34 -12 L 16 -12 L 14 -252 Q 38 -244 50 -232 Z" fill="#3B4A22" opacity="0.55"/>';
     $c .= '<rect x="-51" y="-208" width="102" height="148" rx="9" fill="#FBF6E9"/>';
     $c .= '<rect x="-44" y="-201" width="88" height="134" rx="6" fill="none" stroke="#3A4520" stroke-opacity="0.15" stroke-width="1.4"/>';
-    $c .= '<text x="0" y="-177" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#3A4520">riagh</text>';
+    $c .= '<text x="0" y="-177" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#3A4520">riahgh</text>';
     $c .= '<path d="M -18 -167 L 18 -167" stroke="#556B2F" stroke-width="1.5" opacity="0.55"/>';
     $c .= '<text x="0" y="-138" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="18" font-weight="600" letter-spacing="1" fill="#2F3A1A">SUNRISE</text>';
     $c .= '<text x="0" y="-117" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="18" font-weight="600" letter-spacing="1" fill="#2F3A1A">GLOW</text>';
@@ -111,7 +111,7 @@ function jar_core(): string {
     $c .= '<path d="M 86 -132 L 86 -36 Q 86 -12 62 -8 L 40 -8 L 38 -142 Z" fill="#3B4A22" opacity="0.45"/>';
     $c .= '<rect x="-84" y="-126" width="168" height="98" rx="8" fill="#FBF6E9"/>';
     $c .= '<rect x="-77" y="-119" width="154" height="84" rx="5" fill="none" stroke="#3A4520" stroke-opacity="0.14" stroke-width="1.3"/>';
-    $c .= '<text x="0" y="-99" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#3A4520">riagh</text>';
+    $c .= '<text x="0" y="-99" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#3A4520">riahgh</text>';
     $c .= '<path d="M -16 -91 L 16 -91" stroke="#556B2F" stroke-width="1.4" opacity="0.55"/>';
     $c .= '<text x="0" y="-70" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-weight="600" letter-spacing="1.2" fill="#2F3A1A">SHEA DEW</text>';
     $c .= '<text x="0" y="-51" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" letter-spacing="1.4" fill="#556B2F">MOISTURISER · 50ml</text>';
@@ -130,7 +130,7 @@ function carton(float $w, float $h, string $front, string $top, string $side, ar
     $c .= '<rect x="' . (-$hw) . '" y="' . (-$h) . '" width="' . $w . '" height="' . $h . '" rx="8" fill="' . $front . '"/>';
     $c .= '<rect x="' . (-$hw + 8) . '" y="' . (-$h + 10) . '" width="' . ($w - 16) . '" height="' . ($h - 70) . '" rx="5" fill="none" stroke="#3A4520" stroke-opacity="0.14" stroke-width="1.4"/>';
     $c .= '<g transform="translate(0,' . (-$h + 34) . ') scale(0.34)">' . leaf('#556B2F') . '</g>';
-    $c .= '<text x="0" y="' . (-$h + 66) . '" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="19" font-weight="700" letter-spacing="3" fill="#3A4520">riagh</text>';
+    $c .= '<text x="0" y="' . (-$h + 66) . '" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="19" font-weight="700" letter-spacing="3" fill="#3A4520">riahgh</text>';
     $c .= '<path d="M ' . (-$w * 0.17) . ' ' . (-$h + 77) . ' L ' . ($w * 0.17) . ' ' . (-$h + 77) . '" stroke="#556B2F" stroke-width="1.5" opacity="0.55"/>';
     $yy = -$h + 112;
     foreach ($lines as $i => $line) {
@@ -166,7 +166,7 @@ function soap_core(): string {
     $c .= '<path d="M -126 -76 Q -92 -114 -20 -120 Q 60 -126 112 -98 Q 40 -110 -30 -102 Q -86 -94 -126 -76 Z" fill="#E7BF8A" opacity="0.85"/>';
     $c .= '<path d="M -134 -34 Q -60 -12 40 -14 Q 100 -15 138 -40 Q 136 -10 78 -2 L -74 -2 Q -124 -2 -134 -34 Z" fill="#9E6F43" opacity="0.35"/>';
     $c .= '<ellipse cx="0" cy="-58" rx="94" ry="38" fill="none" stroke="#8A5E34" stroke-width="2" stroke-opacity="0.55" stroke-dasharray="1 5" stroke-linecap="round"/>';
-    $c .= '<text x="0" y="-64" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="30" font-style="italic" font-weight="700" letter-spacing="2" fill="#6B4423">riagh</text>';
+    $c .= '<text x="0" y="-64" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="30" font-style="italic" font-weight="700" letter-spacing="2" fill="#6B4423">riahgh</text>';
     $c .= '<text x="0" y="-42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" letter-spacing="1.8" fill="#6B4423" opacity="0.8">SHEA &amp; CARROT · 140g</text>';
     // bubbles
     foreach ([[92, -130, 20], [124, -104, 12], [70, -150, 10], [-116, -128, 9]] as $b) {
@@ -198,7 +198,7 @@ function cloths_core(): string {
         $c .= '<path d="M ' . (110 + $ox) . ' ' . ($y - 36) . ' L ' . (110 + $ox) . ' ' . ($y - 8) . '" stroke="#556B2F" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>';
     }
     $c .= '<g transform="translate(-120,-198) scale(0.36)">' . leaf('#556B2F') . '</g>';
-    $c .= '<text x="10" y="-171" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-style="italic" font-weight="700" letter-spacing="2" fill="#3A4520">riagh</text>';
+    $c .= '<text x="10" y="-171" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-style="italic" font-weight="700" letter-spacing="2" fill="#3A4520">riahgh</text>';
     return $c;
 }
 function cloths(float $scale = 1): string { return '<g transform="scale(' . $scale . ')">' . cloths_core() . '</g>'; }
@@ -213,7 +213,7 @@ function wash_core(): string {
     $c .= '<rect x="-52" y="-214" width="104" height="150" rx="10" fill="#FBF6E9"/>';
     $c .= '<rect x="-45" y="-207" width="90" height="136" rx="6" fill="none" stroke="#3A4520" stroke-opacity="0.14" stroke-width="1.4"/>';
     $c .= '<g transform="translate(0,-186) scale(0.32)">' . leaf('#556B2F') . '</g>';
-    $c .= '<text x="0" y="-152" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#3A4520">riagh</text>';
+    $c .= '<text x="0" y="-152" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#3A4520">riahgh</text>';
     $c .= '<path d="M -18 -143 L 18 -143" stroke="#556B2F" stroke-width="1.5" opacity="0.55"/>';
     $c .= '<text x="0" y="-118" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="19" font-weight="600" letter-spacing="1" fill="#2F3A1A">FRESH</text>';
     $c .= '<text x="0" y="-97" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="19" font-weight="600" letter-spacing="1" fill="#2F3A1A">BLOOM</text>';
@@ -226,7 +226,7 @@ function gift_tag(): string {
     $g  = '<path d="M 2 -6 Q -34 -36 -26 -68 Q -10 -82 8 -46" fill="none" stroke="#556B2F" stroke-width="4" stroke-linecap="round"/>';
     $g .= '<rect x="-36" y="-12" width="72" height="108" rx="10" fill="#FBF6E9" stroke="#3A4520" stroke-opacity="0.2" stroke-width="1.5"/>';
     $g .= '<circle cx="0" cy="4" r="5" fill="#556B2F" opacity="0.75"/>';
-    $g .= '<text x="0" y="38" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-style="italic" font-weight="700" fill="#3A4520">riagh</text>';
+    $g .= '<text x="0" y="38" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="17" font-style="italic" font-weight="700" fill="#3A4520">riahgh</text>';
     $g .= '<text x="0" y="56" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="700" letter-spacing="1.6" fill="#556B2F">MADE FOR YOU</text>';
     $g .= '<path d="M -16 68 L 16 68" stroke="#556B2F" stroke-width="1.5" opacity="0.5"/>';
     return $g;
@@ -333,7 +333,7 @@ function product_scene(string $art, int $variant, string $tone): string {
     } elseif ($variant === 2) {
         $s .= '<circle cx="238" cy="262" r="212" fill="' . $p['cream'] . '" opacity="' . ($tone === 'olive' ? '0.12' : '0.55') . '"/>';
         $s .= '<circle cx="238" cy="262" r="238" fill="none" stroke="' . $p['accent'] . '" stroke-opacity="0.28" stroke-width="2.5"/>';
-        $s .= '<text x="842" y="186" text-anchor="end" font-family="Georgia, \'Times New Roman\', serif" font-style="italic" font-size="116" font-weight="600" fill="' . $p['ink'] . '" opacity="' . ($tone === 'olive' ? '0.20' : '0.16') . '">riagh</text>';
+        $s .= '<text x="842" y="186" text-anchor="end" font-family="Georgia, \'Times New Roman\', serif" font-style="italic" font-size="116" font-weight="600" fill="' . $p['ink'] . '" opacity="' . ($tone === 'olive' ? '0.20' : '0.16') . '">riahgh</text>';
         $s .= '<rect x="54" y="906" width="792" height="130" rx="64" fill="' . $p['plinthSide'] . '"/>';
         $s .= '<rect x="54" y="886" width="792" height="130" rx="64" fill="' . $p['plinth'] . '"/>';
         $s .= '<ellipse cx="530" cy="868" rx="230" ry="32" fill="#1F2711" opacity="0.28" filter="url(#' . $blur . ')"/>';
@@ -358,7 +358,7 @@ function product_scene(string $art, int $variant, string $tone): string {
             $s .= '<circle cx="' . $b[0] . '" cy="' . $b[1] . '" r="' . $b[2] . '" fill="' . $p['cream'] . '" stroke="' . $p['accent'] . '" stroke-opacity="0.4" stroke-width="2"/>';
             $s .= '<circle cx="' . ($b[0] - $b[2] * 0.3) . '" cy="' . ($b[1] - $b[2] * 0.3) . '" r="' . ($b[2] * 0.24) . '" fill="#FFFFFF" opacity="0.8"/>';
         }
-        $s .= '<text x="450" y="1072" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-style="italic" font-size="44" font-weight="600" letter-spacing="6" fill="' . $p['ink'] . '" opacity="0.55">riagh</text>';
+        $s .= '<text x="450" y="1072" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-style="italic" font-size="44" font-weight="600" letter-spacing="6" fill="' . $p['ink'] . '" opacity="0.55">riahgh</text>';
         $s .= star4(180, 250, 1.4, $p['ink'], 0.5);
         $s .= star4(740, 300, 1.0, $p['ink'], 0.45);
     }

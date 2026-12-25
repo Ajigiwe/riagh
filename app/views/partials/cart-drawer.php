@@ -19,8 +19,8 @@ $totals = cart_totals();
       <div class="cart-empty">
         <span class="cart-empty__icon"><?= icon('bag') ?></span>
         <h3>Your bag is resting</h3>
-        <p>Start with a bestseller or explore the full range of small-batch rituals.</p>
-        <a class="btn btn--primary" href="<?= e(base_url('shop.php')) ?>">Shop all rituals <?= icon('arrow-right', 'icon-xs') ?></a>
+        <p>Start with a bestseller or explore the full range of small-batch supplements.</p>
+        <a class="btn btn--primary" href="<?= e(base_url('shop.php')) ?>">Shop all supplements <?= icon('arrow-right', 'icon-xs') ?></a>
       </div>
     <?php else: ?>
       <div class="cart-drawer__ship">

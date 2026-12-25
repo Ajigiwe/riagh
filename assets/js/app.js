@@ -1,5 +1,5 @@
 /* ==========================================================================
-   riagh — storefront interactions (vanilla JS, no dependencies)
+   riahgh — storefront interactions (vanilla JS, no dependencies)
    ========================================================================== */
 (() => {
   'use strict';
@@ -39,10 +39,10 @@
   const scrim = $('[data-scrim]');
   let lastFocus = null;
 
-  const openPanel = (panel, focusSel) => {
+  const openPanel = (panel, focusSel, opener = null) => {
     if (!panel) return;
     const alreadyOpen = document.body.classList.contains('overlay-open');
-    if (!alreadyOpen) lastFocus = document.activeElement;
+    if (!alreadyOpen) lastFocus = opener instanceof HTMLElement ? opener : document.activeElement;
     $$('.nav-drawer.is-open, .cart-drawer.is-open, .search-panel.is-open').forEach((p) => {
       if (p !== panel) {
         p.classList.remove('is-open');
@@ -63,9 +63,11 @@
 
   const closeOverlays = () => {
     let wasOpen = false;
+    let openedId = '';
     $$('.nav-drawer.is-open, .cart-drawer.is-open, .search-panel.is-open').forEach((p) => {
       p.classList.remove('is-open');
       p.setAttribute('aria-hidden', 'true');
+      openedId = p.id || '';
       wasOpen = true;
     });
     document.body.classList.remove('overlay-open');
@@ -77,8 +79,12 @@
       const toggle = $('[data-mega-toggle]');
       if (toggle) toggle.setAttribute('aria-expanded', 'false');
     }
-    if (wasOpen && lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function') {
-      lastFocus.focus({ preventScroll: true });
+    if (wasOpen) {
+      let target = (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function' && !lastFocus.closest('[inert]')) ? lastFocus : null;
+      if (!target || target === document.body) {
+        target = openedId === 'searchPanel' ? $('[data-search-open]') : $('[data-nav-open]');
+      }
+      if (target) target.focus({ preventScroll: true });
     }
   };
 
@@ -86,9 +92,9 @@
     const t = event.target instanceof Element ? event.target : null;
     if (!t) return;
 
-    if (t.closest('[data-nav-open]')) { openPanel($('#navDrawer'), '[data-nav-close]'); return; }
-    if (t.closest('[data-cart-open]')) { openPanel($('#cartDrawer'), '[data-cart-close]'); return; }
-    if (t.closest('[data-search-open]')) { openSearch(); return; }
+    if (t.closest('[data-nav-open]')) { openPanel($('#navDrawer'), '[data-nav-close]', t.closest('[data-nav-open]')); return; }
+    if (t.closest('[data-cart-open]')) { window.location.href = url('cart.php'); return; }
+    if (t.closest('[data-search-open]')) { openSearch(t.closest('[data-search-open]')); return; }
     if (t.closest('[data-nav-close], [data-cart-close], [data-search-close], [data-scrim]')) { closeOverlays(); return; }
   });
 
@@ -222,7 +228,7 @@
     });
     if (!hits.length) {
       searchResults.innerHTML =
-        '<div class="search-empty">No rituals matched “<strong>' + esc(query.trim()) + '</strong>”.<br>Try “moringa”, “skin”, “feminine” or <a class="text-link" href="' + esc(url('shop.php')) + '" style="margin-left:6px">browse everything</a></div>';
+        '<div class="search-empty">No supplements matched “<strong>' + esc(query.trim()) + '</strong>”.<br>Try “moringa”, “skin”, “feminine” or <a class="text-link" href="' + esc(url('shop.php')) + '" style="margin-left:6px">browse everything</a></div>';
       return;
     }
     searchResults.innerHTML = hits.slice(0, 6).map((item) =>
@@ -236,9 +242,9 @@
       '<svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>';
   }
 
-  function openSearch() {
+  function openSearch(opener = null) {
     if (!searchPanel) return;
-    openPanel(searchPanel, '#searchInput');
+    openPanel(searchPanel, '#searchInput', opener);
     if (searchInput) {
       searchInput.value = '';
       renderSearch('');
@@ -298,17 +304,7 @@
         showToast((data && data.message) || 'Sorry, we could not add that right now.', 'error');
         return;
       }
-      // Swap in the freshly rendered server-side drawer.
-      if (typeof data.drawer === 'string') {
-        const oldDrawer = $('#cartDrawer');
-        const holder = document.createElement('div');
-        holder.innerHTML = data.drawer.trim();
-        const fresh = holder.firstElementChild;
-        if (oldDrawer && fresh) oldDrawer.replaceWith(fresh);
-      }
       if (data.cart) updateCartBadges(Number(data.cart.count) || 0);
-      const drawer = $('#cartDrawer');
-      openPanel(drawer, '[data-cart-close]');
       showToast(data.message || 'Added to your bag');
     } catch (err) {
       showToast('Something went wrong. Please check your connection and try again.', 'error');
@@ -594,7 +590,7 @@
         return;
       }
       form.classList.add('is-done');
-      showToast('You are on the list — welcome to riagh.', 'success');
+      showToast('You are on the list — welcome to riahgh.', 'success');
     });
   });
 
@@ -607,7 +603,8 @@
     const addressFieldset = $('[data-address-fieldset]', checkoutForm);
     const pickupNote = $('[data-pickup-note]', checkoutForm);
     const aside = $('[data-checkout-summary]');
-    const money = (n) => 'GH₵' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n - Math.round(n)) > 0.001 ? 2 : 0, maximumFractionDigits: 2 });
+    const stickyTotal = $('[data-checkout-sticky-total]');
+    const money = (n) => 'GH₵ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n - Math.round(n)) > 0.001 ? 2 : 0, maximumFractionDigits: 2 });
     const refresh = () => {
       const checked = radios.find((r) => r.checked);
       const method = checked ? checked.value : 'accra';
@@ -620,6 +617,7 @@
         });
       }
       if (pickupNote) pickupNote.hidden = !isPickup;
+      let payable = null;
       if (aside) {
         const subtotal = parseFloat(aside.getAttribute('data-subtotal') || '0');
         const discount = parseFloat(aside.getAttribute('data-discount') || '0');
@@ -629,13 +627,15 @@
         let fee = Number(info.fee) || 0;
         const free = !isPickup && afterDiscount >= threshold;
         if (free) fee = 0;
+        payable = afterDiscount + fee;
         const delEl = $('[data-summary-delivery]', aside);
         const delLabel = $('[data-summary-delivery-label]', aside);
         const totalEl = $('[data-summary-total]', aside);
         if (delEl) delEl.textContent = isPickup || free ? 'Free' : money(fee);
         if (delLabel) delLabel.textContent = info.label || '';
-        if (totalEl) totalEl.textContent = money(afterDiscount + fee);
+        if (totalEl) totalEl.textContent = money(payable);
       }
+      if (stickyTotal && payable !== null) stickyTotal.textContent = money(payable);
     };
     radios.forEach((r) => r.addEventListener('change', refresh));
     refresh();
@@ -650,8 +650,8 @@
     const dots     = $$('[data-hero-dot]', heroSlider);
     const prevBtn  = $('[data-hero-prev]', heroSlider);
     const nextBtn  = $('[data-hero-next]', heroSlider);
-    const autoplay = heroSlider.getAttribute('data-autoplay') === '1' && !reduceMotion;
-    const interval = Math.max(3, parseInt(heroSlider.getAttribute('data-interval') || '6', 10) || 6) * 1000;
+    const autoplay = heroSlider.getAttribute('data-autoplay') !== '0';
+    const interval = Math.max(2, parseInt(heroSlider.getAttribute('data-interval') || '5', 10) || 5) * 1000;
     let current = 0;
     let timer   = null;
 
@@ -662,35 +662,48 @@
         const active = i === current;
         s.classList.toggle('is-active', active);
         s.setAttribute('aria-hidden', active ? 'false' : 'true');
+        s.inert = !active;
       });
       dots.forEach((d, i) => {
         const active = i === current;
         d.classList.toggle('is-active', active);
-        d.setAttribute('aria-selected', active ? 'true' : 'false');
+        d.setAttribute('aria-current', active ? 'true' : 'false');
       });
     };
 
     const stop  = () => { if (timer) { window.clearInterval(timer); timer = null; } };
-    const start = () => { stop(); if (autoplay && slides.length > 1) timer = window.setInterval(() => go(current + 1), interval); };
+    const start = () => {
+      stop();
+      if (autoplay && slides.length > 1) {
+        timer = window.setInterval(() => go(current + 1), interval);
+      }
+    };
 
     prevBtn?.addEventListener('click', () => { go(current - 1); start(); });
     nextBtn?.addEventListener('click', () => { go(current + 1); start(); });
     dots.forEach((d, i) => d.addEventListener('click', () => { go(i); start(); }));
 
-    heroSlider.addEventListener('mouseenter', stop);
-    heroSlider.addEventListener('mouseleave', start);
+    // Pause only on real desktop mouse hover — never get stuck paused on touch devices
+    heroSlider.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
+    heroSlider.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') start(); });
     heroSlider.addEventListener('focusin', stop);
-    heroSlider.addEventListener('focusout', start);
+    heroSlider.addEventListener('focusout', (e) => { if (!heroSlider.contains(e.relatedTarget)) start(); });
 
-    // Touch swipe support on phones
+    // Pause cleanly when tab is hidden, resume when visible
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    // Touch swipe support on phones (always restarts timer)
     let touchX = 0;
     heroSlider.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0]?.clientX || 0; }, { passive: true });
     heroSlider.addEventListener('touchend', (e) => {
       const dx = (e.changedTouches[0]?.clientX || 0) - touchX;
       if (Math.abs(dx) > 48) {
         go(dx < 0 ? current + 1 : current - 1);
-        start();
       }
+      start();
     }, { passive: true });
 
     start();
@@ -702,7 +715,7 @@
   const welcomePopup = $('#welcomePopup');
   if (welcomePopup) {
     const popupId    = welcomePopup.getAttribute('data-popup-id') || 'welcome-1';
-    const delaySec   = Math.max(0, parseInt(welcomePopup.getAttribute('data-popup-delay') || '3', 10) || 0);
+    const delaySec   = Math.max(0, parseInt(welcomePopup.getAttribute('data-popup-delay') || '6', 10) || 0);
     const coolDays   = Math.max(1, parseInt(welcomePopup.getAttribute('data-popup-days') || '30', 10) || 30);
     const storageKey = 'riagh_popup_' + popupId;
 
@@ -723,23 +736,50 @@
       } catch (e) { /* noop */ }
     };
 
+    let returnFocus = null;
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () => $$(focusableSelector, welcomePopup).filter((el) => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && el.offsetParent !== null);
+
     const closePopup = () => {
       if (!welcomePopup.classList.contains('is-open')) return;
       welcomePopup.classList.remove('is-open');
       welcomePopup.setAttribute('aria-hidden', 'true');
+      welcomePopup.inert = true;
+      document.body.classList.remove('popup-open');
       markSeen();
+      const prev = returnFocus;
+      returnFocus = null;
       window.setTimeout(() => {
         welcomePopup.hidden = true;
+        const usable = prev && document.contains(prev) && prev !== document.body && typeof prev.focus === 'function' && !prev.closest('[inert]');
+        if (usable) {
+          prev.focus({ preventScroll: true });
+        } else {
+          const main = $('#main');
+          if (main) main.focus({ preventScroll: true });
+        }
       }, reduceMotion ? 0 : 280);
     };
 
     const openPopup = () => {
-      if (isSeen() || document.body.classList.contains('overlay-open')) return;
+      if (isSeen() || welcomePopup.classList.contains('is-open')) return;
+      if (document.body.classList.contains('overlay-open')) {
+        window.setTimeout(openPopup, 3000);
+        return;
+      }
+      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      welcomePopup.inert = false;
       welcomePopup.hidden = false;
       // Force reflow so transition runs smoothly.
       void welcomePopup.offsetWidth;
       welcomePopup.classList.add('is-open');
       welcomePopup.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('popup-open');
+      window.setTimeout(() => {
+        if (!welcomePopup.classList.contains('is-open')) return;
+        const first = $('.welcome-popup__close', welcomePopup) || getFocusable()[0];
+        if (first) first.focus({ preventScroll: true });
+      }, reduceMotion ? 0 : 160);
     };
 
     if (!isSeen()) {
@@ -754,7 +794,7 @@
         return;
       }
       if (target.closest('[data-popup-dismiss]')) {
-        markSeen();
+        closePopup();
         return;
       }
       const copyBtn = target.closest('[data-copy-code]');
@@ -774,8 +814,24 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && welcomePopup.classList.contains('is-open')) {
+      if (!welcomePopup.classList.contains('is-open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
         closePopup();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = getFocusable();
+      if (!items.length) { event.preventDefault(); return; }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !welcomePopup.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !welcomePopup.contains(active))) {
+        event.preventDefault();
+        first.focus();
       }
     });
   }
@@ -807,7 +863,7 @@
       { type: 'petal', color: '#F4EAE0' },
     ];
 
-    const count = window.innerWidth <= 640 ? 7 : 12;
+    const count = window.innerWidth <= 640 ? 4 : 6;
     for (let i = 0; i < count; i++) {
       const piece = document.createElement('span');
       piece.className = 'spring-bloom__piece';
@@ -835,6 +891,21 @@
     }
     document.body.prepend(layer);
   }
+
+  /* ------------------------------------------------------------------ */
+  /*  Generic Read more / Read less toggle                               */
+  /* ------------------------------------------------------------------ */
+  $$('[data-readmore-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-readmore-toggle');
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target) return;
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      target.hidden = expanded;
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      btn.textContent = expanded ? 'Read more' : 'Read less';
+    });
+  });
 
   /* ------------------------------------------------------------------ */
   /*  Flash messages → toasts                                            */

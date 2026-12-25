@@ -12,7 +12,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 define('RIAGH_ROOT', dirname(__DIR__));
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/sms.php';
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/paystack.php';
 require_once __DIR__ . '/icons.php';
 
 $site        = db_get_setting('site');

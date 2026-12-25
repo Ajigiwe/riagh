@@ -4,11 +4,11 @@
     "eyebrow": "Hello",
     "title": "Welcome to your daily wellness",
     "body": "Small-batch women's supplements for gut health, energy, skin and balance — crafted in Accra. Enjoy 10% off your first order with the code below.",
-    "coupon_code": "RIAGH10",
+    "coupon_code": "RIAHGH10",
     "cta_label": "Shop bestsellers",
     "cta_url": "shop.php",
     "dismiss_label": "Maybe later",
-    "delay_seconds": 3,
+    "delay_seconds": 6,
     "show_once_days": 30,
     "theme": "olive",
     "image": "assets/img/popup/popup-20261221-201020-1c2955.jpg"

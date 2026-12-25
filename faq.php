@@ -7,8 +7,8 @@ foreach ($faqs as $group) {
     $totalFaqs += count($group['items']);
 }
 
-$pageTitle       = 'FAQs — riagh';
-$pageDescription = 'Answers to common questions about riagh orders, delivery in Ghana, payment, returns, and our gut, skin and feminine care rituals.';
+$pageTitle       = 'FAQs — riahgh';
+$pageDescription = 'Answers to common questions about riahgh orders, delivery in Ghana, payment, returns, and our gut, skin and feminine care supplements.';
 $pageKey         = 'faq';
 $bodyClass       = 'page-faq';
 render_partial('header');
@@ -25,7 +25,7 @@ render_partial('header');
     <div class="page-hero__inner">
       <p class="eyebrow eyebrow--plain">Good questions</p>
       <h1>Frequently asked <em>questions.</em></h1>
-      <p class="page-hero__lead">Everything you might want to know about ordering, delivery, payment and our rituals. Can’t find your answer? We’re one message away.</p>
+      <p class="page-hero__lead">Everything you might want to know about ordering, delivery, payment and our supplements. Can’t find your answer? We’re one message away.</p>
     </div>
   </div>
 </section>
@@ -79,10 +79,10 @@ render_partial('header');
     <div class="buy-cta reveal" data-reveal style="margin-top:clamp(20px,3vw,36px)">
       <div>
         <h2>Still have a question?</h2>
-        <p>Whether it’s choosing your first ritual or checking on an order, Rita’s team is happy to help — no bots, no scripts.</p>
+        <p>Whether it’s choosing your first order or checking on an order, Rita’s team is happy to help — no bots, no scripts.</p>
       </div>
       <div class="buy-cta__actions">
-        <a class="btn btn--light" href="<?= e(whatsapp_link('Hi riagh! I have a question that isn’t answered in the FAQs.')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask on WhatsApp</a>
+        <a class="btn btn--light" href="<?= e(whatsapp_link('Hi riahgh! I have a question that isn’t answered in the FAQs.')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Ask on WhatsApp</a>
         <a class="btn btn--outline" style="border-color:rgba(246,241,230,.4);color:var(--ivory)" href="<?= e(base_url('contact.php')) ?>">Contact us</a>
       </div>
     </div>

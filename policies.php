@@ -3,8 +3,8 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 $s = $site['shipping'];
-$pageTitle       = 'Policies — Shipping, Returns, Privacy & Terms | riagh';
-$pageDescription = 'riagh shipping and delivery in Ghana, returns and refunds, privacy policy, terms of service and cookies.';
+$pageTitle       = 'Policies — Shipping, Returns, Privacy & Terms | riahgh';
+$pageDescription = 'riahgh shipping and delivery in Ghana, returns and refunds, privacy policy, terms of service and cookies.';
 $pageKey         = 'policies';
 $bodyClass       = 'page-policies';
 render_partial('header');
@@ -21,7 +21,7 @@ render_partial('header');
     <div class="page-hero__inner">
       <p class="eyebrow">The fine print</p>
       <h1>Policies, plainly <em>written.</em></h1>
-      <p class="page-hero__lead">How we deliver your rituals, what happens if something isn’t right, and how we look after your information. No legal maze — just clear answers.</p>
+      <p class="page-hero__lead">How we deliver your items, what happens if something isn’t right, and how we look after your information. No legal maze — just clear answers.</p>
     </div>
   </div>
 </section>
@@ -69,7 +69,7 @@ render_partial('header');
         <section class="policy-section" id="returns" aria-labelledby="returnsTitle">
           <h2 id="returnsTitle">Returns &amp; refunds</h2>
           <p class="updated">Last updated: December 2026</p>
-          <p>We want you to love your ritual. If something isn’t right, here is how we can help.</p>
+          <p>We want you to love your routine. If something isn’t right, here is how we can help.</p>
           <h3>7-day returns on unopened items</h3>
           <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Original delivery fees are not refunded unless the item was faulty or incorrect.</p>
           <h3>Opened products</h3>
@@ -90,7 +90,7 @@ render_partial('header');
         <section class="policy-section" id="privacy" aria-labelledby="privacyTitle">
           <h2 id="privacyTitle">Privacy policy</h2>
           <p class="updated">Last updated: December 2026</p>
-          <p>This policy explains what information the riagh website collects and how it is used. We keep it short and we only collect what we need to serve you.</p>
+          <p>This policy explains what information the riahgh website collects and how it is used. We keep it short and we only collect what we need to serve you.</p>
           <h3>What we collect</h3>
           <ul>
             <li><strong>Order details:</strong> your name, email address, phone number, delivery address, order contents, notes and gift messages.</li>
