@@ -17,6 +17,8 @@ require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/paystack.php';
 require_once __DIR__ . '/icons.php';
 
+db_migrate_delivery_flow();
+
 $site        = db_get_setting('site');
 $products    = db_all_products();
 $collections = db_get_setting('collections');

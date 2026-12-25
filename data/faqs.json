@@ -4,19 +4,19 @@
     "items": [
       {
         "q": "When will my order be dispatched?",
-        "a": "We pack and dispatch orders every Monday, Wednesday and Friday. Orders placed before 10am on a dispatch day usually leave the studio the same day."
+        "a": "We clear and dispatch orders every Monday, Tuesday and Wednesday (the first three days of the week). Orders placed before 10am on a dispatch day usually leave the studio the same day."
       },
       {
         "q": "How long does delivery take, and what does it cost?",
-        "a": "Greater Accra orders arrive within 24–48 hours for GH₵ 30. Nationwide orders are sent by trusted courier and arrive in 2–4 working days for GH₵ 45. Free delivery applies to orders over GH₵ 500, and studio pick-up in Osu is always free."
+        "a": "We dispatch your parcel to the transport point or station of your choice. At checkout you pay the GH₵ 15 dispatch fee (added to your order total), and you pay the transport company's delivery fee when your parcel reaches your city or region. Studio pick-up in Osu is always free."
       },
       {
         "q": "How do I pay?",
-        "a": "This is our online showcase, so no payment is taken on the site. When you place an order here, our team confirms stock and sends a secure Mobile Money or card payment link on WhatsApp before dispatch."
+        "a": "You can pay securely online at checkout by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, our team sends a secure Mobile Money or card payment link before dispatch."
       },
       {
         "q": "Can I track my order?",
-        "a": "Yes. Once your parcel leaves the studio we send a tracking reference by WhatsApp or email. For rider deliveries in Accra, we share the rider's contact details on the day of delivery."
+        "a": "Yes. Once your parcel leaves the studio for your chosen transport point, we send a tracking reference by WhatsApp or email. Keep your phone handy so the transport company can reach you when your parcel arrives."
       }
     ]
   },

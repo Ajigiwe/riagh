@@ -24,13 +24,7 @@ $totals = cart_totals();
       </div>
     <?php else: ?>
       <div class="cart-drawer__ship">
-        <?php if ($totals['free_delivery']): ?>
-          <p><?= icon('truck', 'icon-xs') ?> You’ve unlocked <strong>free delivery</strong>.</p>
-          <div class="ship-bar"><span style="width:100%"></span></div>
-        <?php else: ?>
-          <p>You’re <strong><?= e(money($totals['free_gap'])) ?></strong> away from free delivery.</p>
-          <div class="ship-bar"><span style="width:<?= (int) min(100, round($totals['total'] / $totals['threshold'] * 100)) ?>%"></span></div>
-        <?php endif; ?>
+        <p><?= icon('truck', 'icon-xs') ?> <?= e(money(dispatch_fee())) ?> dispatch fee added at checkout. You pay the transport company’s delivery fee on arrival.</p>
       </div>
       <ul class="cart-lines">
         <?php foreach ($items as $item): ?>
@@ -57,7 +51,7 @@ $totals = cart_totals();
           <p class="cart-totals__discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['discount'])) ?></strong></p>
         <?php endif; ?>
         <p class="cart-totals__grand"><span>Total</span><strong><?= e(money($totals['total'])) ?></strong></p>
-        <small>Delivery calculated at checkout · No payment taken online</small>
+        <small>Dispatch calculated at checkout · No payment taken online</small>
       </div>
       <div class="cart-drawer__actions">
         <a class="btn btn--primary btn--block" href="<?= e(base_url('checkout.php')) ?>">Continue to checkout <?= icon('arrow-right', 'icon-xs') ?></a>

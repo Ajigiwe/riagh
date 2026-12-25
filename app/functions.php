@@ -380,8 +380,6 @@ function cart_totals(): array
         }
     }
     $total       = max(0.0, $subtotal - $discount);
-    $threshold   = (float) $site['shipping']['free_threshold'];
-    $freeGap     = max(0.0, $threshold - $total);
     return [
         'count'        => $count,
         'subtotal'     => $subtotal,
@@ -389,9 +387,6 @@ function cart_totals(): array
         'coupon'       => $couponCode,
         'coupon_label' => $coupon['label'] ?? '',
         'total'        => $total,
-        'threshold'    => $threshold,
-        'free_gap'     => $freeGap,
-        'free_delivery'=> $total >= $threshold && $count > 0,
     ];
 }
 
@@ -409,10 +404,6 @@ function cart_payload(): array
         'total'        => money($totals['total']),
         'coupon'       => $totals['coupon'],
         'coupon_label' => $totals['coupon_label'],
-        'threshold'    => $totals['threshold'],
-        'free_gap'     => $totals['free_gap'],
-        'free_progress'=> $totals['threshold'] > 0 ? min(100, (int) round(($totals['total'] / $totals['threshold']) * 100)) : 100,
-        'free_delivery'=> $totals['free_delivery'],
         'items'        => array_map(static fn(array $i): array => [
             'slug'       => $i['slug'],
             'name'       => $i['name'],
@@ -460,28 +451,34 @@ function remove_coupon(): void
 /* ------------------------------------------------------------------ */
 /*  Delivery                                                           */
 /* ------------------------------------------------------------------ */
+function dispatch_fee(): float
+{
+    global $site;
+    return max(0.0, (float) ($site['shipping']['dispatch_fee'] ?? 15));
+}
+
 function delivery_options(): array
 {
     global $site;
-    $s = $site['shipping'];
+    $s    = $site['shipping'];
+    $days = trim((string) ($s['dispatch_days'] ?? ''));
+    if ($days === '') {
+        $days = 'Monday, Tuesday & Wednesday';
+    }
     return [
-        'accra' => [
-            'label' => 'Accra & Tema rider',
-            'fee'   => (float) $s['accra_fee'],
-            'eta'   => $s['accra_eta'],
-            'note'  => 'Door-to-door by our trusted rider. We share the rider\'s number on dispatch day.',
-        ],
-        'nationwide' => [
-            'label' => 'Nationwide courier',
-            'fee'   => (float) $s['nationwide_fee'],
-            'eta'   => $s['nationwide_eta'],
-            'note'  => 'Delivered to your nearest courier terminal or door, depending on your city.',
+        'dispatch' => [
+            'label'         => 'Transport dispatch',
+            'summary_label' => 'Dispatch fee',
+            'fee'           => dispatch_fee(),
+            'eta'           => 'Cleared ' . $days,
+            'note'          => 'We dispatch to your chosen transport point. You pay the transport company\'s delivery fee when your parcel reaches your city or region.',
         ],
         'pickup' => [
-            'label' => 'Studio pick-up (Osu)',
-            'fee'   => 0.0,
-            'eta'   => 'Ready in 24 hours',
-            'note'  => 'Collect from ' . $s['pickup_location'] . ', Monday to Friday, 9am–5pm.',
+            'label'         => 'Studio pick-up (Osu)',
+            'summary_label' => 'Pick-up',
+            'fee'           => 0.0,
+            'eta'           => 'Ready in 24 hours',
+            'note'          => 'Collect from ' . $s['pickup_location'] . ', Monday to Friday, 9am–5pm.',
         ],
     ];
 }
@@ -490,11 +487,7 @@ function delivery_fee_for(string $method): float
 {
     $options = delivery_options();
     if (!isset($options[$method])) {
-        $method = 'accra';
-    }
-    $totals = cart_totals();
-    if ($method !== 'pickup' && $totals['free_delivery']) {
-        return 0.0;
+        $method = 'dispatch';
     }
     return (float) $options[$method]['fee'];
 }

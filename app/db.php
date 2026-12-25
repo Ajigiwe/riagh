@@ -377,6 +377,120 @@ function db_set_setting(string $key, array $value): bool
     return $stmt->execute([':k' => $key, ':v' => $json, ':u' => date('c')]);
 }
 
+/**
+ * One-time idempotent upgrade to the transport-point dispatch flow.
+ * Safe to call on every request: it only writes when legacy values are found.
+ */
+function db_migrate_delivery_flow(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_delivery_flow_v1'))) {
+            return;
+        }
+
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            $changed  = false;
+            $shipping = is_array($site['shipping'] ?? null) ? $site['shipping'] : [];
+
+            if (!array_key_exists('dispatch_fee', $shipping)) {
+                $shipping['dispatch_fee'] = 15;
+                $changed = true;
+            }
+            $legacyDays = ['Monday, Wednesday & Friday', 'Monday, Wednesday and Friday'];
+            $days       = trim((string) ($shipping['dispatch_days'] ?? ''));
+            if ($days === '' || in_array($days, $legacyDays, true)) {
+                $shipping['dispatch_days'] = 'Monday, Tuesday & Wednesday';
+                $changed = true;
+            }
+            foreach (['free_threshold', 'accra_fee', 'nationwide_fee', 'pickup_fee', 'accra_eta', 'nationwide_eta'] as $legacyKey) {
+                if (array_key_exists($legacyKey, $shipping)) {
+                    unset($shipping[$legacyKey]);
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                $site['shipping'] = $shipping;
+            }
+
+            if (is_array($site['announcements'] ?? null)) {
+                foreach ($site['announcements'] as $i => $announcement) {
+                    if (!is_string($announcement)) {
+                        continue;
+                    }
+                    if (str_contains($announcement, 'Free delivery on orders over')) {
+                        $site['announcements'][$i] = 'GH₵ 15 dispatch to your chosen transport point';
+                        $changed = true;
+                    } elseif (str_contains($announcement, 'Dispatch days:')) {
+                        $site['announcements'][$i] = 'Orders cleared Monday, Tuesday & Wednesday';
+                        $changed = true;
+                    }
+                }
+            }
+
+            if ($changed) {
+                db_set_setting('site', $site);
+            }
+        }
+
+        $faqs = db_get_setting('faqs');
+        if (!empty($faqs)) {
+            $faqChanged = false;
+            $answers = [
+                'When will my order be dispatched' => 'We clear and dispatch orders every Monday, Tuesday and Wednesday (the first three days of the week). Orders placed before 10am on a dispatch day usually leave the studio the same day.',
+                'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. At checkout you pay the GH₵ 15 dispatch fee (added to your order total), and you pay the transport company\'s delivery fee when your parcel reaches your city or region. Studio pick-up in Osu is always free.',
+                'Can I track my order'              => 'Yes. Once your parcel leaves the studio for your chosen transport point, we send a tracking reference by WhatsApp or email. Keep your phone handy so the transport company can reach you when your parcel arrives.',
+                'How do I pay'                      => 'You can pay securely online at checkout by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, our team sends a secure Mobile Money or card payment link before dispatch.',
+            ];
+            foreach ($faqs as $gi => $group) {
+                if (!is_array($group['items'] ?? null)) {
+                    continue;
+                }
+                foreach ($group['items'] as $ii => $item) {
+                    $q = (string) ($item['q'] ?? '');
+                    foreach ($answers as $needle => $answer) {
+                        if (stripos($q, $needle) !== false && ($item['a'] ?? '') !== $answer) {
+                            $faqs[$gi]['items'][$ii]['a'] = $answer;
+                            $faqChanged = true;
+                        }
+                    }
+                }
+            }
+            if ($faqChanged) {
+                db_set_setting('faqs', $faqs);
+            }
+        }
+
+        $products = db_all_products();
+        $prodChanged = false;
+        foreach ($products as &$product) {
+            if (!is_array($product['benefits'] ?? null)) {
+                continue;
+            }
+            foreach ($product['benefits'] as $bi => $benefit) {
+                if (is_string($benefit) && str_contains($benefit, 'Free delivery on this bundle')) {
+                    $product['benefits'][$bi] = 'Dispatch to your chosen transport point at checkout';
+                    $prodChanged = true;
+                }
+            }
+        }
+        unset($product);
+        if ($prodChanged) {
+            db_save_products($products);
+        }
+
+        db_set_setting('migration_delivery_flow_v1', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Never block storefront on a migration failure.
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Products                                                           */
 /* ------------------------------------------------------------------ */

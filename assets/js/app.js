@@ -6,7 +6,7 @@
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
-  const CFG = window.RIAGH || { base: '', csrf: '', freeThreshold: 500, delivery: {} };
+  const CFG = window.RIAGH || { base: '', csrf: '', dispatchFee: 15, delivery: {} };
   const base = CFG.base || '';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -607,7 +607,7 @@
     const money = (n) => 'GH₵ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n - Math.round(n)) > 0.001 ? 2 : 0, maximumFractionDigits: 2 });
     const refresh = () => {
       const checked = radios.find((r) => r.checked);
-      const method = checked ? checked.value : 'accra';
+      const method = checked ? checked.value : 'dispatch';
       radios.forEach((r) => r.closest('.radio-card')?.classList.toggle('is-checked', r.checked));
       const isPickup = method === 'pickup';
       if (addressFieldset) {
@@ -621,18 +621,15 @@
       if (aside) {
         const subtotal = parseFloat(aside.getAttribute('data-subtotal') || '0');
         const discount = parseFloat(aside.getAttribute('data-discount') || '0');
-        const threshold = parseFloat(aside.getAttribute('data-threshold') || String(CFG.freeThreshold || 500));
         const afterDiscount = Math.max(0, subtotal - discount);
-        const info = (CFG.delivery && CFG.delivery[method]) || { fee: 0, label: '' };
-        let fee = Number(info.fee) || 0;
-        const free = !isPickup && afterDiscount >= threshold;
-        if (free) fee = 0;
+        const info = (CFG.delivery && CFG.delivery[method]) || { fee: 0, label: '', summary_label: '' };
+        const fee = isPickup ? 0 : (Number(info.fee) || 0);
         payable = afterDiscount + fee;
         const delEl = $('[data-summary-delivery]', aside);
         const delLabel = $('[data-summary-delivery-label]', aside);
         const totalEl = $('[data-summary-total]', aside);
-        if (delEl) delEl.textContent = isPickup || free ? 'Free' : money(fee);
-        if (delLabel) delLabel.textContent = info.label || '';
+        if (delEl) delEl.textContent = fee > 0 ? money(fee) : 'Free';
+        if (delLabel) delLabel.textContent = info.summary_label || info.label || '';
         if (totalEl) totalEl.textContent = money(payable);
       }
       if (stickyTotal && payable !== null) stickyTotal.textContent = money(payable);

@@ -82,6 +82,8 @@ $addr = $order['delivery']['address'] ?? '';
 $addrLine = is_array($addr)
     ? implode(', ', array_filter([$addr['street'] ?? '', $addr['area'] ?? '', $addr['city'] ?? '', $addr['region'] ?? '']))
     : (string) $addr;
+$transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
+$isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
 $orderDate = !empty($order['created_at']) ? date('j M Y, H:i', strtotime((string) $order['created_at'])) : date('j M Y');
 $custName  = trim(($order['customer']['first_name'] ?? '') . ' ' . ($order['customer']['last_name'] ?? ''));
 $isDownload = (($_GET['download'] ?? '') === '1');
@@ -268,9 +270,17 @@ ob_start();
       <div class="box">
         <h2>Delivery</h2>
         <p><strong><?= e((string) ($order['delivery']['label'] ?? '')) ?></strong></p>
-        <p class="muted"><?= e($addrLine) ?></p>
+        <?php if ($transportPoint !== ''): ?>
+          <p><strong>Transport point:</strong> <?= e($transportPoint) ?></p>
+        <?php endif; ?>
+        <?php if ($addrLine !== ''): ?>
+          <p class="muted"><?= $transportPoint !== '' ? 'Destination: ' : '' ?><?= e($addrLine) ?></p>
+        <?php endif; ?>
         <?php if (!empty($order['delivery']['eta'])): ?>
           <p class="muted">Est. <?= e((string) $order['delivery']['eta']) ?></p>
+        <?php endif; ?>
+        <?php if ($isDispatch): ?>
+          <p class="muted">Transport delivery fee is payable by the customer on arrival.</p>
         <?php endif; ?>
       </div>
     </div>
@@ -301,7 +311,7 @@ ob_start();
       <?php if ((float) ($order['discount'] ?? 0) > 0): ?>
         <div class="discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><span>−<?= e(money((float) $order['discount'])) ?></span></div>
       <?php endif; ?>
-      <div><span>Delivery</span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></span></div>
+      <div><span><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></span></div>
       <div class="grand"><span>Total</span><span><?= e(money((float) ($order['total'] ?? 0))) ?></span></div>
     </div>
 

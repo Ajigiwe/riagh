@@ -203,11 +203,11 @@ render_partial('header');
           <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riahgh! I’d like to order ' . $product['name'] . ' (' . money($price) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
             <?= icon('whatsapp', 'icon-sm') ?> Order via WhatsApp instead
           </a>
-          <p class="buy-box__note"><?= icon('info') ?> <span>No payment is taken online — we confirm stock and send a Mobile Money or card link on WhatsApp.</span></p>
+          <p class="buy-box__note"><?= icon('info') ?> <span><?= paystack_enabled() ? 'Pay securely online at checkout via Paystack. Dispatch fee is added at checkout; pay the transport company’s delivery fee on arrival.' : 'Our team confirms stock and sends a secure Mobile Money or card link on WhatsApp. Dispatch fee is added at checkout; pay the transport company’s delivery fee on arrival.' ?></span></p>
         </div>
 
         <div class="trust-row">
-          <div class="trust-item"><?= icon('truck') ?><strong>Free over <?= e(money((float) $site['shipping']['free_threshold'])) ?></strong><small>Accra <?= e(money((float) $site['shipping']['accra_fee'])) ?> · Nationwide <?= e(money((float) $site['shipping']['nationwide_fee'])) ?></small></div>
+          <div class="trust-item"><?= icon('truck') ?><strong><?= e(money(dispatch_fee())) ?> dispatch</strong><small>To your chosen transport point · Delivery fee payable on arrival</small></div>
           <div class="trust-item"><?= icon('clock') ?><strong>Dispatches <?= e(strtolower($site['shipping']['dispatch_days'])) ?></strong><small>Packed by hand in Osu</small></div>
           <div class="trust-item"><?= icon('shield') ?><strong>Gentle by design</strong><small>Patch-test new skin supplements</small></div>
         </div>

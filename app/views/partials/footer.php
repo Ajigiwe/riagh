@@ -76,7 +76,7 @@ $footerCollections = $collections;
   window.RIAGH = {
     base: <?= json_encode(base_url('')) ?>,
     csrf: <?= json_encode(csrf_token()) ?>,
-    freeThreshold: <?= (int) $site['shipping']['free_threshold'] ?>,
+    dispatchFee: <?= json_encode(dispatch_fee()) ?>,
     delivery: <?= json_encode(delivery_options(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
   };
 </script>

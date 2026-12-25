@@ -42,27 +42,27 @@ render_partial('header');
         <section class="policy-section" id="shipping" aria-labelledby="shippingTitle">
           <h2 id="shippingTitle">Shipping &amp; delivery</h2>
           <p class="updated">Last updated: December 2026</p>
-          <p>We blend and pack everything in our Osu studio and dispatch orders on <strong><?= e($s['dispatch_days']) ?></strong>. Orders confirmed before 10am on a dispatch day usually leave the studio the same day.</p>
+          <p>We blend and pack everything in our Osu studio and clear orders on <strong><?= e($s['dispatch_days']) ?></strong> (the first three days of the week). Orders confirmed before 10am on a clearing day usually leave the studio the same day.</p>
           <table>
             <thead>
               <tr><th>Delivery option</th><th>Estimated time</th><th>Cost</th></tr>
             </thead>
             <tbody>
-              <tr><td>Accra &amp; Tema rider</td><td><?= e($s['accra_eta']) ?></td><td><?= e(money((float) $s['accra_fee'])) ?></td></tr>
-              <tr><td>Nationwide courier</td><td><?= e($s['nationwide_eta']) ?></td><td><?= e(money((float) $s['nationwide_fee'])) ?></td></tr>
+              <tr><td>Transport dispatch to your chosen transport point</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(dispatch_fee())) ?> dispatch fee at checkout</td></tr>
               <tr><td>Studio pick-up, Osu</td><td>Ready in 24 hours</td><td>Free</td></tr>
             </tbody>
           </table>
-          <h3>Free delivery</h3>
-          <p>Delivery is free on orders over <strong><?= e(money((float) $s['free_threshold'])) ?></strong> after any discount has been applied, for both the Accra rider and nationwide courier options. Studio pick-up is always free.</p>
+          <h3>Dispatch fee &amp; transport delivery fee</h3>
+          <p>For delivery orders, a <strong><?= e(money(dispatch_fee())) ?> dispatch fee</strong> is added to your product total at checkout. This covers packing your order and sending it to the transport point or station of your choice. When your parcel arrives in your city or region, you pay the transport company’s delivery fee directly to them before they hand over or deliver your package. The transport delivery fee depends on your destination and is not charged by us.</p>
+          <p>Studio pick-up in Osu is always free.</p>
           <h3>Tracking your parcel</h3>
           <ul>
-            <li>We send a tracking reference by WhatsApp or email as soon as your parcel leaves the studio.</li>
-            <li>For Accra rider deliveries we share the rider’s contact details on the day of delivery so you can coordinate a handover.</li>
-            <li>Courier delivery times are estimates and may be longer during public holidays or busy periods.</li>
+            <li>We send a tracking reference and your chosen transport point details by WhatsApp or email as soon as your parcel leaves the studio.</li>
+            <li>Keep your phone handy: the transport company will contact you when your parcel arrives so you can pay the delivery fee and arrange collection or delivery.</li>
+            <li>Transport delivery times are estimates and may be longer during public holidays or busy periods.</li>
           </ul>
-          <h3>Missed deliveries</h3>
-          <p>If a rider or courier cannot reach you after reasonable attempts, the parcel returns to the studio. We’ll contact you to arrange a new delivery; a second delivery fee may apply. Orders sent to an incorrect address supplied at checkout may also need re-delivery at your cost.</p>
+          <h3>Missed collections &amp; deliveries</h3>
+          <p>If you do not collect your parcel from the transport point within their holding period, it may be returned to the studio or attract extra storage charges. If you gave us an incorrect transport point, city or phone number at checkout, re-dispatch may be at your cost. We’ll contact you to help arrange it.</p>
         </section>
 
         <!-- Returns -->
@@ -71,7 +71,7 @@ render_partial('header');
           <p class="updated">Last updated: December 2026</p>
           <p>We want you to love your routine. If something isn’t right, here is how we can help.</p>
           <h3>7-day returns on unopened items</h3>
-          <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Original delivery fees are not refunded unless the item was faulty or incorrect.</p>
+          <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Dispatch fees are not refunded unless the item was faulty or incorrect.</p>
           <h3>Opened products</h3>
           <p>For hygiene and safety reasons, opened food supplements, skincare and feminine care products cannot be returned unless they arrived damaged, faulty or incorrect. If you have a reaction or concern after using a product, stop using it and contact us — we’ll do our best to help.</p>
           <h3>Damaged or incorrect orders</h3>
@@ -93,7 +93,7 @@ render_partial('header');
           <p>This policy explains what information the riahgh website collects and how it is used. We keep it short and we only collect what we need to serve you.</p>
           <h3>What we collect</h3>
           <ul>
-            <li><strong>Order details:</strong> your name, email address, phone number, delivery address, order contents, notes and gift messages.</li>
+            <li><strong>Order details:</strong> your name, email address, phone number, delivery address, chosen transport point, order contents, notes and gift messages.</li>
             <li><strong>Messages you send us:</strong> contact form and wholesale enquiries, plus any details you share on WhatsApp or email.</li>
             <li><strong>Session data:</strong> a cookie keeps your bag and form security token while you browse. It does not track you across other sites.</li>
           </ul>
@@ -105,7 +105,7 @@ render_partial('header');
             <li>To send our newsletter if you choose to join — you can unsubscribe at any time.</li>
           </ul>
           <h3>Who we share it with</h3>
-          <p>We share only what is needed with riders, couriers and payment providers to complete your order. We do not sell your personal information.</p>
+          <p>We share only what is needed with transport companies, couriers and payment providers to complete your order. We do not sell your personal information.</p>
           <h3>How long we keep it</h3>
           <p>We keep order records for as long as needed for accounting and customer care, and delete or anonymise them when no longer required. Messages are kept for up to 24 months.</p>
           <h3>Your rights</h3>
@@ -117,7 +117,7 @@ render_partial('header');
           <h2 id="termsTitle">Terms of service</h2>
           <p class="updated">Last updated: December 2026</p>
           <h3>About orders</h3>
-          <p>When you place an order through this website, we reserve your items and confirm stock before sending a secure Mobile Money or card payment link via WhatsApp or email. Your order is dispatched once payment is confirmed.</p>
+          <p>When you place an order through this website, you can pay securely online by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, we reserve your items and confirm stock before sending a secure payment link. Your order is cleared and dispatched once payment is confirmed, and any transport delivery fee is payable by you on arrival.</p>
           <h3>Prices and availability</h3>
           <ul>
             <li>All prices are shown in Ghana cedis (GH₵) and include applicable taxes unless stated otherwise.</li>

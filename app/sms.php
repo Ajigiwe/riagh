@@ -198,7 +198,7 @@ function sms_notify_order_placed(array $order): void
             if (!empty($cfg['notify_customer']) && $custPhone !== '') {
                 $batch[] = [
                     'recipient' => $custPhone,
-                    'message'   => "Hi {$firstName}, your payment for Riah Essentials order {$ref} ({$total}) is confirmed! We're preparing it for dispatch and will keep you updated. Thank you!",
+                    'message'   => "Hi {$firstName}, your payment for Riah Essentials order {$ref} ({$total}) is confirmed! We're preparing it for dispatch to your chosen transport point. The transport company's delivery fee is payable on arrival. Thank you!",
                     'ref'       => 'ord-' . $ref . '-c',
                 ];
             }
@@ -254,7 +254,7 @@ function sms_notify_order_status(array $order, string $newStatus): void
 
         $texts = [
             'confirmed'  => "Hi {$firstName}, your Riah Essentials order {$ref} is confirmed! We're getting it ready for dispatch.",
-            'dispatched' => "Hi {$firstName}, your Riah Essentials order {$ref} is on its way! Our rider or courier will reach out on delivery.",
+            'dispatched' => "Hi {$firstName}, your Riah Essentials order {$ref} is on its way to your chosen transport point! We'll send collection details, and the transport company's delivery fee is payable on arrival.",
             'delivered'  => "Hi {$firstName}, your Riah Essentials order {$ref} has been delivered. Thank you for shopping with us!",
             'cancelled'  => "Hi {$firstName}, your Riah Essentials order {$ref} has been cancelled. Reply on WhatsApp if you have any questions.",
         ];

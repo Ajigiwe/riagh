@@ -39,7 +39,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
   <script defer src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </head>
-<body class="<?= e($bodyClass) ?>" data-base="<?= e(base_url('')) ?>" data-free-threshold="<?= e((string) $site['shipping']['free_threshold']) ?>">
+<body class="<?= e($bodyClass) ?>" data-base="<?= e(base_url('')) ?>" data-dispatch-fee="<?= e((string) dispatch_fee()) ?>">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
 
@@ -166,7 +166,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
     </ul>
   </div>
   <div class="nav-drawer__foot">
-    <p class="nav-drawer__note">Free delivery on orders over <?= e(money($site['shipping']['free_threshold'])) ?> · Dispatch <?= e(strtolower($site['shipping']['dispatch_days'])) ?></p>
+    <p class="nav-drawer__note"><?= e(money(dispatch_fee())) ?> dispatch to your chosen transport point · Cleared <?= e(strtolower($site['shipping']['dispatch_days'])) ?></p>
     <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riahgh! I’d love help choosing a supplement.')) ?>" target="_blank" rel="noopener">
       <?= icon('whatsapp') ?> Chat with us on WhatsApp
     </a>

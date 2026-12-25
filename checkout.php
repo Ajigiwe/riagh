@@ -30,7 +30,8 @@ $old = [
     'last_name'       => $custLast,
     'email'           => '',
     'phone'           => $custPhone,
-    'delivery_method' => 'accra',
+    'delivery_method' => 'dispatch',
+    'transport_point' => '',
     'street'          => '',
     'area'            => '',
     'city'            => '',
@@ -53,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['form'] = 'Something went wrong. Please try again.';
     }
     if (!isset($options[$method])) {
-        $old['delivery_method'] = $method = 'accra';
+        $old['delivery_method'] = $method = 'dispatch';
     }
     if ($old['first_name'] === '') {
         $errors['first_name'] = 'Please tell us your first name.';
@@ -69,11 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['phone'] = 'Enter a phone or WhatsApp number we can reach you on (e.g. 024 000 0000).';
     }
     if ($method !== 'pickup') {
-        if ($old['street'] === '') {
-            $errors['street'] = 'Please add your street or house address.';
-        }
-        if ($old['area'] === '') {
-            $errors['area'] = 'Please add your neighbourhood or area.';
+        if ($old['transport_point'] === '') {
+            $errors['transport_point'] = 'Please enter the transport point or station that should receive your parcel.';
         }
         if ($old['city'] === '') {
             $errors['city'] = 'Please add your city or town.';
@@ -101,10 +99,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'phone'      => $old['phone'],
             ],
             'delivery'    => [
-                'method'  => $method,
-                'label'   => $options[$method]['label'],
-                'eta'     => $options[$method]['eta'],
-                'fee'     => $fee,
+                'method'           => $method,
+                'label'            => $options[$method]['label'],
+                'eta'              => $options[$method]['eta'],
+                'fee'              => $fee,
+                'transport_point'  => $isPickup ? '' : $old['transport_point'],
+                'destination_city' => $isPickup ? '' : $old['city'],
+                'destination_region' => $isPickup ? '' : $old['region'],
+                'transport_fee_note' => $isPickup ? '' : 'Pay the transport company\'s delivery fee when your parcel arrives at your chosen transport point.',
                 'address' => $isPickup ? $site['shipping']['pickup_location'] : [
                     'street'   => $old['street'],
                     'area'     => $old['area'],
@@ -301,21 +303,21 @@ render_partial('header');
               <span class="form-card__step" aria-hidden="true">2</span>
               <div>
                 <h2>Delivery method</h2>
-                <p>Free delivery on orders over <?= e(money((float) $site['shipping']['free_threshold'])) ?>. Pick-up is always free.</p>
+                <p>Dispatch to your chosen transport point for <?= e(money(dispatch_fee())) ?>. The transport company’s delivery fee is paid by you when your parcel arrives. Pick-up is always free.</p>
               </div>
             </div>
             <div class="radio-cards" role="radiogroup" aria-label="Delivery method">
               <?php foreach ($options as $key => $opt):
                   $isChecked = $method === $key;
                   $optFee = (float) $opt['fee'];
-                  $isFree = $key === 'pickup' || $totals['free_delivery']; ?>
+                  $isFree = $key === 'pickup'; ?>
                 <label class="radio-card<?= $isChecked ? ' is-checked' : '' ?>" title="<?= e($opt['note']) ?>">
                   <input type="radio" name="delivery_method" value="<?= e($key) ?>"<?= $isChecked ? ' checked' : '' ?>>
                   <span class="radio-card__top">
                     <strong><?= e($opt['label']) ?></strong>
                     <span class="radio-card__dot" aria-hidden="true"></span>
                   </span>
-                  <span class="radio-card__price"><?= $isFree ? 'Free' : e(money($optFee)) ?><?php if ($key !== 'pickup' && $totals['free_delivery']): ?> <s style="font-weight:500;color:var(--muted)"><?= e(money($optFee)) ?></s><?php endif; ?></span>
+                  <span class="radio-card__price"><?= $isFree ? 'Free' : e(money($optFee)) ?></span>
                   <small><?= e($opt['eta']) ?> · <?= e($opt['note']) ?></small>
                 </label>
               <?php endforeach; ?>
@@ -332,19 +334,25 @@ render_partial('header');
             <div class="form-card__head">
               <span class="form-card__step" aria-hidden="true">3</span>
               <div>
-                <h2>Delivery address</h2>
-                <p>Not needed for studio pick-up. Skip this step if you chose pick-up.</p>
+                <h2>Transport point &amp; destination</h2>
+                <p>For dispatch, tell us where to send your parcel and where you are. Not needed for studio pick-up.</p>
               </div>
             </div>
             <fieldset class="form-grid" data-address-fieldset style="border:0;padding:0;margin:0;min-width:0">
-              <legend class="sr-only">Delivery address</legend>
+              <legend class="sr-only">Transport point and destination</legend>
+              <div class="field field--full<?= $fieldError('transport_point') ?>">
+                <label for="transportPoint">Your chosen transport point or station</label>
+                <input id="transportPoint" type="text" name="transport_point" value="<?= e($old['transport_point']) ?>" placeholder="e.g. VIP Transport, Accra or STC, Circle"<?= $errAttr('transport_point') ?>>
+                <span class="field__hint">We’ll send your parcel here. You pay the transport company’s delivery fee when it arrives.</span>
+                <span class="field__error" id="err-transport_point"><?= e($errors['transport_point'] ?? '') ?></span>
+              </div>
               <div class="field field--full<?= $fieldError('street') ?>">
-                <label for="street">Street / house number</label>
+                <label for="street">Street / house number <span class="opt">(optional)</span></label>
                 <input id="street" type="text" name="street" value="<?= e($old['street']) ?>" autocomplete="address-line1" placeholder="e.g. 14 Mahogany Close"<?= $errAttr('street') ?>>
                 <span class="field__error" id="err-street"><?= e($errors['street'] ?? '') ?></span>
               </div>
               <div class="field<?= $fieldError('area') ?>">
-                <label for="area">Neighbourhood / area</label>
+                <label for="area">Neighbourhood / area <span class="opt">(optional)</span></label>
                 <input id="area" type="text" name="area" value="<?= e($old['area']) ?>" autocomplete="address-line2" placeholder="e.g. East Legon"<?= $errAttr('area') ?>>
                 <span class="field__error" id="err-area"><?= e($errors['area'] ?? '') ?></span>
               </div>
@@ -362,13 +370,13 @@ render_partial('header');
                 </select>
                 <span class="field__error" id="err-region"><?= e($errors['region'] ?? '') ?></span>
               </div>
-              <div class="field">
+              <div class="field field--full">
                 <label for="landmark">Nearest landmark <span class="opt">(optional)</span></label>
                 <input id="landmark" type="text" name="landmark" value="<?= e($old['landmark']) ?>" placeholder="e.g. Opposite the Total filling station">
               </div>
               <div class="field field--full">
                 <label for="order_notes">Delivery notes <span class="opt">(optional)</span></label>
-                <textarea id="order_notes" name="order_notes" rows="3" placeholder="Gate colour, best time to call, or anything else our rider should know."><?= e($old['order_notes']) ?></textarea>
+                <textarea id="order_notes" name="order_notes" rows="3" placeholder="Gate colour, best time to call, or anything else the transport company should know."><?= e($old['order_notes']) ?></textarea>
               </div>
             </fieldset>
             <div class="form-grid" style="margin-top:14px">
@@ -390,7 +398,7 @@ render_partial('header');
 
         <!-- Summary -->
         <aside class="checkout-aside" aria-label="Order summary">
-          <div class="summary-card" data-checkout-summary data-subtotal="<?= e((string) $totals['subtotal']) ?>" data-discount="<?= e((string) $totals['discount']) ?>" data-threshold="<?= e((string) $site['shipping']['free_threshold']) ?>">
+          <div class="summary-card" data-checkout-summary data-subtotal="<?= e((string) $totals['subtotal']) ?>" data-discount="<?= e((string) $totals['discount']) ?>">
             <h2>Your order</h2>
             <ul class="summary-items">
               <?php foreach ($items as $item): ?>
@@ -409,7 +417,7 @@ render_partial('header');
               <?php if ($totals['discount'] > 0): ?>
                 <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['discount'])) ?></strong></p>
               <?php endif; ?>
-              <p class="summary-row"><span>Delivery · <span data-summary-delivery-label><?= e($options[$method]['label']) ?></span></span><strong data-summary-delivery><?= $method === 'pickup' ? 'Free' : e(money($fee)) ?></strong></p>
+              <p class="summary-row"><span data-summary-delivery-label><?= e($options[$method]['summary_label'] ?? $options[$method]['label']) ?></span><strong data-summary-delivery><?= $method === 'pickup' ? 'Free' : e(money($fee)) ?></strong></p>
               <p class="summary-row summary-row--total"><span>Total due</span><strong data-summary-total><?= e(money($payable)) ?></strong></p>
             </div>
             <p class="summary-card__note"><?= icon('lock') ?><span><?= $isOnlineCheckout
@@ -418,7 +426,7 @@ render_partial('header');
           </div>
 
           <div class="summary-card" style="padding:20px 24px">
-            <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. Accra &amp; Tema: <?= e($site['shipping']['accra_eta']) ?>. Nationwide: <?= e($site['shipping']['nationwide_eta']) ?>.</span></p>
+            <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. We send your parcel to your chosen transport point. The transport company’s delivery fee is payable by you when your parcel arrives in your city or region.</span></p>
           </div>
         </aside>
       </div>

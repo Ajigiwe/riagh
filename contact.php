@@ -117,7 +117,7 @@ render_partial('header');
         </div>
         <div class="contact-aside-note">
           <h3>Ordering on WhatsApp?</h3>
-          <p>Send us the supplement name and your delivery area, and we’ll confirm stock, total and the next dispatch day. Payment links are sent securely once your order is confirmed.</p>
+          <p>Send us the supplement name, your transport point and your delivery city or region, and we’ll confirm stock, total and the next clearing day. Payment links are sent securely once your order is confirmed.</p>
           <a class="btn btn--light btn--sm" href="<?= e(whatsapp_link('Hi riahgh! I’d like to place an order. I’m interested in: ')) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-xs') ?> Start a WhatsApp order</a>
         </div>
       </div>

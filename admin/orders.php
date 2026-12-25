@@ -13,7 +13,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Disposition: attachment; filename="riahgh-orders-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
     if ($out !== false) {
-        fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Delivery Fee', 'Total']);
+        fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Transport Point', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Dispatch Fee', 'Total']);
         foreach (array_reverse($orders) as $o) {
             $itemSummary = implode('; ', array_map(
                 static fn(array $i): string => ($i['qty'] ?? 1) . 'x ' . ($i['name'] ?? ''),
@@ -31,6 +31,7 @@ if (($_GET['export'] ?? '') === 'csv') {
                 $o['customer']['email'] ?? '',
                 $o['customer']['phone'] ?? '',
                 $o['delivery']['label'] ?? '',
+                $o['delivery']['transport_point'] ?? '',
                 $itemSummary,
                 $o['subtotal'] ?? 0,
                 $o['discount'] ?? 0,
@@ -123,6 +124,9 @@ if ($detailRef !== '') {
         $addrStr = is_array($addr)
             ? implode(', ', array_filter([$addr['street'] ?? '', $addr['area'] ?? '', $addr['city'] ?? '', $addr['region'] ?? '']))
             : (string) $addr;
+        $isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
+        $isPickup = ($order['delivery']['method'] ?? '') === 'pickup';
+        $transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
         $phoneDigits = preg_replace('/\D+/', '', (string) ($order['customer']['phone'] ?? ''));
         if (str_starts_with($phoneDigits, '0')) {
             $phoneDigits = '233' . substr($phoneDigits, 1);
@@ -142,9 +146,15 @@ if ($detailRef !== '') {
             $waLines[] = 'Discount' . (!empty($order['coupon']) ? ' (' . $order['coupon'] . ')' : '') . ': −' . money((float) $order['discount']);
         }
         $waFee = (float) ($order['delivery_fee'] ?? 0);
-        $waLines[] = 'Delivery: ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) : 'Free') . ')';
+        $waLines[] = ($isDispatch ? 'Dispatch fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) : 'Free') . ')';
+        if ($transportPoint !== '') {
+            $waLines[] = 'Transport point: ' . $transportPoint;
+        }
         if ($addrStr !== '') {
-            $waLines[] = 'Address: ' . $addrStr;
+            $waLines[] = ($isPickup ? 'Pick-up at: ' : 'Destination: ') . $addrStr;
+        }
+        if ($isDispatch) {
+            $waLines[] = 'Note: Transport delivery fee is payable on arrival.';
         }
         $waLines[] = 'Total: ' . money((float) ($order['total'] ?? 0));
         $waMsg = implode("\n", $waLines);
@@ -193,7 +203,7 @@ if ($detailRef !== '') {
                     </tr>
                   <?php endif; ?>
                   <tr class="summary-line">
-                    <td colspan="3" class="cell-num muted">Delivery (<?= e($order['delivery']['label'] ?? '') ?>)</td>
+                    <td colspan="3" class="cell-num muted"><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?> (<?= e($order['delivery']['label'] ?? '') ?>)</td>
                     <td class="cell-num"><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></td>
                   </tr>
                   <tr class="summary-line">
@@ -213,7 +223,10 @@ if ($detailRef !== '') {
                 <div class="meta-item"><dt>Phone / WhatsApp</dt><dd><?= e($order['customer']['phone'] ?? '—') ?></dd></div>
                 <div class="meta-item"><dt>Email</dt><dd><a href="mailto:<?= e($order['customer']['email'] ?? '') ?>" style="text-decoration:underline"><?= e($order['customer']['email'] ?? '—') ?></a></dd></div>
                 <div class="meta-item"><dt>Method</dt><dd><?= e($order['delivery']['label'] ?? '—') ?> <span class="muted">(<?= e($order['delivery']['eta'] ?? '') ?>)</span></dd></div>
-                <div class="meta-item" style="grid-column:1/-1"><dt>Address</dt><dd><?= e($addrStr ?: '—') ?><?php if (is_array($addr) && !empty($addr['landmark'])): ?><br><span class="muted">Landmark: <?= e($addr['landmark']) ?></span><?php endif; ?></dd></div>
+                <?php if ($transportPoint !== ''): ?>
+                  <div class="meta-item" style="grid-column:1/-1"><dt>Transport point</dt><dd><?= e($transportPoint) ?><?php if ($isDispatch): ?><br><span class="muted">Transport delivery fee is payable by the customer on arrival.</span><?php endif; ?></dd></div>
+                <?php endif; ?>
+                <div class="meta-item" style="grid-column:1/-1"><dt><?= $transportPoint !== '' ? 'Destination' : 'Address' ?></dt><dd><?= e($addrStr ?: '—') ?><?php if (is_array($addr) && !empty($addr['landmark'])): ?><br><span class="muted">Landmark: <?= e($addr['landmark']) ?></span><?php endif; ?></dd></div>
                 <?php if (!empty($order['gift_note'])): ?>
                   <div class="meta-item" style="grid-column:1/-1"><dt>Gift note</dt><dd>“<?= e($order['gift_note']) ?>”</dd></div>
                 <?php endif; ?>

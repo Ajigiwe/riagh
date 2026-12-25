@@ -19,13 +19,8 @@
     "facebook": "https://www.facebook.com/riahgh.gh"
   },
   "shipping": {
-    "free_threshold": 500,
-    "accra_fee": 30,
-    "nationwide_fee": 45,
-    "pickup_fee": 0,
-    "dispatch_days": "Monday, Wednesday & Friday",
-    "accra_eta": "24–48 hours",
-    "nationwide_eta": "2–4 working days",
+    "dispatch_fee": 15,
+    "dispatch_days": "Monday, Tuesday & Wednesday",
     "pickup_location": "Studio 4, Osu Badu Street, Osu, Accra"
   },
   "coupons": {
@@ -36,9 +31,9 @@
     }
   },
   "announcements": [
-    "Free delivery on orders over GH₵ 500",
+    "GH₵ 15 dispatch to your chosen transport point",
     "Small-batch women's supplements, blended in Accra",
-    "Dispatch days: Monday, Wednesday & Friday",
+    "Orders cleared Monday, Tuesday & Wednesday",
     "New here? Take 10% off with RIAHGH10"
   ],
   "social_handles": {

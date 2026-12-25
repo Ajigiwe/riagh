@@ -109,7 +109,7 @@ render_partial('header');
           ['Sourced with care', 'Moringa leaf from the Eastern Region, ginger from the forest belt, shea from northern Ghana and baobab fruit — bought from growers and suppliers we know by name, and checked on arrival.'],
           ['Blended in small batches', 'Every formula is weighed, mixed and poured by hand in our Osu studio. Small batches mean fresher products and less waste — never a warehouse full of old stock.'],
           ['Sealed &amp; checked', 'Pouches, jars and bars are sealed by hand, batch-coded and given a final once-over before they reach the shelf. If it doesn’t pass, it doesn’t leave.'],
-          ['Sent with love', 'Orders are packed on dispatch days — Monday, Wednesday and Friday — and sent by trusted Accra riders or nationwide couriers. Studio pick-up is always welcome.'],
+          ['Sent with love', 'Orders are cleared and packed on ' . e($site['shipping']['dispatch_days']) . ' — the first three days of the week — and sent to your chosen transport point. You pay the transport company’s delivery fee when your parcel arrives in your region or city. Studio pick-up is always welcome.'],
       ];
       foreach ($steps as $i => $step): ?>
         <article class="step-card reveal" data-reveal style="--reveal-delay:<?= $i * 90 ?>ms">

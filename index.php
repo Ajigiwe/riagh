@@ -8,7 +8,7 @@ $bundles  = products_in_collection('bundles');
 $trustPoints = [
     ['icon' => 'leaf', 'title' => 'Blended in Accra', 'text' => 'Small batches, sealed by hand.'],
     ['icon' => 'droplet', 'title' => 'Food-first formulas', 'text' => 'No harsh fillers or dyes.'],
-    ['icon' => 'truck', 'title' => 'Free delivery over ' . money((float) $site['shipping']['free_threshold']), 'text' => '24–48h in Accra, 2–4 days nationwide.'],
+    ['icon' => 'truck', 'title' => money(dispatch_fee()) . ' dispatch', 'text' => 'To your chosen transport point; pay delivery fee on arrival.'],
     ['icon' => 'shield', 'title' => 'Gentle by design', 'text' => 'Women-first care, inside and out.'],
 ];
 
@@ -40,7 +40,7 @@ foreach ($products as $p) {
 $reviewPool = array_slice($reviewPool, 0, 8);
 
 $pageTitle       = 'riahgh — Rooted in Ghana. Made for your whole self.';
-$pageDescription = 'riahgh is a small-batch Ghanaian women’s supplement shop blending daily gut, energy, skin and feminine wellness formulas in Accra. Free delivery on orders over GH₵ 500.';
+$pageDescription = 'riahgh is a small-batch Ghanaian women’s supplement shop blending daily gut, energy, skin and feminine wellness formulas in Accra. ' . money(dispatch_fee()) . ' dispatch to your chosen transport point; transport delivery fee payable on arrival.';
 $pageKey         = 'home';
 $bodyClass       = 'page-home';
 render_partial('header');

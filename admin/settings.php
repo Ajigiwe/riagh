@@ -27,13 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cfg['contact']['tiktok']           = trim((string) ($_POST['tiktok'] ?? ''));
         $cfg['contact']['facebook']         = trim((string) ($_POST['facebook'] ?? ''));
 
-        $cfg['shipping']['free_threshold']  = max(0, (float) ($_POST['free_threshold'] ?? 500));
-        $cfg['shipping']['accra_fee']       = max(0, (float) ($_POST['accra_fee'] ?? 30));
-        $cfg['shipping']['nationwide_fee']  = max(0, (float) ($_POST['nationwide_fee'] ?? 45));
-        $cfg['shipping']['accra_eta']       = trim((string) ($_POST['accra_eta'] ?? ''));
-        $cfg['shipping']['nationwide_eta']  = trim((string) ($_POST['nationwide_eta'] ?? ''));
+        $cfg['shipping']['dispatch_fee']    = max(0, (float) ($_POST['dispatch_fee'] ?? 15));
         $cfg['shipping']['dispatch_days']   = trim((string) ($_POST['dispatch_days'] ?? ''));
         $cfg['shipping']['pickup_location'] = trim((string) ($_POST['pickup_location'] ?? ''));
+        foreach (['free_threshold', 'accra_fee', 'nationwide_fee', 'pickup_fee', 'accra_eta', 'nationwide_eta'] as $legacyKey) {
+            unset($cfg['shipping'][$legacyKey]);
+        }
 
         if (data_write('site.json', $cfg)) {
             admin_flash('success', 'Store settings saved.');
@@ -94,12 +93,12 @@ admin_header('Settings', 'settings');
 <div class="adm-head">
   <div>
     <h1>Settings</h1>
-    <p class="adm-head__sub">Manage storefront contact info, delivery rates, coupons and admin password.</p>
+    <p class="adm-head__sub">Manage storefront contact info, dispatch fees &amp; days, coupons and admin password.</p>
   </div>
 </div>
 
 <div class="card">
-  <div class="card__head"><h2>Store, contact &amp; delivery</h2></div>
+  <div class="card__head"><h2>Store, contact &amp; dispatch</h2></div>
   <div class="card__body">
     <form method="post">
       <?= csrf_field() ?>
@@ -152,33 +151,20 @@ admin_header('Settings', 'settings');
         </div>
 
         <div class="field">
-          <label for="shFree">Free delivery threshold (GH₵)</label>
-          <input id="shFree" type="number" step="1" min="0" name="free_threshold" value="<?= e((string) ($cfg['shipping']['free_threshold'] ?? 500)) ?>">
+          <label for="shFee">Dispatch fee (GH₵)</label>
+          <input id="shFee" type="number" step="1" min="0" name="dispatch_fee" value="<?= e((string) ($cfg['shipping']['dispatch_fee'] ?? 15)) ?>">
         </div>
         <div class="field">
-          <label for="shDays">Dispatch days</label>
-          <input id="shDays" type="text" name="dispatch_days" value="<?= e($cfg['shipping']['dispatch_days'] ?? '') ?>">
-        </div>
-        <div class="field">
-          <label for="shAccra">Accra &amp; Tema fee (GH₵)</label>
-          <input id="shAccra" type="number" step="1" min="0" name="accra_fee" value="<?= e((string) ($cfg['shipping']['accra_fee'] ?? 30)) ?>">
-        </div>
-        <div class="field">
-          <label for="shAccraEta">Accra &amp; Tema ETA</label>
-          <input id="shAccraEta" type="text" name="accra_eta" value="<?= e($cfg['shipping']['accra_eta'] ?? '') ?>">
-        </div>
-        <div class="field">
-          <label for="shNat">Nationwide fee (GH₵)</label>
-          <input id="shNat" type="number" step="1" min="0" name="nationwide_fee" value="<?= e((string) ($cfg['shipping']['nationwide_fee'] ?? 45)) ?>">
-        </div>
-        <div class="field">
-          <label for="shNatEta">Nationwide ETA</label>
-          <input id="shNatEta" type="text" name="nationwide_eta" value="<?= e($cfg['shipping']['nationwide_eta'] ?? '') ?>">
+          <label for="shDays">Order clearing / dispatch days</label>
+          <input id="shDays" type="text" name="dispatch_days" value="<?= e($cfg['shipping']['dispatch_days'] ?? 'Monday, Tuesday & Wednesday') ?>">
         </div>
         <div class="field field--full">
           <label for="shPickup">Pick-up location</label>
           <input id="shPickup" type="text" name="pickup_location" value="<?= e($cfg['shipping']['pickup_location'] ?? '') ?>">
         </div>
+        <p class="muted" style="grid-column:1/-1;font-size:.82rem;line-height:1.55;margin:0">
+          The dispatch fee is added to the product total at checkout for delivery orders. Buyers choose their own transport point and pay the transport company's delivery fee when the parcel arrives in their region or city. Studio pick-up is always free.
+        </p>
       </div>
 
       <div class="form-actions">
