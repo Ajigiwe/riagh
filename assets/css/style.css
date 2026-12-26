@@ -171,7 +171,7 @@ p { text-wrap: pretty; }
   position: fixed; inset: 0; z-index: 9999;
   display: grid; place-items: center;
   background: var(--ivory);
-  transition: opacity .38s var(--ease-out), visibility .38s var(--ease-out);
+  transition: opacity .25s var(--ease-out), visibility .25s var(--ease-out);
 }
 .page-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .page-loader__inner { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
@@ -180,11 +180,11 @@ p { text-wrap: pretty; }
   border: 2px solid rgba(90, 107, 47, .14);
   border-top-color: var(--olive);
   border-right-color: var(--honey);
-  animation: loaderSpin 1.15s linear infinite;
+  animation: loaderSpin .75s linear infinite;
 }
 .page-loader__logo {
   width: 96px; height: auto;
-  animation: loaderBreath 1.5s ease-in-out infinite;
+  animation: loaderBreath .9s ease-in-out infinite;
 }
 @keyframes loaderSpin { to { transform: rotate(360deg); } }
 @keyframes loaderBreath {
