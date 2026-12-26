@@ -483,13 +483,6 @@ function delivery_options(): array
             'eta'           => 'Cleared ' . $days,
             'note'          => 'We dispatch to your chosen transport point. You pay the transport company\'s delivery fee when your parcel reaches your city or region.',
         ],
-        'pickup' => [
-            'label'         => 'Studio pick-up (Osu)',
-            'summary_label' => 'Pick-up',
-            'fee'           => 0.0,
-            'eta'           => 'Ready in 24 hours',
-            'note'          => 'Collect from ' . $s['pickup_location'] . ', Monday to Friday, 9am–5pm.',
-        ],
     ];
 }
 

@@ -303,7 +303,7 @@ render_partial('header');
               <span class="form-card__step" aria-hidden="true">2</span>
               <div>
                 <h2>Delivery method</h2>
-                <p>Dispatch to your chosen transport point for <?= e(money(dispatch_fee())) ?>. The transport company’s delivery fee is paid by you when your parcel arrives. Pick-up is always free.</p>
+                <p>Dispatch to your chosen transport point for <?= e(money(dispatch_fee())) ?>. The transport company’s delivery fee is paid by you when your parcel arrives.</p>
               </div>
             </div>
             <div class="radio-cards" role="radiogroup" aria-label="Delivery method">
@@ -322,11 +322,6 @@ render_partial('header');
                 </label>
               <?php endforeach; ?>
             </div>
-
-            <div class="free-ship-note" data-pickup-note style="margin-top:16px;margin-bottom:0"<?= $method === 'pickup' ? '' : ' hidden' ?>>
-              <?= icon('pin') ?>
-              <span><strong>Studio pick-up:</strong> collect from <?= e($site['shipping']['pickup_location']) ?>, Monday to Friday, 9am–5pm. We’ll message you when your order is packed and ready.</span>
-            </div>
           </div>
 
           <!-- 3. Address -->
@@ -335,7 +330,7 @@ render_partial('header');
               <span class="form-card__step" aria-hidden="true">3</span>
               <div>
                 <h2>Transport point &amp; destination</h2>
-                <p>For dispatch, tell us where to send your parcel and where you are. Not needed for studio pick-up.</p>
+                <p>Tell us which transport point to send your parcel to and where you are.</p>
               </div>
             </div>
             <fieldset class="form-grid" data-address-fieldset style="border:0;padding:0;margin:0;min-width:0">
