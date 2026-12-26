@@ -63,9 +63,13 @@ function db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
-        db_init_schema($pdo);
-        db_ensure_admin_rbac_columns($pdo);
-        db_auto_seed($pdo);
+        $readyFlag = RIAGH_ROOT . '/storage/.db_ready_v2';
+        if (!is_file($readyFlag)) {
+            db_init_schema($pdo);
+            db_ensure_admin_rbac_columns($pdo);
+            db_auto_seed($pdo);
+            @file_put_contents($readyFlag, date('c'));
+        }
         return $pdo;
     }
 
@@ -83,9 +87,13 @@ function db(): PDO
     $pdo->exec('PRAGMA journal_mode = WAL;');
     $pdo->exec('PRAGMA busy_timeout = 5000;');
 
-    db_init_schema($pdo);
-    db_ensure_admin_rbac_columns($pdo);
-    db_auto_seed($pdo);
+    $readyFlag = RIAGH_ROOT . '/storage/.db_ready_v2';
+    if (!is_file($readyFlag)) {
+        db_init_schema($pdo);
+        db_ensure_admin_rbac_columns($pdo);
+        db_auto_seed($pdo);
+        @file_put_contents($readyFlag, date('c'));
+    }
 
     return $pdo;
 }

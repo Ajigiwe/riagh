@@ -62,12 +62,64 @@ function handle_product_image_uploads(string $slug, string $altDefault): array
             $out['errors'][] = "Could not save '{$name}'.";
             continue;
         }
+        optimize_uploaded_product_image($dest, $mime);
         $out['images'][] = [
             'src' => 'assets/img/products/uploads/' . $filename,
             'alt' => $altDefault,
         ];
     }
     return $out;
+}
+
+/**
+ * Resizes and compresses uploaded product images (max 1200px) when GD is available.
+ */
+function optimize_uploaded_product_image(string $path, string $mime): void
+{
+    if (!extension_loaded('gd') || $mime === 'image/gif') {
+        return;
+    }
+    $info = @getimagesize($path);
+    if (!$info || empty($info[0]) || empty($info[1])) {
+        return;
+    }
+    [$w, $h] = [(int) $info[0], (int) $info[1]];
+    $maxDim = 1200;
+
+    $srcImg = match ($mime) {
+        'image/jpeg' => @imagecreatefromjpeg($path),
+        'image/png'  => @imagecreatefrompng($path),
+        'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+        default      => false,
+    };
+    if (!$srcImg) {
+        return;
+    }
+
+    if ($w > $maxDim || $h > $maxDim) {
+        $scale = min($maxDim / $w, $maxDim / $h);
+        $nw = max(1, (int) round($w * $scale));
+        $nh = max(1, (int) round($h * $scale));
+        $dstImg = imagecreatetruecolor($nw, $nh);
+        if ($mime === 'image/png' || $mime === 'image/webp') {
+            imagealphablending($dstImg, false);
+            imagesavealpha($dstImg, true);
+        }
+        imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        imagedestroy($srcImg);
+        $srcImg = $dstImg;
+    } elseif ($mime === 'image/png' || $mime === 'image/webp') {
+        imagealphablending($srcImg, false);
+        imagesavealpha($srcImg, true);
+    }
+
+    match ($mime) {
+        'image/jpeg' => @imagejpeg($srcImg, $path, 82),
+        'image/png'  => @imagepng($srcImg, $path, 7),
+        'image/webp' => function_exists('imagewebp') ? @imagewebp($srcImg, $path, 82) : false,
+        default      => false,
+    };
+    imagedestroy($srcImg);
 }
 
 /* POST actions: save / delete / toggle_featured */

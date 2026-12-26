@@ -11,8 +11,9 @@ storage/backups/*
 !storage/backups/.htaccess
 !storage/backups/.gitkeep
 
-# Live runtime data (SQLite DB, MySQL config, dumps, orders, messages, wholesale)
+#Live runtime config & state
 storage/db.config.php
+storage/.db_ready*
 storage/sms.config.php
 storage/sms.log
 storage/paystack.config.php
