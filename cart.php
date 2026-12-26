@@ -171,8 +171,11 @@ render_partial('header');
             <h2>Order summary</h2>
             <div class="summary-rows">
               <p class="summary-row"><span>Subtotal</span><strong><?= e(money($totals['subtotal'])) ?></strong></p>
-              <?php if ($totals['discount'] > 0): ?>
-                <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['discount'])) ?></strong></p>
+              <?php if (($totals['auto_discount'] ?? 0) > 0): ?>
+                <p class="summary-row summary-row--discount"><span>Online order discount</span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
+              <?php endif; ?>
+              <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
+                <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>
               <?php endif; ?>
               <p class="summary-row summary-row--muted"><span>Dispatch</span><span><?= e(money(dispatch_fee())) ?> at checkout · Pick-up free</span></p>
               <p class="summary-row summary-row--total"><span>Total</span><strong><?= e(money($totals['total'])) ?></strong></p>

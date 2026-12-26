@@ -363,30 +363,38 @@ function cart_totals(): array
         $count    += $item['qty'];
         $subtotal += $item['line_total'];
     }
-    $couponCode = $_SESSION['coupon'] ?? null;
-    $discount   = 0.0;
-    $coupon     = null;
+
+    // Automatic GH₵ 10 off every online order.
+    $autoDiscount = $subtotal > 0 ? min(10.0, $subtotal) : 0.0;
+
+    $couponCode     = $_SESSION['coupon'] ?? null;
+    $couponDiscount = 0.0;
+    $coupon         = null;
     if ($couponCode && isset($site['coupons'][$couponCode])) {
         $candidate = $site['coupons'][$couponCode];
         if (coupon_is_enabled($candidate)) {
             $coupon = $candidate;
             if (($coupon['type'] ?? 'percent') === 'percent') {
-                $eligible = coupon_eligible_subtotal($coupon, $items);
-                $discount = round($eligible * ((float) $coupon['value'] / 100), 2);
+                $eligible       = coupon_eligible_subtotal($coupon, $items);
+                $couponDiscount = round($eligible * ((float) $coupon['value'] / 100), 2);
             }
         } else {
             unset($_SESSION['coupon']);
             $couponCode = null;
         }
     }
-    $total       = max(0.0, $subtotal - $discount);
+
+    $discount = min($subtotal, round($autoDiscount + $couponDiscount, 2));
+    $total    = max(0.0, $subtotal - $discount);
     return [
-        'count'        => $count,
-        'subtotal'     => $subtotal,
-        'discount'     => $discount,
-        'coupon'       => $couponCode,
-        'coupon_label' => $coupon['label'] ?? '',
-        'total'        => $total,
+        'count'           => $count,
+        'subtotal'        => $subtotal,
+        'auto_discount'   => $autoDiscount,
+        'coupon_discount' => min(max(0.0, $subtotal - $autoDiscount), $couponDiscount),
+        'discount'        => $discount,
+        'coupon'          => $couponCode,
+        'coupon_label'    => $coupon['label'] ?? '',
+        'total'           => $total,
     ];
 }
 
@@ -398,10 +406,12 @@ function cart_payload(): array
     $items  = cart_items();
     $totals = cart_totals();
     return [
-        'count'        => $totals['count'],
-        'subtotal'     => money($totals['subtotal']),
-        'discount'     => money($totals['discount']),
-        'total'        => money($totals['total']),
+        'count'           => $totals['count'],
+        'subtotal'        => money($totals['subtotal']),
+        'auto_discount'   => money($totals['auto_discount']),
+        'coupon_discount' => money($totals['coupon_discount']),
+        'discount'        => money($totals['discount']),
+        'total'           => money($totals['total']),
         'coupon'       => $totals['coupon'],
         'coupon_label' => $totals['coupon_label'],
         'items'        => array_map(static fn(array $i): array => [

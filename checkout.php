@@ -414,8 +414,11 @@ render_partial('header');
             </ul>
             <div class="summary-rows">
               <p class="summary-row"><span>Subtotal</span><strong><?= e(money($totals['subtotal'])) ?></strong></p>
-              <?php if ($totals['discount'] > 0): ?>
-                <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['discount'])) ?></strong></p>
+              <?php if (($totals['auto_discount'] ?? 0) > 0): ?>
+                <p class="summary-row summary-row--discount"><span>Online order discount</span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
+              <?php endif; ?>
+              <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
+                <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>
               <?php endif; ?>
               <p class="summary-row"><span data-summary-delivery-label><?= e($options[$method]['summary_label'] ?? $options[$method]['label']) ?></span><strong data-summary-delivery><?= $method === 'pickup' ? 'Free' : e(money($fee)) ?></strong></p>
               <p class="summary-row summary-row--total"><span>Total due</span><strong data-summary-total><?= e(money($payable)) ?></strong></p>

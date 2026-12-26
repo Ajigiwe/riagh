@@ -132,7 +132,7 @@ render_partial('header');
           <div class="summary-rows" style="margin-bottom:0">
             <p class="summary-row"><span>Subtotal</span><strong><?= e(money((float) $order['subtotal'])) ?></strong></p>
             <?php if ((float) $order['discount'] > 0): ?>
-              <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $order['coupon']) ?>)</span><strong>−<?= e(money((float) $order['discount'])) ?></strong></p>
+              <p class="summary-row summary-row--discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><strong>−<?= e(money((float) $order['discount'])) ?></strong></p>
             <?php endif; ?>
             <p class="summary-row"><span><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?> · <?= e($order['delivery']['label']) ?></span><strong><?= (float) $order['delivery_fee'] > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></strong></p>
             <p class="summary-row summary-row--total"><span><?= $confirmed ? 'Total paid' : 'Total due' ?></span><strong><?= e(money((float) $order['total'])) ?></strong></p>
