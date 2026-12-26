@@ -1569,8 +1569,10 @@ body.page-checkout .whatsapp-float { display: none; }
     position: absolute;
     inset: 0;
     width: 100%;
+    max-width: none;
     height: 100%;
     margin: 0;
+    padding: 0;
   }
   .hero--slider .hero__blob,
   .hero--slider .hero__leaf { display: none; }
