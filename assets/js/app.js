@@ -4,11 +4,11 @@
 (() => {
   'use strict';
 
-  /* Animated logo page loader (minimum 1.5 seconds) */
+  /* Animated logo page loader (minimum 1 second) */
   (() => {
     const loader = document.getElementById('pageLoader');
     if (!loader) return;
-    const minMs = 1500;
+    const minMs = 1000;
     const startedAt = Date.now();
     const hide = () => loader.classList.add('is-done');
     const scheduleHide = () => {
@@ -23,7 +23,7 @@
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) hide();
     });
-    window.setTimeout(hide, 2800);
+    window.setTimeout(hide, 2000);
   })();
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
