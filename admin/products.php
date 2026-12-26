@@ -257,8 +257,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         });
                     }
                     if (empty($allImages)) {
+                        $fallbackCol = is_file(RIAGH_ROOT . '/assets/img/collections/' . $selectedCols[0] . '.svg') ? $selectedCols[0] : 'wellness';
                         $allImages = [
-                            ['src' => 'assets/img/collections/' . $selectedCols[0] . '.svg', 'alt' => $name],
+                            ['src' => 'assets/img/collections/' . $fallbackCol . '.svg', 'alt' => $name],
                         ];
                     }
 
@@ -498,8 +499,8 @@ if ($isNew || $editSlug !== '') {
                             <input type="radio" name="primary_image" value="<?= e($src) ?>"<?= $isFirst ? ' checked' : '' ?>>
                             <span>Primary</span>
                           </label>
-                          <label class="check-item" style="font-size:.76rem;color:var(--danger)">
-                            <input type="checkbox" name="remove_images[]" value="<?= e($src) ?>">
+                          <label class="check-item" style="font-size:.76rem;color:var(--danger);padding:3px 8px;border:1px solid rgba(180,67,44,.25);border-radius:99px;background:rgba(180,67,44,.06)">
+                            <input type="checkbox" name="remove_images[]" value="<?= e($src) ?>" data-remove-img>
                             <span>Remove</span>
                           </label>
                         </div>
@@ -511,7 +512,7 @@ if ($isNew || $editSlug !== '') {
 
               <div class="upload-zone" id="uploadZone">
                 <input id="pImages" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-                <span class="field__hint">Select one or multiple images (JPG, PNG, WEBP, GIF — max 5 MB each). Saved to <code>assets/img/products/uploads/</code>.</span>
+                <span class="field__hint"><?= $product ? '<strong>Add more images:</strong> pick one or more files (you can tap again to queue extra photos; existing images are kept unless marked Remove).' : 'Select one or multiple images (JPG, PNG, WEBP, GIF — max 5 MB each).' ?> Auto-optimized on upload.</span>
                 <div class="preview-strip" id="uploadPreview" hidden></div>
               </div>
             </div>
@@ -596,23 +597,61 @@ if ($isNew || $editSlug !== '') {
         });
       }
 
+      document.querySelectorAll('[data-remove-img]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const tile = cb.closest('.img-tile');
+          const lbl = cb.nextElementSibling;
+          if (tile) tile.style.opacity = cb.checked ? '0.42' : '';
+          if (lbl) lbl.textContent = cb.checked ? 'Removing on save' : 'Remove';
+        });
+      });
+
       const input = document.getElementById('pImages');
       const strip = document.getElementById('uploadPreview');
       if (!input || !strip) return;
-      input.addEventListener('change', () => {
+      const dt = typeof DataTransfer !== 'undefined' ? new DataTransfer() : null;
+
+      const renderPreviews = () => {
         strip.innerHTML = '';
         const files = Array.from(input.files || []);
         if (!files.length) { strip.hidden = true; return; }
         strip.hidden = false;
-        files.forEach((file) => {
+        files.forEach((file, idx) => {
           if (!file.type.startsWith('image/')) return;
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'position:relative;display:inline-block';
           const img = document.createElement('img');
           img.alt = file.name;
           img.title = file.name;
           img.src = URL.createObjectURL(file);
           img.onload = () => URL.revokeObjectURL(img.src);
-          strip.appendChild(img);
+          wrap.appendChild(img);
+          if (dt) {
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.textContent = '×';
+            rm.title = 'Remove from upload queue';
+            rm.style.cssText = 'position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#b4432c;color:#fff;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center';
+            rm.addEventListener('click', () => {
+              const next = new DataTransfer();
+              Array.from(dt.files).forEach((f, i) => { if (i !== idx) next.items.add(f); });
+              dt.items.clear();
+              Array.from(next.files).forEach((f) => dt.items.add(f));
+              input.files = dt.files;
+              renderPreviews();
+            });
+            wrap.appendChild(rm);
+          }
+          strip.appendChild(wrap);
         });
+      };
+
+      input.addEventListener('change', () => {
+        if (dt) {
+          Array.from(input.files || []).forEach((f) => dt.items.add(f));
+          input.files = dt.files;
+        }
+        renderPreviews();
       });
     })();
     </script>
