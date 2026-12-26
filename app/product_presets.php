@@ -1119,5 +1119,35 @@ function riahgh_product_presets(): array
             'allergens' => 'For vaginal / intimate use only — not for oral consumption.',
             'important' => 'FOR EXTERNAL/VAGINAL USE ONLY — DO NOT SWALLOW. Keep out of reach of children. Do not use if pregnant, breastfeeding, or on broken/irritated skin. Stop use and consult a healthcare provider if irritation or discomfort persists. Store in a cool, dry place away from direct sunlight.',
         ],
+        [
+            'slug' => 'vagina-tightening-gel-3g-single',
+            'name' => 'Vagina Tightening Gel – 100% Natural Organic Plant Based (3g / 1 Piece)',
+            'short_name' => 'Tightening Gel (3g Single)',
+            'subtitle' => 'Plant-based single-use intimate tightening & soothing gel',
+            'price' => 35,
+            'category' => 'Feminine Products',
+            'collections' => ['feminine'],
+            'size' => 'Net: 3g / 1 piece (single-use sterile applicator)',
+            'image' => 'assets/img/products/intimate-tightening-gel-single.jpg',
+            'short_description' => '100% natural, organic plant-based 3g single-use intimate gel formulated with soothing aloe and traditional botanicals for comfort and confidence.',
+            'description' => [
+                'Vagina Tightening Gel (100% Natural Organic Plant Based) is a single-use 3g intimate-care gel packaged in a pre-filled sterile applicator for clean, convenient application.',
+                'Crafted with vegan, plant-based botanical extracts including Aloe, Sophora flavescens, Cnidium fruit, Safflower, and Borneol, it is designed to soothe, moisturize, support natural intimate comfort, and promote a refreshed, toned sensation.',
+            ],
+            'benefits' => [
+                '100% natural, organic plant-based and vegan-friendly formula',
+                'Hygienic 3g single-use pre-filled applicator for easy, mess-free application',
+                'Contains soothing Aloe and traditional botanicals to support intimate hydration and comfort',
+                'Helps support natural intimate freshness and confidence',
+            ],
+            'how_to_use' => [
+                'Wash hands thoroughly and ensure the intimate area is clean before use.',
+                'Open the sealed pouch, remove the protective cap from the 3g applicator, and gently insert as directed (5–15 minutes before intimacy or at bedtime per package instructions).',
+                'Press the plunger slowly to release the gel, then remove and discard the single-use applicator.',
+            ],
+            'ingredients' => 'Plant-based botanical blend including Sophora flavescens, Cnidium fruit, Safflower, Aloe extract, and Borneol (refer to pouch label for full ingredient list).',
+            'allergens' => 'Vegan, 100% natural organic plant-based formula. For external/intimate use only.',
+            'important' => 'FOR EXTERNAL/VAGINAL USE ONLY — DO NOT SWALLOW. For single use only; discard after opening. Do not use during menstruation, if pregnant or breastfeeding, or on broken/irritated skin. Discontinue use immediately and consult a healthcare provider if burning, itching, or irritation occurs. Keep out of reach of children and store in a cool, dry place.',
+        ],
     ];
 }
