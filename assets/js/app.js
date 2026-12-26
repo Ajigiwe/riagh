@@ -4,6 +4,20 @@
 (() => {
   'use strict';
 
+  /* Animated logo page loader */
+  (() => {
+    const loader = document.getElementById('pageLoader');
+    if (!loader) return;
+    const hide = () => loader.classList.add('is-done');
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      window.setTimeout(hide, 140);
+    } else {
+      document.addEventListener('DOMContentLoaded', () => window.setTimeout(hide, 180), { once: true });
+    }
+    window.addEventListener('pageshow', hide);
+    window.setTimeout(hide, 1200);
+  })();
+
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const CFG = window.RIAGH || { base: '', csrf: '', dispatchFee: 15, delivery: {} };

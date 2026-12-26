@@ -40,6 +40,12 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   <script defer src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </head>
 <body class="<?= e($bodyClass) ?>" data-base="<?= e(base_url('')) ?>" data-dispatch-fee="<?= e((string) dispatch_fee()) ?>">
+<div class="page-loader" id="pageLoader" aria-hidden="true">
+  <div class="page-loader__inner">
+    <span class="page-loader__ring"></span>
+    <img class="page-loader__logo" src="<?= e(asset('assets/img/logo.png')) ?>" alt="" width="140" height="80">
+  </div>
+</div>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
 

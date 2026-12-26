@@ -167,6 +167,33 @@ p { text-wrap: pretty; }
 .stars--lg .star .icon { width: 20px; height: 20px; }
 
 /* ---------- Scroll progress, announcement & header ---------- */
+.page-loader {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: var(--ivory);
+  transition: opacity .38s var(--ease-out), visibility .38s var(--ease-out);
+}
+.page-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.page-loader__inner { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
+.page-loader__ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid rgba(90, 107, 47, .14);
+  border-top-color: var(--olive);
+  border-right-color: var(--honey);
+  animation: loaderSpin 1.15s linear infinite;
+}
+.page-loader__logo {
+  width: 96px; height: auto;
+  animation: loaderBreath 1.5s ease-in-out infinite;
+}
+@keyframes loaderSpin { to { transform: rotate(360deg); } }
+@keyframes loaderBreath {
+  0%, 100% { transform: scale(.96); opacity: .88; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loader__ring, .page-loader__logo { animation: none; }
+}
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 160; pointer-events: none; }
 .scroll-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--olive), var(--honey)); border-radius: 0 3px 3px 0; transition: width .1s linear; }
 
