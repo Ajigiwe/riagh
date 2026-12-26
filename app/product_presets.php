@@ -1058,5 +1058,36 @@ function riahgh_product_presets(): array
             'allergens' => 'For vaginal use only — do not swallow. 100% natural herbal blend.',
             'important' => 'FOR EXTERNAL/VAGINAL USE ONLY — DO NOT SWALLOW. Do not use during menstruation, if you are pregnant, breastfeeding, or trying to conceive. Avoid sexual intercourse while a pearl is inserted and for 24 hours after removal. Stop use immediately and consult a healthcare professional if irritation or discomfort occurs. Keep out of reach of children.',
         ],
+        [
+            'slug' => 'boric-acid-gel-6-sachets',
+            'name' => 'Boric Acid Gel – Intimate Care (6 Sachets)',
+            'short_name' => 'Boric Acid Gel (6 Sachets)',
+            'subtitle' => 'Vaginal pH balance, odor control & feminine freshness',
+            'price' => 180,
+            'category' => 'Feminine Products',
+            'collections' => ['feminine'],
+            'size' => '6pc/pack (6 individually packaged single-use sachets)',
+            'image' => 'assets/img/products/boric-acid-gel-6-sachets.jpg',
+            'short_description' => 'Intimate-care gel formulated with boric acid to support vaginal pH balance, odor control, and feminine freshness in 6 hygienic single-use sachets.',
+            'description' => [
+                'Boric Acid Gel is an intimate-care product formulated with boric acid to support vaginal pH balance and feminine freshness.',
+                'It is designed for women seeking intimate-care support, particularly where concerns about unpleasant vaginal odour and vaginal pH balance arise.',
+                'The product comes in six individually packaged sachets for convenient, hygienic use.',
+            ],
+            'benefits' => [
+                'Supports vaginal pH balance',
+                'Formulated for intimate odour control and feminine freshness',
+                'Supports everyday feminine intimate care and comfort',
+                'Convenient, hygienic single-use sachets (6pc/pack)',
+            ],
+            'how_to_use' => [
+                'Wash hands thoroughly and open one individually sealed single-use sachet.',
+                'Apply or insert gently at bedtime as directed on the package instructions (using a panty liner is recommended for normal overnight discharge).',
+                'Use one sachet per application and discard after single use.',
+            ],
+            'ingredients' => 'Key Ingredient: Boric Acid in a soothing intimate-care gel base (check outer box for full ingredient list).',
+            'allergens' => 'For vaginal / intimate use only — not for oral consumption.',
+            'important' => 'FOR EXTERNAL/VAGINAL USE ONLY — DO NOT SWALLOW. Keep out of reach of children. Do not use if pregnant, breastfeeding, or on broken/irritated skin. Stop use and consult a healthcare provider if irritation or discomfort persists. Store in a cool, dry place away from direct sunlight.',
+        ],
     ];
 }
