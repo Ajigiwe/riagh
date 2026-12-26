@@ -332,7 +332,7 @@ if ($isNew || $editSlug !== '') {
           <input type="hidden" name="original_slug" value="<?= e($product['slug'] ?? '') ?>">
 
           <div class="field field--full" style="margin-bottom:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--olive-50)">
-            <label for="pPreset">Quick-fill from product writeup (17 products)</label>
+            <label for="pPreset">Quick-fill from product writeup (<?= count($presets) ?> products &amp; combos)</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">
               <select id="pPreset" style="flex:1;min-width:220px">
                 <option value="">— Choose a product writeup to auto-fill details —</option>
@@ -520,6 +520,9 @@ if ($isNew || $editSlug !== '') {
             setVal('pSlug', p.slug || '');
           }
           setVal('pSubtitle', p.subtitle || '');
+          if (p.price !== undefined && p.price !== null && p.price !== '') {
+            setVal('pPrice', p.price);
+          }
           setVal('pCategory', p.category || '');
           setVal('pSize', p.size || '');
           setVal('pShortDesc', p.short_description || '');
@@ -529,6 +532,10 @@ if ($isNew || $editSlug !== '') {
           setVal('pIng', p.ingredients || '');
           setVal('pAllergens', p.allergens || '');
           setVal('pImportant', p.important || '');
+          const bundleCb = document.querySelector('input[name="is_bundle"]');
+          if (bundleCb && typeof p.is_bundle === 'boolean') {
+            bundleCb.checked = p.is_bundle;
+          }
           if (Array.isArray(p.collections)) {
             document.querySelectorAll('input[name="collections[]"]').forEach((cb) => {
               cb.checked = p.collections.includes(cb.value);
