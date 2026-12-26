@@ -3,8 +3,27 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 $stats    = catalogue_stats();
-$featured = featured_products(4);
-$bundles  = array_values(array_filter($products, static fn(array $p): bool => !empty($p['is_bundle']) || in_array('bundles', (array) ($p['collections'] ?? []), true)));
+$featured = featured_products(10);
+if (count($featured) < 10) {
+    $seen = array_flip(array_column($featured, 'slug'));
+    foreach ($products as $p) {
+        if (!isset($seen[$p['slug']])) {
+            $featured[] = $p;
+            $seen[$p['slug']] = true;
+            if (count($featured) >= 10) {
+                break;
+            }
+        }
+    }
+}
+
+$allBundles = array_values(array_filter($products, static fn(array $p): bool => !empty($p['is_bundle']) || in_array('bundles', (array) ($p['collections'] ?? []), true)));
+usort($allBundles, static function (array $a, array $b): int {
+    $aDetox = stripos((string) (($a['slug'] ?? '') . ' ' . ($a['name'] ?? '')), 'detox') !== false ? 0 : 1;
+    $bDetox = stripos((string) (($b['slug'] ?? '') . ' ' . ($b['name'] ?? '')), 'detox') !== false ? 0 : 1;
+    return $aDetox <=> $bDetox;
+});
+$bundles = array_slice($allBundles, 0, 4);
 
 // Pick one glowing review from each product, then top up to eight.
 $reviewPool = [];
@@ -189,6 +208,9 @@ $resolveHeroUrl = static function (string $raw): string {
         <?php render_partial('product-card', ['product' => $product, 'cardIndex' => $i]); ?>
       <?php endforeach; ?>
     </div>
+    <div style="text-align:center;margin-top:clamp(24px,3.5vw,36px)">
+      <a class="btn btn--primary btn--lg" href="<?= e(base_url('shop.php')) ?>">Shop now <?= icon('arrow-right', 'icon-xs') ?></a>
+    </div>
   </div>
 </section>
 
@@ -250,11 +272,13 @@ $resolveHeroUrl = static function (string $raw): string {
             <p class="bundle-card__eyebrow"><?= e($bundle['subtitle']) ?></p>
             <h3 class="bundle-card__title"><?= e($bundle['name']) ?></h3>
             <p class="bundle-card__sub"><?= e($bundle['short_description']) ?></p>
-            <ul class="bundle-includes">
-              <?php foreach ($bundle['includes'] as $item): ?>
-                <li><?= icon('check') ?><span><strong><?= e($item['name']) ?></strong> <small>· <?= e($item['size']) ?></small></span></li>
-              <?php endforeach; ?>
-            </ul>
+            <?php if (!empty($bundle['includes']) && is_array($bundle['includes'])): ?>
+              <ul class="bundle-includes">
+                <?php foreach ($bundle['includes'] as $item): ?>
+                  <li><?= icon('check') ?><span><strong><?= e($item['name']) ?></strong> <small>· <?= e($item['size']) ?></small></span></li>
+                <?php endforeach; ?>
+              </ul>
+            <?php endif; ?>
             <div class="bundle-card__foot">
               <div class="bundle-card__price">
                 <strong><?= e(money((float) $bundle['price'])) ?></strong>
@@ -277,6 +301,11 @@ $resolveHeroUrl = static function (string $raw): string {
         </article>
       <?php endforeach; ?>
     </div>
+    <?php if (count($allBundles) > 4): ?>
+      <div style="text-align:center;margin-top:clamp(22px,3vw,32px)">
+        <a class="btn btn--outline btn--lg" href="<?= e(base_url('shop.php')) ?>">Shop all combos &amp; products <?= icon('arrow-right', 'icon-xs') ?></a>
+      </div>
+    <?php endif; ?>
   </div>
 </section>
 
