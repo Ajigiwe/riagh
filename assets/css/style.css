@@ -1589,10 +1589,10 @@ body.page-checkout .whatsapp-float { display: none; }
     inset: 0;
     background: linear-gradient(
       to top,
-      rgba(20, 25, 10, .97) 0%,
-      rgba(20, 25, 10, .9) 45%,
-      rgba(20, 25, 10, .64) 72%,
-      rgba(20, 25, 10, .08) 100%
+      rgba(20, 25, 10, .72) 0%,
+      rgba(20, 25, 10, .42) 30%,
+      rgba(20, 25, 10, .10) 58%,
+      rgba(20, 25, 10, 0) 80%
     );
     pointer-events: none;
   }
