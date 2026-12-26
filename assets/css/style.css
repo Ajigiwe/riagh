@@ -1297,13 +1297,25 @@ body.page-checkout .whatsapp-float { display: none; }
   .faq-layout, .policy-layout { grid-template-columns: 1fr; }
   .faq-nav, .policy-nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
   .faq-nav a, .policy-nav a { padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--ivory-soft); font-size: .8rem; }
-  .bundle-grid { grid-template-columns: 1fr; }
+  .bundle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slider__track > * { flex-basis: clamp(260px, 46%, 360px); }
 }
 @media (max-width: 760px) {
   body { font-size: 15.5px; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bundle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bundle-card { border-radius: 16px; }
+  .bundle-card__media { aspect-ratio: 4 / 4.2; }
+  .bundle-card__media .badge { top: 8px; left: 8px; font-size: .62rem; padding: 3px 7px; }
+  .bundle-card__body { padding: 11px 10px 12px; }
+  .bundle-card__eyebrow { font-size: .66rem; letter-spacing: .08em; margin-bottom: 4px; }
+  .bundle-card__title { font-size: 1.05rem; line-height: 1.12; margin-bottom: 4px; }
+  .bundle-card__sub { font-size: .74rem; line-height: 1.35; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bundle-card__foot { padding-top: 10px; gap: 8px; }
+  .bundle-card__price strong { font-size: 1.25rem; }
+  .bundle-card__actions { width: 100%; }
+  .bundle-card__actions .btn { min-height: 36px; padding: 0 10px; font-size: .74rem; flex: 1; justify-content: center; }
   .footer__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__brand { grid-column: 1 / -1; }
   .footer__col--studio { grid-column: auto; }
