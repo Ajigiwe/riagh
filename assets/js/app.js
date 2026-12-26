@@ -29,7 +29,7 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const CFG = window.RIAGH || { base: '', csrf: '', dispatchFee: 15, delivery: {} };
-  const base = CFG.base || '';
+  const base = String(CFG.base || '').replace(/\/+$/, '');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const url = (path) => base + '/' + String(path).replace(/^\/+/, '');
