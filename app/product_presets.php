@@ -1180,5 +1180,35 @@ function riahgh_product_presets(): array
             'allergens' => 'Herbal granule tea. Check box label for full ingredient details.',
             'important' => 'Store in a cool, dry place out of reach of children. May increase bowel movements during the first few days of use. Not recommended for pregnant or breastfeeding women, children, or individuals with gastrointestinal or chronic medical conditions without medical advice.',
         ],
+        [
+            'slug' => 'dhop-vaginal-tightening-gel-5-pack',
+            'name' => 'DHOP Vaginal Tightening Gel – Antibacterial Care (5 × 3g)',
+            'short_name' => 'DHOP Tightening Gel (5-Pack)',
+            'subtitle' => 'pH balanced, nourishing antibacterial herbal gel · 3g × 5',
+            'price' => 100,
+            'category' => 'Feminine Products',
+            'collections' => ['feminine'],
+            'size' => 'NET WT: 3g × 5 single-use tubes (1 box)',
+            'image' => 'assets/img/products/dhop-tightening-gel-5-pack.jpg',
+            'short_description' => 'pH-balanced, pigment-free plant herbal essence intimate gel in 5 hygienic 3g single-use tubes for gentle nourishing, moisturizing, and antibacterial care.',
+            'description' => [
+                'DHOP Vaginal Tightening Gel is a gentle, pH-balanced intimate-care formula made with plant herbal essence extraction to cleanse, moisturize, and nourish sensitive intimate skin.',
+                'Each box contains 5 individually sealed 3g single-use gel tubes designed with no pigment and a non-irritating formula to support intimate freshness, odour control, and everyday feminine comfort.',
+            ],
+            'benefits' => [
+                'pH balanced and pigment-free formula for gentle, non-irritating care',
+                'Supports antibacterial intimate hygiene and odour control',
+                'Moisturizes and nourishes with plant herbal essence extraction',
+                '5 individually sealed 3g single-use tubes for hygienic convenience',
+            ],
+            'how_to_use' => [
+                'Wash hands thoroughly and clean the external intimate area before use.',
+                'Open one 3g tube, remove the cap, lie back comfortably with knees bent, and gently apply the gel as directed on the box.',
+                'Lie still for a few minutes to allow absorption, then discard the single-use tube after use.',
+            ],
+            'ingredients' => 'Plant herbal essence extraction (herbaceous plant botanicals), moisturizing gel base, and pH-balancing antibacterial agents. No pigment (check box label for full ingredient list).',
+            'allergens' => 'No pigment, gentle care, pH balanced. For external/intimate use only.',
+            'important' => 'FOR EXTERNAL/INTIMATE USE ONLY — DO NOT SWALLOW. Do not use during menstruation, if pregnant, or breastfeeding. Avoid use on broken or irritated skin; discontinue immediately and consult a healthcare professional if irritation occurs. Keep out of reach of children and store in a cool, dry place.',
+        ],
     ];
 }

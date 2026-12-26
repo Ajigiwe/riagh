@@ -27,6 +27,7 @@ db_migrate_boric_acid_gel_v5();
 db_migrate_boric_acid_gel_single_v6();
 db_migrate_tightening_gel_v7();
 db_migrate_body_curve_granule_v8();
+db_migrate_dhop_gel_v9();
 
 $site        = db_get_setting('site');
 $products    = db_all_products();
