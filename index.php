@@ -192,56 +192,6 @@ $resolveHeroUrl = static function (string $raw): string {
   </div>
 </section>
 
-<!-- ============================== FIND YOUR SUPPLEMENT (TABS) ============================== -->
-<section class="section" id="shop-by-goal" aria-labelledby="ritualTitle">
-  <div class="container">
-    <div class="section-head section-head--center">
-      <div class="section-head__copy reveal" data-reveal>
-        <p class="eyebrow eyebrow--plain">Find your supplement</p>
-        <h2 id="ritualTitle">Start where your body <em>is asking.</em></h2>
-        <p class="lead" style="margin-top:10px">Four small collections, one idea: care that meets you where you are — inside and out.</p>
-      </div>
-    </div>
-
-    <div data-tabs>
-      <div class="tab-list" role="tablist" aria-label="Shop by collection">
-        <?php foreach ($collections as $i => $col):
-            $tabIcon = $col['slug'] === 'wellness' ? 'sun' : ($col['slug'] === 'weight-management' ? 'leaf' : ($col['slug'] === 'feminine' ? 'heart' : 'sparkle')); ?>
-          <button class="tab-btn<?= $i === 0 ? ' is-active' : '' ?>" type="button" role="tab" id="tab-<?= e($col['slug']) ?>" aria-controls="panel-<?= e($col['slug']) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" data-tab="<?= e($col['slug']) ?>">
-            <?= icon($tabIcon) ?><?= e($col['name']) ?>
-          </button>
-        <?php endforeach; ?>
-      </div>
-
-      <div class="ritual-panels">
-        <?php foreach ($collections as $i => $col):
-            $colProducts = products_in_collection($col['slug']); ?>
-          <div class="ritual-panel<?= $i === 0 ? ' is-active' : '' ?>" role="tabpanel" id="panel-<?= e($col['slug']) ?>" aria-labelledby="tab-<?= e($col['slug']) ?>" data-panel="<?= e($col['slug']) ?>">
-            <div class="ritual-panel__media">
-              <img src="<?= e(base_url($col['image'])) ?>" alt="<?= e($col['name']) ?> collection illustration" width="900" height="700" loading="lazy">
-              <span class="ritual-panel__num">0<?= $i + 1 ?> · <?= e($col['eyebrow']) ?></span>
-            </div>
-            <div class="ritual-panel__body">
-              <p class="eyebrow"><?= e($col['tagline']) ?></p>
-              <h3><?= e($col['name']) ?></h3>
-              <p><?= e($col['description']) ?></p>
-              <div class="ritual-panel__products">
-                <?php foreach ($colProducts as $cp): ?>
-                  <a href="<?= e(product_url($cp)) ?>">
-                    <span><?= icon('leaf', 'icon-xs') ?><?= e($cp['name']) ?></span>
-                    <strong><?= e(money((float) $cp['price'])) ?></strong>
-                  </a>
-                <?php endforeach; ?>
-              </div>
-              <a class="btn btn--primary" href="<?= e(collection_url($col['slug'])) ?>">Explore <?= e($col['name']) ?> <?= icon('arrow-right', 'icon-xs') ?></a>
-            </div>
-          </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ============================== FOUNDER NOTE ============================== -->
 <section class="section section--soft" aria-labelledby="founderTitle">
   <div class="container founder">
