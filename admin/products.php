@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
+require_once dirname(__DIR__) . '/app/product_presets.php';
 admin_require_perm('products');
 
 $catalogue = json_read('products.json');
@@ -124,7 +125,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $size         = trim((string) ($_POST['size'] ?? ''));
         $shortDesc    = trim((string) ($_POST['short_description'] ?? ''));
         $descText     = trim((string) ($_POST['description'] ?? ''));
+        $benefitsRaw  = trim((string) ($_POST['benefits'] ?? ''));
+        $howToUseRaw  = trim((string) ($_POST['how_to_use'] ?? ''));
         $ingredients  = trim((string) ($_POST['ingredients'] ?? ''));
+        $allergens    = trim((string) ($_POST['allergens'] ?? ''));
+        $important    = trim((string) ($_POST['important'] ?? ''));
         $featured     = !empty($_POST['featured']);
         $isBundle     = !empty($_POST['is_bundle']);
         $rating       = max(0.0, min(5.0, (float) ($_POST['rating'] ?? 4.8)));
@@ -136,7 +141,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($selectedCols)) {
             $selectedCols = [$colList[0]['slug'] ?? 'wellness'];
         }
-        $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', $descText) ?: [])));
+        $paragraphs  = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', $descText) ?: [])));
+        $benefits    = array_values(array_filter(array_map(static fn(string $s): string => trim(ltrim($s, "-*• \t")), preg_split('/\R/', $benefitsRaw) ?: [])));
+        $howToUse    = array_values(array_filter(array_map(static fn(string $s): string => trim(ltrim($s, "-*• \t")), preg_split('/\R/', $howToUseRaw) ?: [])));
 
         if ($name === '' || $slug === '') {
             admin_flash('error', 'Product name and slug are required.');
@@ -222,7 +229,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!empty($paragraphs)) {
                         $p['description'] = $paragraphs;
                     }
+                    $p['benefits']          = $benefits;
+                    $p['how_to_use']        = $howToUse;
                     $p['ingredients']       = $ingredients;
+                    $p['allergens']         = $allergens;
+                    $p['important']         = $important;
                     $updated = true;
                     break;
                 }
@@ -256,12 +267,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'images'            => $initialImages,
                 'short_description' => $shortDesc,
                 'description'       => $paragraphs ?: [$shortDesc],
-                'benefits'          => [],
-                'how_to_use'        => [],
+                'benefits'          => $benefits,
+                'how_to_use'        => $howToUse,
                 'ingredients'       => $ingredients,
-                'allergens'         => '',
+                'allergens'         => $allergens,
                 'faqs'              => [],
-                'important'         => '',
+                'important'         => $important,
                 'reviews'           => [],
                 'pairs_with'        => [],
             ];
@@ -295,8 +306,11 @@ if ($isNew || $editSlug !== '') {
         admin_redirect('products.php');
     }
     $v = static fn(string $k, mixed $d = ''): mixed => $product[$k] ?? $d;
-    $descJoined = $product ? implode("\n\n", (array) ($product['description'] ?? [])) : '';
-    $selectedCols = $product ? (array) ($product['collections'] ?? []) : ['wellness'];
+    $descJoined     = $product ? implode("\n\n", (array) ($product['description'] ?? [])) : '';
+    $benefitsJoined = $product ? implode("\n", (array) ($product['benefits'] ?? [])) : '';
+    $howToUseJoined = $product ? implode("\n", (array) ($product['how_to_use'] ?? [])) : '';
+    $selectedCols   = $product ? (array) ($product['collections'] ?? []) : ['wellness'];
+    $presets        = riahgh_product_presets();
 
     admin_header($product ? 'Edit ' . $product['name'] : 'Add product', 'products');
     ?>
@@ -316,6 +330,20 @@ if ($isNew || $editSlug !== '') {
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="save">
           <input type="hidden" name="original_slug" value="<?= e($product['slug'] ?? '') ?>">
+
+          <div class="field field--full" style="margin-bottom:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--olive-50)">
+            <label for="pPreset">Quick-fill from product writeup (17 products)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">
+              <select id="pPreset" style="flex:1;min-width:220px">
+                <option value="">— Choose a product writeup to auto-fill details —</option>
+                <?php foreach ($presets as $idx => $pr): ?>
+                  <option value="<?= (int) $idx ?>"><?= ($idx + 1) . '. ' . e((string) $pr['name']) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button class="btn btn--outline btn--sm" type="button" id="applyPresetBtn">Fill details</button>
+            </div>
+            <span class="field__hint">Fills Name, Pack Size, Description, Key Benefits, How to Use, Ingredients, Allergens &amp; Storage/Caution. Price &amp; images stay yours.</span>
+          </div>
 
           <div class="form-grid">
             <div class="field">
@@ -435,8 +463,24 @@ if ($isNew || $editSlug !== '') {
               <span class="field__hint">Separate paragraphs with a blank line.</span>
             </div>
             <div class="field field--full">
-              <label for="pIng">Ingredients</label>
-              <textarea id="pIng" name="ingredients" style="min-height:80px"><?= e((string) $v('ingredients')) ?></textarea>
+              <label for="pBenefits">Key benefits (one per line)</label>
+              <textarea id="pBenefits" name="benefits" style="min-height:95px" placeholder="Supports smooth, nourished skin&#10;Supports women’s hormonal balance"><?= e($benefitsJoined) ?></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="pHowToUse">How to use (one step per line)</label>
+              <textarea id="pHowToUse" name="how_to_use" style="min-height:85px" placeholder="Take 1–2 capsules daily with water."><?= e($howToUseJoined) ?></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="pIng">Contents &amp; key ingredients</label>
+              <textarea id="pIng" name="ingredients" style="min-height:85px"><?= e((string) $v('ingredients')) ?></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="pAllergens">Dietary info / free from / allergens</label>
+              <textarea id="pAllergens" name="allergens" style="min-height:65px" placeholder="e.g. Vegan-friendly, dairy-free, soy-free. Contains Fish."><?= e((string) $v('allergens')) ?></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="pImportant">Storage &amp; caution (important information)</label>
+              <textarea id="pImportant" name="important" style="min-height:80px" placeholder="Store in a cool, dry place away from direct sunlight..."><?= e((string) $v('important')) ?></textarea>
             </div>
           </div>
 
@@ -449,6 +493,39 @@ if ($isNew || $editSlug !== '') {
     </div>
     <script>
     (() => {
+      const presets = <?= json_encode($presets, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+      const sel = document.getElementById('pPreset');
+      const btn = document.getElementById('applyPresetBtn');
+      const isEdit = <?= $product ? 'true' : 'false' ?>;
+      if (sel && btn) {
+        btn.addEventListener('click', () => {
+          const idx = sel.value;
+          if (idx === '' || !presets[idx]) return;
+          const p = presets[idx];
+          const setVal = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+          setVal('pName', p.name || '');
+          setVal('pShort', p.short_name || '');
+          if (!isEdit || !document.getElementById('pSlug')?.value.trim()) {
+            setVal('pSlug', p.slug || '');
+          }
+          setVal('pSubtitle', p.subtitle || '');
+          setVal('pCategory', p.category || '');
+          setVal('pSize', p.size || '');
+          setVal('pShortDesc', p.short_description || '');
+          setVal('pDesc', Array.isArray(p.description) ? p.description.join('\n\n') : (p.description || ''));
+          setVal('pBenefits', Array.isArray(p.benefits) ? p.benefits.join('\n') : '');
+          setVal('pHowToUse', Array.isArray(p.how_to_use) ? p.how_to_use.join('\n') : '');
+          setVal('pIng', p.ingredients || '');
+          setVal('pAllergens', p.allergens || '');
+          setVal('pImportant', p.important || '');
+          if (Array.isArray(p.collections)) {
+            document.querySelectorAll('input[name="collections[]"]').forEach((cb) => {
+              cb.checked = p.collections.includes(cb.value);
+            });
+          }
+        });
+      }
+
       const input = document.getElementById('pImages');
       const strip = document.getElementById('uploadPreview');
       if (!input || !strip) return;

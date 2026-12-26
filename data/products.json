@@ -1,9 +1,9 @@
 [
     {
         "slug": "detox-30-days",
-        "name": "Riah Essentials Detox 30 Days",
+        "name": "Ria Essentials Detox – 30 Days",
         "short_name": "Detox 30 Days",
-        "subtitle": "Restore · Balance · Feel Light · 100% Natural Organic",
+        "subtitle": "100% natural organic herbal detox tea · 30-day supply",
         "price": 250,
         "compare_at_price": null,
         "badge": "Core Product",
@@ -18,7 +18,7 @@
         "review_count": 112,
         "art": "pouch",
         "art_tone": "sage",
-        "size": "30-day supply pouch",
+        "size": "30-day supply stand-up resealable pouch",
         "images": [
             {
                 "src": "assets/img/products/detox-30-days-1.jpg",
@@ -29,24 +29,22 @@
                 "alt": "Two Riah Essentials Detox 30 Days pouches resting on soft white fabric"
             }
         ],
-        "short_description": "Our signature 30-day herbal detox tea crafted for women. Designed to gently restore digestion, support natural balance and help you feel light every day — 100% natural and organic.",
+        "short_description": "Full one-month supply of 100% natural, organic herbal detox tea crafted to restore balance, ease bloating, and keep you energized.",
         "description": [
-            "Detox 30 Days is the heart of Riah Essentials — a gentle, 100% natural herbal blend created to help women reset, restore balance and feel lighter from the inside out.",
-            "Easy to make a daily habit: brew one cup as part of your morning or evening routine for 30 days. No harsh chemicals, no synthetic fillers — just honest, plant-based support you can trust."
+            "Ria Essentials Detox 30 Days offers a full one-month supply of 100% natural, organic herbal detox tea crafted to restore, balance, and help you feel light.",
+            "Perfect for sustained digestive support and ongoing wellness goals, it delivers a calming daily habit to keep your body feeling refreshed and energized all month long."
         ],
         "benefits": [
-            "100% natural & organic herbal detox blend",
-            "Supports gentle daily cleansing & gut comfort",
-            "Helps reduce bloating so you feel light and balanced",
-            "Full 30-day supply in one resealable pouch"
+            "Full 30-day supply for consistent cleansing and digestive wellness",
+            "Helps restore balance, ease bloating, and promote lightness",
+            "100% natural and organic herbal formula"
         ],
         "how_to_use": [
-            "Steep one serving in hot water for 5–7 minutes.",
-            "Enjoy warm, morning or evening — plain or with a squeeze of lemon.",
-            "Stay hydrated and follow consistently for 30 days."
+            "Steep 1 tea bag (or recommended serving per package instructions) in hot water for 3–5 minutes.",
+            "Use consistently for 30 days alongside a balanced diet and adequate daily hydration."
         ],
-        "ingredients": "100% natural organic botanical & herbal tea blend. No artificial colours, preservatives or added sugars.",
-        "allergens": "Check ingredients before use if you have known plant or herbal sensitivities.",
+        "ingredients": "Key Ingredients: 100% natural organic detox herbs (check back of pouch for the exact herbal blend).",
+        "allergens": "100% natural and organic herbal formula.",
         "faqs": [
             {
                 "q": "How long does one pouch last?",
@@ -61,7 +59,7 @@
                 "a": "No — herbal detox blends are not recommended during pregnancy or breastfeeding. Speak with a healthcare professional if you take medication or manage a health condition."
             }
         ],
-        "important": "Herbal wellness supplement. Not intended to diagnose, treat, cure or prevent any disease. Not suitable for children, or for people who are pregnant or breastfeeding. Consult your healthcare professional if you take medication.",
+        "important": "Keep pouch tightly sealed in a cool, dry place. Not recommended for pregnant or nursing women without consulting a doctor.",
         "reviews": [
             {
                 "name": "Akosua D.",
@@ -94,9 +92,9 @@
     },
     {
         "slug": "detox-7-days",
-        "name": "Riah Essentials Detox 7 Days",
+        "name": "Ria Essentials Detox – 7 Days",
         "short_name": "Detox 7 Days",
-        "subtitle": "Starter pouch · Restore · Balance · Feel Light",
+        "subtitle": "100% natural organic herbal detox tea · 7-day supply",
         "price": 95,
         "compare_at_price": null,
         "badge": "Core Product",
@@ -111,31 +109,30 @@
         "review_count": 64,
         "art": "pouch-mini",
         "art_tone": "sage",
-        "size": "7-day starter pouch",
+        "size": "7-day supply stand-up resealable pouch",
         "images": [
             {
                 "src": "assets/img/products/detox-7-days-1.jpg",
                 "alt": "Riah Essentials Detox 7 Days 100% natural organic herbal detox starter pouch"
             }
         ],
-        "short_description": "Want to try our signature herbal detox first? Detox 7 Days gives you a full week of gentle, 100% natural organic cleansing to restore balance and help you feel light.",
+        "short_description": "A 100% natural, organic herbal detox tea designed to gently restore, balance, reduce bloating, and help you feel light in one week.",
         "description": [
-            "Detox 7 Days is the ideal starter pouch for Riah Essentials — the exact same gentle, 100% natural organic herbal formula as our 30-day pouch, sized for a full 7-day reset.",
-            "Great for first-time customers, travel, or a quick weekly refresh before committing to the full Detox 30 Days programme."
+            "Ria Essentials Detox 7 Days is a 100% natural, organic herbal detox tea designed to gently restore, balance, and help you feel light.",
+            "Ideal for a quick one-week reset, this soothing herbal infusion fits seamlessly into your daily wellness routine to reduce bloating and refresh your system."
         ],
         "benefits": [
-            "Same 100% natural & organic formula as Detox 30 Days",
-            "7-day starter pouch — perfect for first-time customers",
-            "Supports gentle digestion & helps ease bloating",
-            "Compact and travel-friendly resealable pouch"
+            "Supports a gentle 7-day body cleanse and reset",
+            "Helps restore internal balance and reduce bloating",
+            "Promotes a lighter, refreshed feeling",
+            "100% natural and organic herbal blend"
         ],
         "how_to_use": [
-            "Steep one serving in hot water for 5–7 minutes.",
-            "Enjoy warm, morning or evening — plain or with a squeeze of lemon.",
-            "Stay hydrated throughout all 7 days."
+            "Steep 1 tea bag (or recommended serving per package instructions) in a cup of hot water for 3–5 minutes.",
+            "Enjoy warm, preferably in the morning or evening, and drink plenty of water throughout the day."
         ],
-        "ingredients": "100% natural organic botanical & herbal tea blend. No artificial colours, preservatives or added sugars.",
-        "allergens": "Check ingredients before use if you have known plant or herbal sensitivities.",
+        "ingredients": "Key Ingredients: 100% natural organic detox herbs (check back of pouch for the exact herbal blend).",
+        "allergens": "100% natural and organic herbal blend.",
         "faqs": [
             {
                 "q": "Is this the same formula as Detox 30 Days?",
@@ -150,7 +147,7 @@
                 "a": "No — herbal detox blends are not recommended during pregnancy or breastfeeding. Speak with a healthcare professional if you take medication."
             }
         ],
-        "important": "Herbal wellness supplement. Not intended to diagnose, treat, cure or prevent any disease. Not suitable for children, or for people who are pregnant or breastfeeding. Consult your healthcare professional if you take medication.",
+        "important": "Reseal pouch tightly after each use and store in a cool, dry place. Consult a healthcare provider before use if pregnant, breastfeeding, or on medication.",
         "reviews": [
             {
                 "name": "Ama S.",
