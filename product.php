@@ -147,7 +147,6 @@ render_partial('header');
       <div class="product-info">
         <div class="product-info__top">
           <a class="tag" href="<?= e($primaryCol ? collection_url($primaryCol['slug']) : base_url('shop.php')) ?>"><?= e($product['category']) ?></a>
-          <span class="tag" style="background:var(--ivory-deep);color:var(--ink-soft)"><?= icon('leaf', 'icon-xs') ?> Small-batch · Accra</span>
         </div>
         <h1><?= e($product['name']) ?></h1>
         <p class="product-info__sub"><?= e($product['subtitle']) ?> · <?= e($product['size']) ?></p>
