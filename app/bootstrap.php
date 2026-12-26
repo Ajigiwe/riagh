@@ -21,6 +21,7 @@ require_once __DIR__ . '/icons.php';
 
 db_migrate_delivery_flow();
 db_migrate_collections_v2();
+db_migrate_detox_writeup_v3();
 
 $site        = db_get_setting('site');
 $products    = db_all_products();

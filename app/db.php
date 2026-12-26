@@ -435,6 +435,55 @@ function db_set_setting(string $key, array $value): bool
  * One-time idempotent upgrade to the transport-point dispatch flow.
  * Safe to call on every request: it only writes when legacy values are found.
  */
+function db_migrate_detox_writeup_v3(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_detox_writeup_v3'))) {
+            return;
+        }
+        $presetsFile = RIAGH_ROOT . '/app/product_presets.php';
+        if (!is_file($presetsFile)) {
+            return;
+        }
+        require_once $presetsFile;
+        $presets = [];
+        foreach (riahgh_product_presets() as $pr) {
+            if (($pr['slug'] ?? '') === 'detox-7-days' || ($pr['slug'] ?? '') === 'detox-30-days') {
+                $presets[$pr['slug']] = $pr;
+            }
+        }
+        if (empty($presets)) {
+            return;
+        }
+        $products = db_all_products();
+        $changed  = false;
+        foreach ($products as &$p) {
+            $slug = (string) ($p['slug'] ?? '');
+            if (!isset($presets[$slug])) {
+                continue;
+            }
+            $pr = $presets[$slug];
+            foreach (['subtitle', 'short_description', 'description', 'benefits', 'how_to_use'] as $field) {
+                $p[$field] = $pr[$field];
+            }
+            $changed = true;
+        }
+        unset($p);
+        if ($changed) {
+            db_save_products($products);
+        }
+        db_set_setting('migration_detox_writeup_v3', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_collections_v2(): void
 {
     static $done = false;
