@@ -435,6 +435,79 @@ function db_set_setting(string $key, array $value): bool
  * One-time idempotent upgrade to the transport-point dispatch flow.
  * Safe to call on every request: it only writes when legacy values are found.
  */
+function db_migrate_body_curve_granule_v8(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_body_curve_granule_v8'))) {
+            return;
+        }
+        $presetsFile = RIAGH_ROOT . '/app/product_presets.php';
+        if (!is_file($presetsFile)) {
+            return;
+        }
+        require_once $presetsFile;
+        $target = null;
+        foreach (riahgh_product_presets() as $pr) {
+            if (($pr['slug'] ?? '') === 'body-curve-weight-loss-granule-2-pack') {
+                $target = $pr;
+                break;
+            }
+        }
+        if (!$target) {
+            return;
+        }
+        $products = db_all_products();
+        foreach ($products as $existing) {
+            if (($existing['slug'] ?? '') === 'body-curve-weight-loss-granule-2-pack') {
+                db_set_setting('migration_body_curve_granule_v8', ['done_at' => date('c')]);
+                return;
+            }
+        }
+        $products[] = [
+            'slug'              => $target['slug'],
+            'name'              => $target['name'],
+            'short_name'        => $target['short_name'],
+            'subtitle'          => $target['subtitle'],
+            'price'             => (float) $target['price'],
+            'compare_at_price'  => null,
+            'badge'             => 'New',
+            'category'          => $target['category'],
+            'collections'       => $target['collections'],
+            'featured'          => false,
+            'featured_rank'     => count($products) + 1,
+            'is_bundle'         => true,
+            'rating'            => 4.9,
+            'review_count'      => 0,
+            'art'               => 'pouch',
+            'art_tone'          => 'olive',
+            'size'              => $target['size'],
+            'images'            => [
+                ['src' => $target['image'], 'alt' => $target['name']],
+            ],
+            'short_description' => $target['short_description'],
+            'description'       => $target['description'],
+            'benefits'          => $target['benefits'],
+            'how_to_use'        => $target['how_to_use'],
+            'ingredients'       => $target['ingredients'],
+            'allergens'         => $target['allergens'],
+            'faqs'              => [],
+            'important'         => $target['important'],
+            'reviews'           => [],
+            'pairs_with'        => [],
+        ];
+        db_save_products($products);
+        db_set_setting('migration_body_curve_granule_v8', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_tightening_gel_v7(): void
 {
     static $done = false;

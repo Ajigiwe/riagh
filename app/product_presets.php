@@ -1149,5 +1149,36 @@ function riahgh_product_presets(): array
             'allergens' => 'Vegan, 100% natural organic plant-based formula. For external/intimate use only.',
             'important' => 'FOR EXTERNAL/VAGINAL USE ONLY — DO NOT SWALLOW. For single use only; discard after opening. Do not use during menstruation, if pregnant or breastfeeding, or on broken/irritated skin. Discontinue use immediately and consult a healthcare provider if burning, itching, or irritation occurs. Keep out of reach of children and store in a cool, dry place.',
         ],
+        [
+            'slug' => 'body-curve-weight-loss-granule-2-pack',
+            'name' => 'Long Hai Body Curve Weight Loss Granule (Pack of 2 Boxes)',
+            'short_name' => 'Body Curve Granule (2 Boxes)',
+            'subtitle' => 'Herbal slimming granules · 2 boxes (24 sachets total)',
+            'price' => 120,
+            'is_bundle' => true,
+            'category' => 'Weight Management',
+            'collections' => ['weight-management'],
+            'size' => '2 boxes (Net: 6g × 12 packs per box; 24 sachets total)',
+            'image' => 'assets/img/products/body-curve-granule-2-pack.jpg',
+            'short_description' => 'Pack of 2 boxes of Long Hai Body Curve Weight Loss Granules (24 × 6g sachets) formulated with traditional herbal extracts to support metabolism and body shaping.',
+            'description' => [
+                'Long Hai Body Curve Weight Loss Granule is a traditional herbal slimming tea granule designed to support fat metabolism, appetite control, and digestive cleansing.',
+                'This 2-box value pack provides 24 individually portioned 6g sachets (12 packs per box) that dissolve easily in hot water for a convenient daily slimming drink.',
+            ],
+            'benefits' => [
+                'Supports abdominal fat burning and healthy weight-management goals',
+                'Helps curb appetite and reduce bloating',
+                'Promotes gentle digestive cleansing and bowel regularity',
+                'Great value 2-box pack (24 × 6g single-serve sachets)',
+            ],
+            'how_to_use' => [
+                'Empty 1 sachet (6g) into a cup and add 200–250ml of hot water.',
+                'Stir well until completely dissolved and drink warm once or twice daily, preferably after meals (or as directed on the box).',
+                'Drink plenty of water throughout the day alongside a balanced diet.',
+            ],
+            'ingredients' => 'Traditional herbal slimming blend (typically featuring Lotus Leaf, Cassia Seed, Green Tea / Mulberry Leaf extracts — check box label for the exact batch ingredient list).',
+            'allergens' => 'Herbal granule tea. Check box label for full ingredient details.',
+            'important' => 'Store in a cool, dry place out of reach of children. May increase bowel movements during the first few days of use. Not recommended for pregnant or breastfeeding women, children, or individuals with gastrointestinal or chronic medical conditions without medical advice.',
+        ],
     ];
 }
