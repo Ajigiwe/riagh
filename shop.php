@@ -36,7 +36,7 @@ if ($q !== '') {
     $terms = preg_split('/\s+/', strtolower($q)) ?: [];
     $list = array_values(array_filter($list, static function (array $p) use ($terms): bool {
         $hay = strtolower(implode(' ', [
-            $p['name'], $p['subtitle'], $p['category'], $p['badge'] ?? '', $p['short_description'],
+            $p['name'], $p['subtitle'], $p['category'], $p['size'] ?? '', $p['badge'] ?? '', $p['short_description'],
             implode(' ', $p['collections']), implode(' ', array_column($p['includes'] ?? [], 'name')),
         ]));
         foreach ($terms as $term) {
@@ -146,6 +146,7 @@ render_partial('header');
             <?= icon('search') ?>
             <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search supplements…" autocomplete="off">
           </label>
+          <button class="btn btn--primary btn--sm" type="submit">Search</button>
           <label class="select-pill">
             <span class="sr-only">Sort by</span>
             <select name="sort" aria-label="Sort products">

@@ -244,14 +244,24 @@ function search_index(): array
     global $products;
     $index = [];
     foreach ($products as $p) {
+        $imgSrc = (string) ($p['images'][0]['src'] ?? 'assets/img/collections/wellness.svg');
+        $cols   = is_array($p['collections'] ?? null) ? $p['collections'] : [];
         $index[] = [
             'slug'    => $p['slug'],
             'name'    => $p['name'],
-            'sub'     => $p['subtitle'],
+            'sub'     => $p['subtitle'] ?? '',
             'price'   => money((float) $p['price']),
-            'image'   => base_url($p['images'][0]['src']),
-            'cat'     => $p['category'],
-            'tags'    => strtolower($p['name'] . ' ' . $p['subtitle'] . ' ' . $p['category'] . ' ' . implode(' ', $p['collections']) . ' ' . ($p['badge'] ?? '')),
+            'image'   => base_url($imgSrc),
+            'cat'     => $p['category'] ?? '',
+            'tags'    => strtolower(implode(' ', [
+                (string) ($p['name'] ?? ''),
+                (string) ($p['subtitle'] ?? ''),
+                (string) ($p['category'] ?? ''),
+                (string) ($p['size'] ?? ''),
+                (string) ($p['short_description'] ?? ''),
+                implode(' ', $cols),
+                (string) ($p['badge'] ?? ''),
+            ])),
         ];
     }
     return $index;

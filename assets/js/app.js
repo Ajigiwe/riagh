@@ -274,6 +274,7 @@
   }
   if (searchInput) {
     searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+    searchInput.addEventListener('search', () => renderSearch(searchInput.value));
   }
   document.addEventListener('click', (event) => {
     const t = event.target instanceof Element ? event.target : null;
@@ -623,9 +624,19 @@
   /*  Shop: auto-submit filter & sort forms                              */
   /* ------------------------------------------------------------------ */
   $$('[data-filter-form]').forEach((form) => {
+    const submitForm = () => (form.requestSubmit ? form.requestSubmit() : form.submit());
     $$('select, input[type="checkbox"]', form).forEach((field) => {
-      field.addEventListener('change', () => form.requestSubmit ? form.requestSubmit() : form.submit());
+      field.addEventListener('change', submitForm);
     });
+    const qInput = $('input[type="search"]', form);
+    if (qInput) {
+      let qTimer = null;
+      qInput.addEventListener('input', () => {
+        window.clearTimeout(qTimer);
+        qTimer = window.setTimeout(submitForm, 450);
+      });
+      qInput.addEventListener('search', submitForm);
+    }
   });
 
   /* ------------------------------------------------------------------ */
