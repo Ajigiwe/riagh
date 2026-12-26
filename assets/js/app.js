@@ -4,18 +4,26 @@
 (() => {
   'use strict';
 
-  /* Animated logo page loader */
+  /* Animated logo page loader (minimum 3 seconds) */
   (() => {
     const loader = document.getElementById('pageLoader');
     if (!loader) return;
+    const minMs = 3000;
+    const startedAt = Date.now();
     const hide = () => loader.classList.add('is-done');
+    const scheduleHide = () => {
+      const wait = Math.max(0, minMs - (Date.now() - startedAt));
+      window.setTimeout(hide, wait);
+    };
     if (document.readyState === 'interactive' || document.readyState === 'complete') {
-      window.setTimeout(hide, 140);
+      scheduleHide();
     } else {
-      document.addEventListener('DOMContentLoaded', () => window.setTimeout(hide, 180), { once: true });
+      document.addEventListener('DOMContentLoaded', scheduleHide, { once: true });
     }
-    window.addEventListener('pageshow', hide);
-    window.setTimeout(hide, 1200);
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) hide();
+    });
+    window.setTimeout(hide, 4500);
   })();
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
