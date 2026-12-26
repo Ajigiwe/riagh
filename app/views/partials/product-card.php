@@ -16,7 +16,7 @@ $returnTo  = $_SERVER['REQUEST_URI'] ?? base_url('index.php');
     <?php if ($badge !== ''): ?>
       <span class="badge<?= $compare ? ' badge--sale' : '' ?>"><?= e($badge) ?></span>
     <?php endif; ?>
-    <span class="badge badge--online-off">GH₵ 10 off online</span>
+    <span class="badge badge--online-off">−GH₵10</span>
     <?php if (!empty($product['is_bundle'])): ?>
       <span class="badge badge--bundle"><?= icon('gift', 'icon-xs') ?> Bundle</span>
     <?php endif; ?>
