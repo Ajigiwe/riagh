@@ -570,17 +570,108 @@ if ($isNew || $editSlug !== '') {
 }
 
 /* Catalogue list */
+$qFilter      = trim((string) ($_GET['q'] ?? ''));
+$catFilter    = trim((string) ($_GET['cat'] ?? ''));
+$statusFilter = trim((string) ($_GET['status'] ?? ''));
+$sortBy       = trim((string) ($_GET['sort'] ?? 'default'));
+
+$allCategories = ['Wellness', 'Weight Management', 'Feminine Products', 'Supplements'];
+foreach ($catalogue as $item) {
+    $c = trim((string) ($item['category'] ?? ''));
+    if ($c !== '' && !in_array($c, $allCategories, true)) {
+        $allCategories[] = $c;
+    }
+}
+
+$filtered = array_values(array_filter($catalogue, static function (array $p) use ($qFilter, $catFilter, $statusFilter): bool {
+    if ($catFilter !== '' && strcasecmp((string) ($p['category'] ?? ''), $catFilter) !== 0) {
+        return false;
+    }
+    if ($statusFilter === 'featured' && empty($p['featured'])) {
+        return false;
+    }
+    if ($statusFilter === 'standard' && !empty($p['featured'])) {
+        return false;
+    }
+    if ($statusFilter === 'sale') {
+        $price   = (float) ($p['price'] ?? 0);
+        $compare = (float) ($p['compare_at_price'] ?? 0);
+        if ($compare <= $price) {
+            return false;
+        }
+    }
+    if ($qFilter !== '') {
+        $haystack = implode(' ', [
+            (string) ($p['name'] ?? ''),
+            (string) ($p['slug'] ?? ''),
+            (string) ($p['category'] ?? ''),
+            (string) ($p['size'] ?? ''),
+            (string) ($p['subtitle'] ?? ''),
+        ]);
+        if (stripos($haystack, $qFilter) === false) {
+            return false;
+        }
+    }
+    return true;
+}));
+
+if ($sortBy !== '' && $sortBy !== 'default') {
+    usort($filtered, static function (array $a, array $b) use ($sortBy): int {
+        return match ($sortBy) {
+            'name_asc'    => strcasecmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? '')),
+            'name_desc'   => strcasecmp((string) ($b['name'] ?? ''), (string) ($a['name'] ?? '')),
+            'price_asc'   => ((float) ($a['price'] ?? 0)) <=> ((float) ($b['price'] ?? 0)),
+            'price_desc'  => ((float) ($b['price'] ?? 0)) <=> ((float) ($a['price'] ?? 0)),
+            'rating_desc' => ((float) ($b['rating'] ?? 0)) <=> ((float) ($a['rating'] ?? 0)),
+            default       => 0,
+        };
+    });
+}
+$hasActiveFilter = ($qFilter !== '' || $catFilter !== '' || $statusFilter !== '' || ($sortBy !== '' && $sortBy !== 'default'));
+
 admin_header('Products', 'products');
 ?>
 <div class="adm-head">
   <div>
     <h1>Products</h1>
-    <p class="adm-head__sub"><?= count($catalogue) ?> products in <code>data/products.json</code>.</p>
+    <p class="adm-head__sub">
+      <?= $hasActiveFilter
+          ? 'Showing ' . count($filtered) . ' of ' . count($catalogue) . ' products'
+          : count($catalogue) . ' products in catalogue' ?>.
+    </p>
   </div>
   <div class="adm-head__actions">
     <a class="btn btn--primary" href="<?= e(admin_url('products.php?new=1')) ?>"><?= icon('plus', 'icon-sm') ?> Add product</a>
   </div>
 </div>
+
+<form class="adm-filter-bar" method="get" action="<?= e(admin_url('products.php')) ?>" id="prodFilterForm">
+  <input class="search-input" type="search" name="q" value="<?= e($qFilter) ?>" placeholder="Search name, category, size…" aria-label="Search products">
+  <select class="adm-filter-select" name="cat" aria-label="Filter by category" onchange="this.form.submit()">
+    <option value="">All categories</option>
+    <?php foreach ($allCategories as $catOpt): ?>
+      <option value="<?= e($catOpt) ?>"<?= $catFilter === $catOpt ? ' selected' : '' ?>><?= e($catOpt) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <select class="adm-filter-select" name="status" aria-label="Filter by status" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    <option value="featured"<?= $statusFilter === 'featured' ? ' selected' : '' ?>>Featured only</option>
+    <option value="standard"<?= $statusFilter === 'standard' ? ' selected' : '' ?>>Standard only</option>
+    <option value="sale"<?= $statusFilter === 'sale' ? ' selected' : '' ?>>On sale</option>
+  </select>
+  <select class="adm-filter-select" name="sort" aria-label="Sort products" onchange="this.form.submit()">
+    <option value="default"<?= $sortBy === 'default' ? ' selected' : '' ?>>Sort: Default</option>
+    <option value="name_asc"<?= $sortBy === 'name_asc' ? ' selected' : '' ?>>Name (A → Z)</option>
+    <option value="name_desc"<?= $sortBy === 'name_desc' ? ' selected' : '' ?>>Name (Z → A)</option>
+    <option value="price_asc"<?= $sortBy === 'price_asc' ? ' selected' : '' ?>>Price (Low → High)</option>
+    <option value="price_desc"<?= $sortBy === 'price_desc' ? ' selected' : '' ?>>Price (High → Low)</option>
+    <option value="rating_desc"<?= $sortBy === 'rating_desc' ? ' selected' : '' ?>>Rating (High → Low)</option>
+  </select>
+  <button class="btn btn--outline btn--sm" type="submit">Apply</button>
+  <?php if ($hasActiveFilter): ?>
+    <a class="btn btn--ghost btn--sm" href="<?= e(admin_url('products.php')) ?>">Reset</a>
+  <?php endif; ?>
+</form>
 
 <div class="card">
   <div class="table-wrap">
@@ -596,7 +687,14 @@ admin_header('Products', 'products');
         </tr>
       </thead>
       <tbody>
-        <?php foreach ($catalogue as $p):
+        <?php if (empty($filtered)): ?>
+          <tr>
+            <td colspan="6" class="muted" style="text-align:center;padding:28px 16px">
+              No products match your current filter. <a href="<?= e(admin_url('products.php')) ?>">Reset filters</a>
+            </td>
+          </tr>
+        <?php else: ?>
+        <?php foreach ($filtered as $p):
             $imgSrc = $p['images'][0]['src'] ?? ''; ?>
           <tr>
             <td class="cell-primary">
@@ -650,6 +748,7 @@ admin_header('Products', 'products');
             </td>
           </tr>
         <?php endforeach; ?>
+        <?php endif; ?>
       </tbody>
     </table>
   </div>

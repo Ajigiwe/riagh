@@ -240,6 +240,17 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; color: var(--ol
   min-width: 230px; font-size: .87rem;
 }
 .search-input:focus { outline: 2px solid var(--olive); outline-offset: 1px; border-color: var(--olive); }
+.adm-filter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.adm-filter-bar .search-input { flex: 1 1 220px; min-width: 180px; }
+.adm-filter-select {
+  padding: 8px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong); background: #fff;
+  font-size: .85rem; color: var(--ink); min-height: 38px;
+}
+.adm-filter-select:focus { outline: 2px solid var(--olive); outline-offset: 1px; border-color: var(--olive); }
 
 /* ---------- Forms ---------- */
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -388,6 +399,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; color: var(--ol
   .tab { flex: none; padding: 6px 12px; font-size: .8rem; }
   .toolbar form { width: 100%; }
   .search-input { min-width: 0; width: 100%; flex: 1; }
+  .adm-filter-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .adm-filter-bar .search-input,
+  .adm-filter-select,
+  .adm-filter-bar .btn { width: 100%; min-height: 42px; }
 
   .form-actions { flex-direction: column-reverse; align-items: stretch; }
   .form-actions .btn { width: 100%; }
