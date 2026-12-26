@@ -1028,5 +1028,35 @@ function riahgh_product_presets(): array
             'allergens' => 'Read the package leaflet for full ingredient and excipient details.',
             'important' => 'Read the package leaflet carefully before use. Store below 30°C (or in a refrigerator; do not freeze) and keep out of reach of children. Consult a qualified doctor or pharmacist before use—especially if you are pregnant, breastfeeding, have high blood pressure, heart conditions, or are taking other medications.',
         ],
+        [
+            'slug' => 'yoni-pearls-pack-of-3',
+            'name' => 'Yoni Pearls – Herbal Intimate Product (Pack of 3)',
+            'short_name' => 'Yoni Pearls (Pack of 3)',
+            'subtitle' => 'Vaginal freshness, odour control & intimate cleansing',
+            'price' => 50,
+            'category' => 'Feminine Products',
+            'collections' => ['feminine'],
+            'size' => 'Pack of 3 individually sealed herbal pearls',
+            'image' => 'assets/img/products/yoni-pearls-3-pack.jpg',
+            'short_description' => '100% natural herbal intimate wellness pearls crafted to support vaginal freshness, odour control, and gentle intimate cleansing.',
+            'description' => [
+                'Yoni Pearls are herbal products formulated for feminine intimate wellness, supporting vaginal freshness, odour control, and gentle intimate cleansing.',
+                'Each individually sealed pearl is wrapped in sterile gauze with a withdrawal string for clean, convenient use as part of your monthly feminine care routine.',
+            ],
+            'benefits' => [
+                'Supports lasting vaginal freshness and confidence',
+                'Helps control unwanted intimate odour naturally',
+                'Promotes gentle intimate cleansing and comfort',
+                '100% natural herbal blend in a convenient Pack of 3',
+            ],
+            'how_to_use' => [
+                'Wash hands thoroughly before handling. Open one sealed pouch and gently unravel the cotton string from the pearl.',
+                'Insert one herbal pearl vaginally about 7cm deep, leaving the string outside for easy removal.',
+                'Leave in place for up to 24–48 hours (per package directions), then gently pull the string to remove and discard. Wait at least 24–48 hours before using the next pearl.',
+            ],
+            'ingredients' => '100% Natural Herbal Original Pearls (traditional botanical blend; refer to pouch packaging for full herbal list).',
+            'allergens' => 'For vaginal use only — do not swallow. 100% natural herbal blend.',
+            'important' => 'FOR EXTERNAL/VAGINAL USE ONLY — DO NOT SWALLOW. Do not use during menstruation, if you are pregnant, breastfeeding, or trying to conceive. Avoid sexual intercourse while a pearl is inserted and for 24 hours after removal. Stop use immediately and consult a healthcare professional if irritation or discomfort occurs. Keep out of reach of children.',
+        ],
     ];
 }
