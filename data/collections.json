@@ -1,38 +1,38 @@
 [
   {
     "slug": "wellness",
-    "name": "Gut & Wellness",
+    "name": "Wellness",
     "eyebrow": "Start inside",
-    "tagline": "Daily supplements for a settled gut and steady energy.",
-    "description": "Food-first blends built around Ghana-grown moringa, ginger and baobab. One scoop, one glass of cold water, and a calmer start to the day.",
+    "tagline": "Daily essentials for gut balance, immunity and steady energy.",
+    "description": "Thoughtful daily formulas and herbal blends crafted to keep your body settled, energized and balanced from the inside out.",
     "image": "assets/img/photos/col-wellness.jpg",
     "tone": "sage"
   },
   {
-    "slug": "skin",
-    "name": "Skin & Body",
-    "eyebrow": "Glow, gently",
-    "tagline": "Considered formulas for cleansing, softening and everyday glow.",
-    "description": "Low-fuss, fragrance-light supplements for skin that looks and feels like yours — from a complete three-step set to a hand-poured bar for the bathroom shelf.",
-    "image": "assets/img/collections/skin.svg",
-    "tone": "sand"
+    "slug": "weight-management",
+    "name": "Weight Management",
+    "eyebrow": "Feel lighter",
+    "tagline": "Detox teas, metabolism support and healthy weight formulas.",
+    "description": "Cleanse, ease bloating and support your body's natural metabolism — whether you're resetting with herbal detox or building healthy curves.",
+    "image": "assets/img/photos/detox-30-days.jpg",
+    "tone": "olive"
   },
   {
     "slug": "feminine",
-    "name": "Feminine Care",
+    "name": "Feminine Products",
     "eyebrow": "Quiet confidence",
-    "tagline": "Gentle, pH-minded essentials for everyday comfort.",
-    "description": "A simple two-step supplement made with mild, plant-derived cleansers and soothing botanicals — because intimate care deserves the same thought as the rest of your routine.",
+    "tagline": "Probiotics, pH balance and gentle intimate care.",
+    "description": "Targeted women's probiotics, boric acid suppositories and hormonal balance essentials designed for everyday comfort and confidence.",
     "image": "assets/img/collections/feminine.svg",
     "tone": "clay"
   },
   {
-    "slug": "bundles",
-    "name": "Bundles & Gifts",
-    "eyebrow": "Better together",
-    "tagline": "Our best-loved supplements, paired and ready to gift.",
-    "description": "Save when you bring two supplements home together. Each bundle arrives wrapped in ivory paper with a hand-written note — no extra charge.",
-    "image": "assets/img/photos/daily-glow-bundle.jpg",
-    "tone": "olive"
+    "slug": "supplements",
+    "name": "Supplements",
+    "eyebrow": "Daily nourishment",
+    "tagline": "Targeted vitamins, collagen, glutathione and sports nutrition.",
+    "description": "High-potency marine collagen, liposomal glutathione, CoQ10, berberine and micronized creatine for skin, heart, cellular and athletic support.",
+    "image": "assets/img/collections/skin.svg",
+    "tone": "sand"
   }
 ]

@@ -67,7 +67,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
                 <?php foreach ($navCollections as $col): ?>
                   <li>
                     <a href="<?= e(collection_url($col['slug'])) ?>" class="mega__link">
-                      <span class="mega__link-icon"><?= icon($col['slug'] === 'wellness' ? 'sun' : ($col['slug'] === 'skin' ? 'droplet' : ($col['slug'] === 'feminine' ? 'heart' : 'gift'))) ?></span>
+                      <span class="mega__link-icon"><?= icon($col['slug'] === 'wellness' ? 'sun' : ($col['slug'] === 'weight-management' ? 'leaf' : ($col['slug'] === 'feminine' ? 'heart' : 'sparkle'))) ?></span>
                       <span>
                         <strong><?= e($col['name']) ?></strong>
                         <small><?= e($col['tagline']) ?></small>
@@ -115,7 +115,7 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
           </div>
         </div>
       </div>
-      <a class="nav-link<?= $pageKey === 'bundles' ? ' is-active' : '' ?>" href="<?= e(collection_url('bundles')) ?>">Bundles</a>
+      <a class="nav-link<?= $pageKey === 'bundles' ? ' is-active' : '' ?>" href="<?= e(base_url('index.php#bundles')) ?>">Bundles</a>
       <a class="nav-link<?= $pageKey === 'story' ? ' is-active' : '' ?>" href="<?= e(base_url('story.php')) ?>">Our Story</a>
       <a class="nav-link<?= $pageKey === 'wholesale' ? ' is-active' : '' ?>" href="<?= e(base_url('wholesale.php')) ?>">Wholesale</a>
     </nav>

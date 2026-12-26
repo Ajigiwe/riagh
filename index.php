@@ -4,7 +4,7 @@ require __DIR__ . '/app/bootstrap.php';
 
 $stats    = catalogue_stats();
 $featured = featured_products(4);
-$bundles  = products_in_collection('bundles');
+$bundles  = array_values(array_filter($products, static fn(array $p): bool => !empty($p['is_bundle']) || in_array('bundles', (array) ($p['collections'] ?? []), true)));
 
 // Pick one glowing review from each product, then top up to eight.
 $reviewPool = [];
@@ -206,7 +206,7 @@ $resolveHeroUrl = static function (string $raw): string {
     <div data-tabs>
       <div class="tab-list" role="tablist" aria-label="Shop by collection">
         <?php foreach ($collections as $i => $col):
-            $tabIcon = $col['slug'] === 'wellness' ? 'sun' : ($col['slug'] === 'skin' ? 'droplet' : ($col['slug'] === 'feminine' ? 'heart' : 'gift')); ?>
+            $tabIcon = $col['slug'] === 'wellness' ? 'sun' : ($col['slug'] === 'weight-management' ? 'leaf' : ($col['slug'] === 'feminine' ? 'heart' : 'sparkle')); ?>
           <button class="tab-btn<?= $i === 0 ? ' is-active' : '' ?>" type="button" role="tab" id="tab-<?= e($col['slug']) ?>" aria-controls="panel-<?= e($col['slug']) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" data-tab="<?= e($col['slug']) ?>">
             <?= icon($tabIcon) ?><?= e($col['name']) ?>
           </button>

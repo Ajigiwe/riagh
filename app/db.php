@@ -427,6 +427,83 @@ function db_set_setting(string $key, array $value): bool
  * One-time idempotent upgrade to the transport-point dispatch flow.
  * Safe to call on every request: it only writes when legacy values are found.
  */
+function db_migrate_collections_v2(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_collections_v2'))) {
+            return;
+        }
+
+        $colsFile = RIAGH_ROOT . '/data/collections.json';
+        if (is_file($colsFile)) {
+            $decoded = json_decode((string) file_get_contents($colsFile), true);
+            if (is_array($decoded) && !empty($decoded)) {
+                db_set_setting('collections', $decoded);
+            }
+        }
+
+        $catMap = [
+            'Gut & Wellness'  => 'Wellness',
+            'Skin & Body'     => 'Supplements',
+            'Feminine Care'   => 'Feminine Products',
+            'Bundles & Gifts' => 'Wellness',
+        ];
+        $colMap = [
+            'skin'    => 'supplements',
+            'bundles' => 'wellness',
+        ];
+
+        $products = db_all_products();
+        $changed  = false;
+        foreach ($products as &$p) {
+            $slug = (string) ($p['slug'] ?? '');
+            if ($slug === 'detox-7-days' || $slug === 'detox-30-days') {
+                if (($p['category'] ?? '') !== 'Weight Management') {
+                    $p['category'] = 'Weight Management';
+                    $changed = true;
+                }
+                if (!in_array('weight-management', (array) ($p['collections'] ?? []), true)) {
+                    $p['collections'] = ['weight-management'];
+                    $changed = true;
+                }
+                continue;
+            }
+            $cat = (string) ($p['category'] ?? '');
+            if (isset($catMap[$cat])) {
+                $p['category'] = $catMap[$cat];
+                $changed = true;
+            }
+            $cols    = (array) ($p['collections'] ?? []);
+            $newCols = [];
+            foreach ($cols as $c) {
+                $mapped = $colMap[$c] ?? $c;
+                if (!in_array($mapped, $newCols, true)) {
+                    $newCols[] = $mapped;
+                }
+            }
+            if ($newCols !== $cols) {
+                $p['collections'] = $newCols;
+                $changed = true;
+            }
+        }
+        unset($p);
+
+        if ($changed) {
+            db_save_products($products);
+        }
+
+        db_set_setting('migration_collections_v2', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_delivery_flow(): void
 {
     static $done = false;

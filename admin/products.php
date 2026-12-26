@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $badge = 'Save ' . money($saveAmt);
         }
         $badge = $badge !== '' ? $badge : null;
-        $category     = trim((string) ($_POST['category'] ?? 'Gut & Wellness'));
+        $category     = trim((string) ($_POST['category'] ?? 'Wellness'));
         $size         = trim((string) ($_POST['size'] ?? ''));
         $shortDesc    = trim((string) ($_POST['short_description'] ?? ''));
         $descText     = trim((string) ($_POST['description'] ?? ''));
@@ -374,7 +374,18 @@ if ($isNew || $editSlug !== '') {
             </div>
             <div class="field">
               <label for="pCategory">Category</label>
-              <input id="pCategory" type="text" name="category" value="<?= e((string) $v('category', 'Gut & Wellness')) ?>">
+              <?php
+                $curCat = (string) $v('category', 'Wellness');
+                $mainCats = ['Wellness', 'Weight Management', 'Feminine Products', 'Supplements'];
+              ?>
+              <select id="pCategory" name="category">
+                <?php foreach ($mainCats as $catOpt): ?>
+                  <option value="<?= e($catOpt) ?>"<?= $curCat === $catOpt ? ' selected' : '' ?>><?= e($catOpt) ?></option>
+                <?php endforeach; ?>
+                <?php if (!in_array($curCat, $mainCats, true) && $curCat !== ''): ?>
+                  <option value="<?= e($curCat) ?>" selected><?= e($curCat) ?></option>
+                <?php endif; ?>
+              </select>
             </div>
             <div class="field">
               <label for="pSize">Size / pack details</label>
