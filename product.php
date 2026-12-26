@@ -125,6 +125,7 @@ render_partial('header');
   <div class="container">
     <div class="product-layout">
       <!-- Gallery -->
+      <?php $imgCount = count($product['images']); ?>
       <div class="gallery" data-gallery>
         <div class="gallery__main" data-gallery-main>
           <div class="gallery__badges">
@@ -132,14 +133,39 @@ render_partial('header');
             <?php if (!empty($product['is_bundle'])): ?><span class="badge badge--bundle"><?= icon('gift', 'icon-xs') ?> Bundle</span><?php endif; ?>
             <?php if ($saving > 0): ?><span class="badge badge--sale">Save <?= e(money($saving)) ?></span><?php endif; ?>
           </div>
-          <img src="<?= e(base_url($product['images'][0]['src'])) ?>" alt="<?= e($product['images'][0]['alt']) ?>" width="900" height="1100" fetchpriority="high" data-gallery-img>
+          <img src="<?= e(base_url($product['images'][0]['src'])) ?>" alt="<?= e($product['images'][0]['alt']) ?>" width="900" height="1100" fetchpriority="high" data-gallery-img style="cursor:zoom-in">
+          <?php if ($imgCount > 1): ?>
+            <button class="gallery__nav gallery__nav--prev" type="button" data-gallery-prev aria-label="Previous image"><?= icon('arrow-left', 'icon-sm') ?></button>
+            <button class="gallery__nav gallery__nav--next" type="button" data-gallery-next aria-label="Next image"><?= icon('arrow-right', 'icon-sm') ?></button>
+          <?php endif; ?>
+          <button class="gallery__zoom-btn" type="button" data-gallery-zoom aria-label="Zoom image">
+            <?= icon('search', 'icon-xs') ?><span>Zoom</span>
+          </button>
         </div>
-        <div class="gallery__thumbs" role="group" aria-label="Product images">
-          <?php foreach ($product['images'] as $i => $img): ?>
-            <button class="gallery__thumb<?= $i === 0 ? ' is-active' : '' ?>" type="button" data-gallery-thumb data-src="<?= e(base_url($img['src'])) ?>" data-alt="<?= e($img['alt']) ?>" aria-label="View image <?= $i + 1 ?> of <?= count($product['images']) ?>: <?= e($img['alt']) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>>
-              <img src="<?= e(base_url($img['src'])) ?>" alt="" width="180" height="220" loading="lazy">
-            </button>
-          <?php endforeach; ?>
+        <?php if ($imgCount > 1): ?>
+          <div class="gallery__thumbs" role="group" aria-label="Product images">
+            <?php foreach ($product['images'] as $i => $img): ?>
+              <button class="gallery__thumb<?= $i === 0 ? ' is-active' : '' ?>" type="button" data-gallery-thumb data-src="<?= e(base_url($img['src'])) ?>" data-alt="<?= e($img['alt']) ?>" aria-label="View image <?= $i + 1 ?> of <?= $imgCount ?>: <?= e($img['alt']) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>>
+                <img src="<?= e(base_url($img['src'])) ?>" alt="" width="180" height="220" loading="lazy">
+              </button>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+
+      <!-- Lightbox Zoom Modal -->
+      <div class="lightbox" data-lightbox hidden aria-modal="true" role="dialog" aria-label="Product image zoom">
+        <button class="lightbox__close" type="button" data-lightbox-close aria-label="Close zoom"><?= icon('close', 'icon-sm') ?></button>
+        <?php if ($imgCount > 1): ?>
+          <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous image"><?= icon('arrow-left', 'icon-sm') ?></button>
+          <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next image"><?= icon('arrow-right', 'icon-sm') ?></button>
+        <?php endif; ?>
+        <div class="lightbox__stage" data-lightbox-stage>
+          <img src="<?= e(base_url($product['images'][0]['src'])) ?>" alt="<?= e($product['images'][0]['alt']) ?>" data-lightbox-img>
+        </div>
+        <div class="lightbox__bar">
+          <span class="lightbox__counter" data-lightbox-counter>1 / <?= $imgCount ?></span>
+          <button class="lightbox__zoom-toggle" type="button" data-lightbox-zoom>Zoom in</button>
         </div>
       </div>
 

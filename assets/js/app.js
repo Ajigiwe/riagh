@@ -406,30 +406,110 @@
   });
 
   /* ------------------------------------------------------------------ */
-  /*  Product gallery                                                    */
+  /*  Product gallery (thumbs, slider buttons, swipe & zoom lightbox)    */
   /* ------------------------------------------------------------------ */
   $$('[data-gallery]').forEach((root) => {
     const main = $('[data-gallery-main]', root);
+    const mainImg = $('[data-gallery-img]', root);
     const thumbs = $$('[data-gallery-thumb]', root);
-    if (!main || !thumbs.length) return;
-    thumbs.forEach((thumb) => {
-      thumb.addEventListener('click', () => {
-        const src = thumb.getAttribute('data-src');
-        const alt = thumb.getAttribute('data-alt') || '';
-        if (!src) return;
-        thumbs.forEach((t) => { t.classList.toggle('is-active', t === thumb); t.setAttribute('aria-current', t === thumb ? 'true' : 'false'); });
-        const swap = () => {
-          const img = $('img', main);
-          if (img) {
-            img.src = src;
-            img.alt = alt;
-          }
-          main.classList.remove('is-swapping');
-        };
-        if (reduceMotion) { swap(); return; }
-        main.classList.add('is-swapping');
-        window.setTimeout(swap, 170);
+    const prevBtn = $('[data-gallery-prev]', root);
+    const nextBtn = $('[data-gallery-next]', root);
+    const zoomBtn = $('[data-gallery-zoom]', root);
+    if (!main || !mainImg) return;
+
+    const slides = thumbs.length
+      ? thumbs.map((t) => ({ src: t.getAttribute('data-src') || '', alt: t.getAttribute('data-alt') || '' }))
+      : [{ src: mainImg.getAttribute('src') || '', alt: mainImg.getAttribute('alt') || '' }];
+    let activeIdx = Math.max(0, thumbs.findIndex((t) => t.classList.contains('is-active')));
+
+    const showSlide = (idx) => {
+      if (!slides.length) return;
+      activeIdx = (idx + slides.length) % slides.length;
+      const target = slides[activeIdx];
+      if (!target || !target.src) return;
+      thumbs.forEach((t, i) => {
+        const isCurrent = i === activeIdx;
+        t.classList.toggle('is-active', isCurrent);
+        t.setAttribute('aria-current', isCurrent ? 'true' : 'false');
       });
+      const swap = () => {
+        mainImg.src = target.src;
+        mainImg.alt = target.alt;
+        main.classList.remove('is-swapping');
+      };
+      if (reduceMotion) { swap(); return; }
+      main.classList.add('is-swapping');
+      window.setTimeout(swap, 150);
+    };
+
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => showSlide(i)));
+    if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showSlide(activeIdx - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showSlide(activeIdx + 1); });
+
+    // Touch swipe on main gallery image
+    let touchX = 0;
+    main.addEventListener('touchstart', (e) => { touchX = e.touches[0]?.clientX || 0; }, { passive: true });
+    main.addEventListener('touchend', (e) => {
+      if (slides.length < 2 || !touchX) return;
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchX;
+      if (Math.abs(dx) > 42) showSlide(dx < 0 ? activeIdx + 1 : activeIdx - 1);
+      touchX = 0;
+    }, { passive: true });
+
+    // Lightbox zoom modal
+    const lb = $('[data-lightbox]');
+    if (!lb) return;
+    const lbStage = $('[data-lightbox-stage]', lb);
+    const lbImg = $('[data-lightbox-img]', lb);
+    const lbClose = $('[data-lightbox-close]', lb);
+    const lbPrev = $('[data-lightbox-prev]', lb);
+    const lbNext = $('[data-lightbox-next]', lb);
+    const lbCounter = $('[data-lightbox-counter]', lb);
+    const lbZoomBtn = $('[data-lightbox-zoom]', lb);
+    let lbIdx = activeIdx;
+
+    const setZoom = (zoomed) => {
+      if (!lbStage) return;
+      lbStage.classList.toggle('is-zoomed', zoomed);
+      if (lbZoomBtn) lbZoomBtn.textContent = zoomed ? 'Reset zoom' : 'Zoom in';
+    };
+
+    const renderLb = (idx) => {
+      lbIdx = (idx + slides.length) % slides.length;
+      const item = slides[lbIdx];
+      if (lbImg && item) {
+        lbImg.src = item.src;
+        lbImg.alt = item.alt;
+      }
+      if (lbCounter) lbCounter.textContent = `${lbIdx + 1} / ${slides.length}`;
+      setZoom(false);
+    };
+
+    const openLb = () => {
+      renderLb(activeIdx);
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeLb = () => {
+      lb.hidden = true;
+      setZoom(false);
+      document.body.style.overflow = '';
+    };
+
+    mainImg.addEventListener('click', openLb);
+    if (zoomBtn) zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); openLb(); });
+    if (lbClose) lbClose.addEventListener('click', closeLb);
+    if (lbPrev) lbPrev.addEventListener('click', () => { renderLb(lbIdx - 1); showSlide(lbIdx); });
+    if (lbNext) lbNext.addEventListener('click', () => { renderLb(lbIdx + 1); showSlide(lbIdx); });
+    if (lbImg) lbImg.addEventListener('click', () => setZoom(!lbStage?.classList.contains('is-zoomed')));
+    if (lbZoomBtn) lbZoomBtn.addEventListener('click', () => setZoom(!lbStage?.classList.contains('is-zoomed')));
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target === lbStage) closeLb(); });
+    document.addEventListener('keydown', (e) => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft' && slides.length > 1) { renderLb(lbIdx - 1); showSlide(lbIdx); }
+      else if (e.key === 'ArrowRight' && slides.length > 1) { renderLb(lbIdx + 1); showSlide(lbIdx); }
     });
   });
 
