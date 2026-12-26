@@ -70,9 +70,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['phone'] = 'Enter a phone or WhatsApp number we can reach you on (e.g. 024 000 0000).';
     }
     if ($method !== 'pickup') {
-        if ($old['transport_point'] === '') {
-            $errors['transport_point'] = 'Please enter the transport point or station that should receive your parcel.';
-        }
         if ($old['city'] === '') {
             $errors['city'] = 'Please add your city or town.';
         }
@@ -329,18 +326,12 @@ render_partial('header');
             <div class="form-card__head">
               <span class="form-card__step" aria-hidden="true">3</span>
               <div>
-                <h2>Transport point &amp; destination</h2>
-                <p>Tell us which transport point to send your parcel to and where you are.</p>
+                <h2>Delivery address &amp; destination</h2>
+                <p>Tell us where to deliver your parcel.</p>
               </div>
             </div>
             <fieldset class="form-grid" data-address-fieldset style="border:0;padding:0;margin:0;min-width:0">
-              <legend class="sr-only">Transport point and destination</legend>
-              <div class="field field--full<?= $fieldError('transport_point') ?>">
-                <label for="transportPoint">Your chosen transport point or station</label>
-                <input id="transportPoint" type="text" name="transport_point" value="<?= e($old['transport_point']) ?>" placeholder="e.g. VIP Transport, Accra or STC, Circle"<?= $errAttr('transport_point') ?>>
-                <span class="field__hint">We’ll send your parcel here. You pay the transport company’s delivery fee when it arrives.</span>
-                <span class="field__error" id="err-transport_point"><?= e($errors['transport_point'] ?? '') ?></span>
-              </div>
+              <legend class="sr-only">Delivery address and destination</legend>
               <div class="field field--full<?= $fieldError('street') ?>">
                 <label for="street">Street / house number <span class="opt">(optional)</span></label>
                 <input id="street" type="text" name="street" value="<?= e($old['street']) ?>" autocomplete="address-line1" placeholder="e.g. 14 Mahogany Close"<?= $errAttr('street') ?>>
