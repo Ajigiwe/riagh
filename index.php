@@ -358,3 +358,39 @@ $resolveHeroUrl = static function (string $raw): string {
 </section>
 
 <?php render_partial('footer'); ?>
+<?php
+$ldScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$ldHost   = $_SERVER['HTTP_HOST'] ?? 'riahgh.com';
+$ldBase   = $ldScheme . '://' . $ldHost . rtrim(base_url(''), '/');
+$ldGraph  = [
+    '@context' => 'https://schema.org',
+    '@graph'   => [
+        [
+            '@type'       => 'Store',
+            'name'        => 'Riah Essentialsgh (riahgh)',
+            'url'         => $ldBase . '/',
+            'logo'        => $ldBase . '/assets/img/logo.png',
+            'image'       => $ldBase . '/assets/img/photos/founder-detox.jpg',
+            'telephone'   => (string) ($site['contact']['phone'] ?? '+233 24 755 4587'),
+            'priceRange'  => 'GH₵',
+            'address'     => [
+                '@type'           => 'PostalAddress',
+                'streetAddress'   => 'Osu Badu Street, Osu',
+                'addressLocality' => 'Accra',
+                'addressCountry'  => 'GH',
+            ],
+        ],
+        [
+            '@type'           => 'WebSite',
+            'name'            => 'riahgh',
+            'url'             => $ldBase . '/',
+            'potentialAction' => [
+                '@type'       => 'SearchAction',
+                'target'      => $ldBase . '/shop.php?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ],
+    ],
+];
+?>
+<script type="application/ld+json"><?= json_encode($ldGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

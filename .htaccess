@@ -3,6 +3,7 @@ DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
     # Serve our custom 404 page for missing URLs (non-existent paths only).
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d

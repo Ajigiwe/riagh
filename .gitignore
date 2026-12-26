@@ -14,6 +14,7 @@ storage/backups/*
 #Live runtime config & state
 storage/db.config.php
 storage/.db_ready*
+storage/.analytics_ready*
 storage/sms.config.php
 storage/sms.log
 storage/paystack.config.php

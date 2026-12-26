@@ -15,6 +15,17 @@ $host      = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $scheme    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $pathOnly  = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['REQUEST_URI'] ?? $pathOnly) : $pathOnly);
+$noIndexPages = ['cart', 'checkout', 'account', 'order-complete', 'receipt', '404'];
+$robotsMeta   = in_array($pageKey, $noIndexPages, true) ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+if (!in_array($pageKey, ['404', 'receipt'], true)) {
+    $trackPath = $pathOnly ?: '/';
+    if ($pageKey === 'product' && !empty($_GET['slug'])) {
+        $trackPath = '/product.php?slug=' . (string) $_GET['slug'];
+    } elseif ($pageKey === 'shop' && !empty($_GET['collection'])) {
+        $trackPath = '/shop.php?collection=' . (string) $_GET['collection'];
+    }
+    analytics_track_visit($trackPath, $title);
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -24,14 +35,20 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($title) ?></title>
   <meta name="description" content="<?= e($desc) ?>">
+  <meta name="robots" content="<?= e($robotsMeta) ?>">
   <meta name="theme-color" content="#F6F1E6">
   <link rel="canonical" href="<?= e($canonical) ?>">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="<?= e(base_url('sitemap.xml')) ?>">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="riahgh">
+  <meta property="og:url" content="<?= e($canonical) ?>">
   <meta property="og:title" content="<?= e($title) ?>">
   <meta property="og:description" content="<?= e($desc) ?>">
   <meta property="og:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/founder-detox.jpg')) ?>">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?= e($title) ?>">
+  <meta name="twitter:description" content="<?= e($desc) ?>">
+  <meta name="twitter:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/founder-detox.jpg')) ?>">
   <link rel="icon" type="image/png" href="<?= e(asset('assets/img/favicon.png')) ?>">
   <link rel="apple-touch-icon" href="<?= e(asset('assets/img/apple-touch-icon.png')) ?>">
   <link rel="preload" href="<?= e(base_url('assets/fonts/cormorant-600-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>

@@ -4,6 +4,22 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
 admin_require_perm('dashboard');
 
+if (isset($_GET['live_metrics'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $m = analytics_summary();
+    echo json_encode([
+        'live_now'       => $m['live_now'],
+        'today_views'    => $m['today_views'],
+        'today_visitors' => $m['today_visitors'],
+        'week_views'     => $m['week_views'],
+        'total_views'    => $m['total_views'],
+    ]);
+    exit;
+}
+
+$traffic = analytics_summary();
+
 $orders    = array_reverse(jsonl_read('orders.json'));
 $messages  = array_reverse(jsonl_read('messages.json'));
 $wholesale = array_reverse(jsonl_read('wholesale.json'));
@@ -63,6 +79,19 @@ admin_header('Dashboard', 'dashboard');
     <div class="kpi-card__top"><span>Unread Inbox</span><?= icon('mail', 'icon-xs') ?></div>
     <div class="kpi-card__val"><?= $counts['inbox_unread'] ?></div>
     <div class="kpi-card__sub"><?= $counts['msg_unread'] ?> messages · <?= $counts['ws_unread'] ?> wholesale</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-card__top">
+      <span>Live Visitors Now</span>
+      <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2E7D32;box-shadow:0 0 0 4px rgba(46,125,50,.18)"></span>
+    </div>
+    <div class="kpi-card__val" id="liveVisitorsVal"><?= (int) $traffic['live_now'] ?></div>
+    <div class="kpi-card__sub">Active in last 5 mins (auto-updates)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-card__top"><span>Visits Today</span><?= icon('user', 'icon-xs') ?></div>
+    <div class="kpi-card__val" id="todayViewsVal"><?= (int) $traffic['today_views'] ?></div>
+    <div class="kpi-card__sub"><span id="todayVisitorsVal"><?= (int) $traffic['today_visitors'] ?></span> unique today · <?= (int) $traffic['week_views'] ?> in 7d</div>
   </div>
 </section>
 
@@ -148,5 +177,80 @@ admin_header('Dashboard', 'dashboard');
     </div>
   </div>
 </div>
+
+<div class="grid-asymmetric" style="margin-top:20px">
+  <div class="card" style="margin-bottom:0">
+    <div class="card__head">
+      <h2>Storefront Traffic (Last 7 Days)</h2>
+      <span class="pill pill--olive"><?= (int) $traffic['total_views'] ?> all-time views</span>
+    </div>
+    <div class="card__body">
+      <?php
+        $maxViews = 1;
+        foreach ($traffic['daily_series'] as $d) {
+            if ($d['views'] > $maxViews) $maxViews = $d['views'];
+        }
+      ?>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:140px;padding-top:14px">
+        <?php foreach ($traffic['daily_series'] as $d):
+            $pct = (int) round(($d['views'] / $maxViews) * 100);
+            $barH = max(6, $pct); ?>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+            <small class="muted" style="font-size:.72rem;font-weight:700"><?= (int) $d['views'] ?></small>
+            <div style="width:100%;max-width:34px;height:<?= $barH ?>%;background:var(--olive);border-radius:8px 8px 4px 4px;transition:height .3s" title="<?= e($d['day'] . ': ' . $d['views'] . ' views, ' . $d['visitors'] . ' visitors') ?>"></div>
+            <small class="muted" style="font-size:.74rem"><?= e($d['label']) ?></small>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0">
+    <div class="card__head">
+      <h2>Top Viewed Pages</h2>
+      <a class="btn btn--outline btn--sm" href="<?= e(store_url('sitemap.xml')) ?>" target="_blank" rel="noopener">Sitemap.xml</a>
+    </div>
+    <?php if (empty($traffic['top_pages'])): ?>
+      <div class="empty-box" style="padding:28px 20px"><p>Page views will appear here as visitors browse the storefront.</p></div>
+    <?php else: ?>
+      <div class="table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>Page / Product</th><th class="cell-num">Views</th></tr></thead>
+          <tbody>
+            <?php foreach ($traffic['top_pages'] as $tp): ?>
+              <tr>
+                <td>
+                  <strong style="font-size:.86rem"><?= e((string) ($tp['label'] ?: $tp['path'])) ?></strong>
+                  <div class="muted" style="font-size:.74rem"><code><?= e((string) $tp['path']) ?></code></div>
+                </td>
+                <td class="cell-num"><strong><?= (int) ($tp['views'] ?? 0) ?></strong></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php endif; ?>
+  </div>
+</div>
+
+<script>
+(() => {
+  const liveEl = document.getElementById('liveVisitorsVal');
+  const viewsEl = document.getElementById('todayViewsVal');
+  const uniqEl = document.getElementById('todayVisitorsVal');
+  if (!liveEl) return;
+  const poll = async () => {
+    try {
+      const r = await fetch('<?= e(admin_url('index.php?live_metrics=1')) ?>', { credentials: 'same-origin' });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (typeof d.live_now === 'number') liveEl.textContent = d.live_now;
+      if (viewsEl && typeof d.today_views === 'number') viewsEl.textContent = d.today_views;
+      if (uniqEl && typeof d.today_visitors === 'number') uniqEl.textContent = d.today_visitors;
+    } catch (e) {}
+  };
+  window.setInterval(poll, 15000);
+})();
+</script>
 
 <?php admin_footer(); ?>
