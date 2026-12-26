@@ -43,6 +43,18 @@ $canonical = $scheme . '://' . $host . (($pageKey === 'product') ? ($_SERVER['RE
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
 
+<!-- Top moving promo banner -->
+<div class="announcement" role="region" aria-label="Online order discount">
+  <div class="announcement__viewport">
+    <div class="announcement__track">
+      <?php for ($rep = 0; $rep < 4; $rep++): ?>
+        <span class="announcement__item"><?= icon('sparkle', 'icon-xs') ?> GH₵ 10 OFF EVERY ORDER PLACED ON THE SITE — AUTOMATIC AT CHECKOUT</span>
+        <span class="announcement__item"><?= icon('leaf', 'icon-xs') ?> SHOP ONLINE AT RIAHGH.COM &amp; SAVE GH₵ 10</span>
+      <?php endfor; ?>
+    </div>
+  </div>
+</div>
+
 <!-- Header -->
 <header class="site-header" id="siteHeader">
   <div class="container header__inner">
