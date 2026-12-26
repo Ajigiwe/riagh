@@ -435,6 +435,79 @@ function db_set_setting(string $key, array $value): bool
  * One-time idempotent upgrade to the transport-point dispatch flow.
  * Safe to call on every request: it only writes when legacy values are found.
  */
+function db_migrate_boric_acid_gel_single_v6(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_boric_acid_gel_single_v6'))) {
+            return;
+        }
+        $presetsFile = RIAGH_ROOT . '/app/product_presets.php';
+        if (!is_file($presetsFile)) {
+            return;
+        }
+        require_once $presetsFile;
+        $target = null;
+        foreach (riahgh_product_presets() as $pr) {
+            if (($pr['slug'] ?? '') === 'boric-acid-gel-single-sachet') {
+                $target = $pr;
+                break;
+            }
+        }
+        if (!$target) {
+            return;
+        }
+        $products = db_all_products();
+        foreach ($products as $existing) {
+            if (($existing['slug'] ?? '') === 'boric-acid-gel-single-sachet') {
+                db_set_setting('migration_boric_acid_gel_single_v6', ['done_at' => date('c')]);
+                return;
+            }
+        }
+        $products[] = [
+            'slug'              => $target['slug'],
+            'name'              => $target['name'],
+            'short_name'        => $target['short_name'],
+            'subtitle'          => $target['subtitle'],
+            'price'             => (float) $target['price'],
+            'compare_at_price'  => null,
+            'badge'             => 'New',
+            'category'          => $target['category'],
+            'collections'       => $target['collections'],
+            'featured'          => false,
+            'featured_rank'     => count($products) + 1,
+            'is_bundle'         => false,
+            'rating'            => 4.9,
+            'review_count'      => 0,
+            'art'               => 'pouch',
+            'art_tone'          => 'clay',
+            'size'              => $target['size'],
+            'images'            => [
+                ['src' => $target['image'], 'alt' => $target['name']],
+            ],
+            'short_description' => $target['short_description'],
+            'description'       => $target['description'],
+            'benefits'          => $target['benefits'],
+            'how_to_use'        => $target['how_to_use'],
+            'ingredients'       => $target['ingredients'],
+            'allergens'         => $target['allergens'],
+            'faqs'              => [],
+            'important'         => $target['important'],
+            'reviews'           => [],
+            'pairs_with'        => [],
+        ];
+        db_save_products($products);
+        db_set_setting('migration_boric_acid_gel_single_v6', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_boric_acid_gel_v5(): void
 {
     static $done = false;
