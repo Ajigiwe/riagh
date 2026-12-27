@@ -36,6 +36,21 @@
   const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ------------------------------------------------------------------ */
+  /*  Show / hide password toggles                                       */
+  /* ------------------------------------------------------------------ */
+  $$('[data-password-toggle]').forEach((btn) => {
+    const input = $(btn.getAttribute('data-password-toggle'));
+    if (!input) return;
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
+    });
+  });
+
+  /* ------------------------------------------------------------------ */
   /*  Toasts                                                             */
   /* ------------------------------------------------------------------ */
   const toastStack = $('#toastStack');

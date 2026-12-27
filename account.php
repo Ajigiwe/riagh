@@ -197,7 +197,10 @@ render_partial('header');
             </div>
             <div class="field<?= isset($errors['password']) ? ' has-error' : '' ?>">
               <label for="regPass">Password *</label>
-              <input id="regPass" type="password" name="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
+              <div class="password-field">
+                <input id="regPass" type="password" name="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
+                <button class="password-toggle" type="button" data-password-toggle="#regPass" aria-controls="regPass" aria-pressed="false" aria-label="Show password">Show</button>
+              </div>
               <?php if (isset($errors['password'])): ?><span class="field__error"><?= e($errors['password']) ?></span><?php endif; ?>
             </div>
             <button class="btn btn--primary btn--block btn--lg" type="submit">Create free account <?= icon('arrow-right', 'icon-xs') ?></button>
@@ -212,7 +215,10 @@ render_partial('header');
             </div>
             <div class="field">
               <label for="loginPass">Password *</label>
-              <input id="loginPass" type="password" name="password" autocomplete="current-password" required>
+              <div class="password-field">
+                <input id="loginPass" type="password" name="password" autocomplete="current-password" required>
+                <button class="password-toggle" type="button" data-password-toggle="#loginPass" aria-controls="loginPass" aria-pressed="false" aria-label="Show password">Show</button>
+              </div>
             </div>
             <button class="btn btn--primary btn--block btn--lg" type="submit">Sign in <?= icon('arrow-right', 'icon-xs') ?></button>
           </form>

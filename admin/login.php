@@ -103,7 +103,10 @@ $cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
       </div>
       <div class="field">
         <label for="password">Password</label>
-        <input id="password" type="password" name="password" required autocomplete="<?= $isSetup ? 'new-password' : 'current-password' ?>"<?= $isSetup ? ' minlength="8"' : '' ?>>
+        <div class="password-field">
+          <input id="password" type="password" name="password" required autocomplete="<?= $isSetup ? 'new-password' : 'current-password' ?>"<?= $isSetup ? ' minlength="8"' : '' ?>>
+          <button class="password-toggle" type="button" data-password-toggle="#password" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
         <?php if ($isSetup): ?>
           <span class="field__hint">Minimum 8 characters. Stored hashed in <code>storage/admin.json</code>.</span>
         <?php endif; ?>
@@ -111,7 +114,10 @@ $cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
       <?php if ($isSetup): ?>
         <div class="field">
           <label for="confirm">Confirm password</label>
-          <input id="confirm" type="password" name="confirm" required autocomplete="new-password" minlength="8">
+          <div class="password-field">
+            <input id="confirm" type="password" name="confirm" required autocomplete="new-password" minlength="8">
+            <button class="password-toggle" type="button" data-password-toggle="#confirm" aria-controls="confirm" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
         </div>
       <?php endif; ?>
       <button class="btn btn--primary btn--block" type="submit" style="margin-top:6px;padding:12px 18px">
@@ -123,5 +129,18 @@ $cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
       <a href="<?= e(store_url('index.php')) ?>">← Back to storefront</a>
     </div>
   </div>
+  <script>
+    document.querySelectorAll('[data-password-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.querySelector(btn.getAttribute('data-password-toggle'));
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
+      });
+    });
+  </script>
 </body>
 </html>
