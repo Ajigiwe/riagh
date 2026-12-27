@@ -4,16 +4,21 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/partials/layout.php';
 admin_require_perm('data');
 
-$root  = RIAGH_ROOT;
-$actor = (string) ($_SESSION['admin_user'] ?? 'admin');
+$root    = RIAGH_ROOT;
+$actor   = (string) ($_SESSION['admin_user'] ?? 'admin');
+$isSuper = admin_is_super();
 
-/* ---- Authenticated backup download ---- */
+/* ---- Authenticated backup download (Super Admin only: archives contain secrets) ---- */
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['download'])) {
+    if (!$isSuper) {
+        admin_flash('error', 'Only the Super Admin can download backup archives because they contain password hashes and secret keys.');
+        admin_redirect('data.php');
+    }
     $file     = basename((string) $_GET['download']);
     $dir      = backup_dir($root);
     $realDir  = realpath($dir);
     $realPath = realpath($dir . '/' . $file);
-    if ($file === '' || $realDir === false || $realPath === false || dirname($realPath) !== $realDir || !is_file($realPath)) {
+    if ($file === '' || !preg_match('/^riagh-backup-[A-Za-z0-9._-]+\\.zip$/', $file) || $realDir === false || $realPath === false || dirname($realPath) !== $realDir || !is_file($realPath)) {
         admin_flash('error', 'Backup file not found.');
         admin_redirect('data.php');
     }
@@ -72,6 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $configs      = !empty($_POST['configs']);
         $confirm      = trim((string) ($_POST['confirm'] ?? ''));
 
+        if (!$isSuper && (in_array('admins', $tables, true) || $configs)) {
+            admin_flash('error', 'Only the Super Admin can restore admin accounts or runtime config files.');
+            admin_redirect('data.php?restore=' . rawurlencode($file));
+        }
         if ($confirm !== 'RESTORE') {
             admin_flash('error', 'Type RESTORE to confirm the restore. Nothing was changed.');
             admin_redirect('data.php?restore=' . rawurlencode($file));
@@ -82,10 +91,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $res = backup_restore($root, $file, [
-            'tables'        => $tables,
-            'media'         => $media,
-            'replace_media' => $replaceMedia,
-            'configs'       => $configs,
+            'tables'          => $tables,
+            'media'           => $media,
+            'replace_media'   => $replaceMedia,
+            'configs'         => $configs,
+            'allow_sensitive' => $isSuper,
         ], $actor);
 
         if (!empty($res['ok'])) {
@@ -426,18 +436,20 @@ admin_header('Data & Backups', 'data');
             <label>Database tables</label>
             <div style="display:flex;flex-direction:column;gap:8px">
               <?php foreach (backup_table_defs() as $table => $def):
-                  $hasTable = isset($available[$table]);
-                  $checked  = $hasTable && $table !== 'admins'; ?>
+                  $hasTable      = isset($available[$table]);
+                  $sensitiveTbl  = $table === 'admins';
+                  $canRestoreTbl = $hasTable && (!$sensitiveTbl || $isSuper);
+                  $checked       = $canRestoreTbl && !$sensitiveTbl; ?>
                 <label class="check-item" style="align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--ivory)">
-                  <input type="checkbox" name="tables[]" value="<?= e($table) ?>"<?= $checked ? ' checked' : '' ?><?= $hasTable ? '' : ' disabled' ?> style="margin-top:3px">
+                  <input type="checkbox" name="tables[]" value="<?= e($table) ?>"<?= $checked ? ' checked' : '' ?><?= $canRestoreTbl ? '' : ' disabled' ?> style="margin-top:3px">
                   <span>
                     <strong style="display:block;color:var(--olive-ink)"><?= e($def['label']) ?></strong>
-                    <small class="muted" style="font-size:.76rem"><?= $hasTable ? (int) ($backupCounts[$table] ?? 0) . ' row' . ((int) ($backupCounts[$table] ?? 0) === 1 ? '' : 's') . ' in backup' : 'Not included in this backup' ?></small>
+                    <small class="muted" style="font-size:.76rem"><?= $hasTable ? (int) ($backupCounts[$table] ?? 0) . ' row' . ((int) ($backupCounts[$table] ?? 0) === 1 ? '' : 's') . ' in backup' . ($sensitiveTbl && !$isSuper ? ' (Super Admin only)' : '') : 'Not included in this backup' ?></small>
                   </span>
                 </label>
               <?php endforeach; ?>
             </div>
-            <span class="field__hint">Admin accounts are unchecked by default so your current logins stay active.</span>
+            <span class="field__hint">Admin accounts are unchecked by default so your current logins stay active. Only the Super Admin can restore admin accounts.</span>
           </div>
 
           <div class="field">
@@ -458,10 +470,10 @@ admin_header('Data & Backups', 'data');
                 </span>
               </label>
               <label class="check-item" style="align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--ivory)">
-                <input type="checkbox" name="configs" value="1" style="margin-top:3px">
+                <input type="checkbox" name="configs" value="1"<?= $isSuper ? '' : ' disabled' ?> style="margin-top:3px">
                 <span>
                   <strong style="display:block;color:var(--olive-ink)">Runtime config files</strong>
-                  <small class="muted" style="font-size:.76rem"><?= (int) ($rm['config_count'] ?? 0) ?> file(s): DB, Paystack, SMS, deploy config &amp; admin.json</small>
+                  <small class="muted" style="font-size:.76rem"><?= (int) ($rm['config_count'] ?? 0) ?> file(s): DB, Paystack, SMS, deploy config &amp; admin.json<?= $isSuper ? '' : ' (Super Admin only)' ?></small>
                 </span>
               </label>
             </div>
@@ -570,7 +582,11 @@ admin_header('Data & Backups', 'data');
               <td data-label="Size" class="cell-num muted"><?= e(backup_format_bytes((int) $b['bytes'])) ?></td>
               <td class="cell-actions">
                 <div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-                  <a class="btn btn--outline btn--sm" href="<?= e(admin_url('data.php?download=' . rawurlencode((string) $b['file']))) ?>"><?= icon('download', 'icon-xs') ?> Download</a>
+                  <?php if ($isSuper): ?>
+                    <a class="btn btn--outline btn--sm" href="<?= e(admin_url('data.php?download=' . rawurlencode((string) $b['file']))) ?>"><?= icon('download', 'icon-xs') ?> Download</a>
+                  <?php else: ?>
+                    <span class="muted" style="font-size:.74rem;align-self:center" title="Backups contain password hashes and secret keys">Download: Super Admin only</span>
+                  <?php endif; ?>
                   <?php if ($valid): ?>
                     <a class="btn btn--outline btn--sm" href="<?= e(admin_url('data.php?restore=' . rawurlencode((string) $b['file'])) . '#restore') ?>"><?= icon('returns', 'icon-xs') ?> Restore</a>
                   <?php endif; ?>

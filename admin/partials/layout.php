@@ -120,9 +120,12 @@ function admin_header(string $title, string $active = 'dashboard'): void
       <a class="adm-nav__link" href="<?= e(store_url('index.php')) ?>" target="_blank" rel="noopener">
         <?= icon('arrow-up-right', 'icon-sm') ?><span>View Storefront</span>
       </a>
-      <a class="adm-nav__link" href="<?= e(admin_url('logout.php')) ?>">
-        <?= icon('arrow-left', 'icon-sm') ?><span>Sign Out</span>
-      </a>
+      <form method="post" action="<?= e(admin_url('logout.php')) ?>" style="margin:0">
+        <?= csrf_field() ?>
+        <button class="adm-nav__link" type="submit" style="width:100%;background:none;border:0;cursor:pointer;font:inherit">
+          <?= icon('arrow-left', 'icon-sm') ?><span>Sign Out</span>
+        </button>
+      </form>
     </div>
   </aside>
 

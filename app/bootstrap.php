@@ -2,9 +2,14 @@
 declare(strict_types=1);
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+    ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([
         'httponly' => true,
+        'secure'   => $isHttps,
         'samesite' => 'Lax',
+        'path'     => '/',
     ]);
     session_start();
 }

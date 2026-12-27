@@ -838,7 +838,15 @@ function backup_delete(string $root, string $file, string $actor = 'admin'): arr
 
 function backup_is_allowed_media_path(string $rel): bool
 {
-    if (!backup_safe_rel($rel) || basename($rel) === '.gitkeep') {
+    if (!backup_safe_rel($rel)) {
+        return false;
+    }
+    $base = basename($rel);
+    if ($base === '' || $base[0] === '.' || str_contains($base, "\0")) {
+        return false;
+    }
+    $ext = strtolower(pathinfo($base, PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
         return false;
     }
     foreach (['assets/img/products/uploads/', 'assets/img/popup/', 'assets/img/hero/'] as $prefix) {
@@ -852,7 +860,7 @@ function backup_is_allowed_media_path(string $rel): bool
 /**
  * Restore selected tables, media and/or runtime configs from a stored backup.
  *
- * @param array{tables?: array, media?: bool, replace_media?: bool, configs?: bool} $options
+ * @param array{tables?: array, media?: bool, replace_media?: bool, configs?: bool, allow_sensitive?: bool} $options
  */
 function backup_restore(string $root, string $file, array $options, string $actor = 'admin'): array
 {
@@ -866,8 +874,14 @@ function backup_restore(string $root, string $file, array $options, string $acto
     $media           = !empty($options['media']);
     $replaceMedia    = !empty($options['replace_media']);
     $configs         = !empty($options['configs']);
+    $allowSensitive  = !empty($options['allow_sensitive']);
 
     $baseLog = ['action' => 'restore', 'actor' => $actor, 'file' => $file];
+    if (!$allowSensitive && (in_array('admins', $tables, true) || $configs)) {
+        $error = 'Only the Super Admin can restore admin accounts or runtime config files.';
+        backup_log($root, $baseLog + ['ok' => false, 'error' => $error]);
+        return ['ok' => false, 'error' => $error];
+    }
     if ($file === '' || !preg_match('/^riagh-backup-[A-Za-z0-9._-]+\\.zip$/', $file)) {
         return ['ok' => false, 'error' => 'Invalid backup filename.'];
     }

@@ -526,6 +526,145 @@ function verify_csrf(?string $token): bool
     return is_string($token) && !empty($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $token);
 }
 
+/* ------------------------------------------------------------------ */
+/*  Login throttling (file-backed so clearing cookies cannot bypass)   */
+/* ------------------------------------------------------------------ */
+const LOGIN_THROTTLE_MAX_FAILS = 5;
+const LOGIN_THROTTLE_WINDOW    = 900; // 15 minutes
+
+function login_throttle_client_ip(): string
+{
+    $ip = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+}
+
+/**
+ * Keys checked together for a login attempt: per-IP and per-identifier.
+ *
+ * @return list<string>
+ */
+function login_throttle_keys(string $scope, string $identifier = ''): array
+{
+    $keys = [$scope . '-ip:' . hash('sha256', login_throttle_client_ip())];
+    $id = strtolower(trim($identifier));
+    if ($id !== '') {
+        $keys[] = $scope . '-id:' . hash('sha256', $id);
+    }
+    return $keys;
+}
+
+/**
+ * Open and lock the throttle store, returning [handle, data, now].
+ *
+ * @return array{0: resource|null, 1: array<string, array{fails:int,last:int}>, 2: int}
+ */
+function login_throttle_open(): array
+{
+    $now  = time();
+    $path = RIAGH_ROOT . '/storage/login-throttle.json';
+    $dir  = dirname($path);
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+        return [null, [], $now];
+    }
+    $fh = @fopen($path, 'c+');
+    if (!$fh) {
+        return [null, [], $now];
+    }
+    if (!@flock($fh, LOCK_EX)) {
+        @fclose($fh);
+        return [null, [], $now];
+    }
+    $raw  = stream_get_contents($fh);
+    $data = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
+    if (!is_array($data)) {
+        $data = [];
+    }
+    foreach ($data as $key => $entry) {
+        if (!is_array($entry) || (int) ($entry['last'] ?? 0) < $now - (LOGIN_THROTTLE_WINDOW * 4)) {
+            unset($data[$key]);
+        }
+    }
+    return [$fh, $data, $now];
+}
+
+function login_throttle_close($fh, array $data): void
+{
+    if (!is_resource($fh)) {
+        return;
+    }
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, (string) json_encode($data, JSON_UNESCAPED_SLASHES));
+    fflush($fh);
+    @flock($fh, LOCK_UN);
+    @fclose($fh);
+}
+
+/**
+ * Seconds remaining before another attempt is allowed (0 when not blocked).
+ *
+ * @param list<string> $keys
+ */
+function login_throttle_blocked(array $keys): int
+{
+    [$fh, $data, $now] = login_throttle_open();
+    if ($fh === null) {
+        return 0;
+    }
+    @flock($fh, LOCK_UN);
+    @fclose($fh);
+    $retry = 0;
+    foreach ($keys as $key) {
+        $entry = $data[$key] ?? null;
+        if (!is_array($entry)) {
+            continue;
+        }
+        $fails = (int) ($entry['fails'] ?? 0);
+        $last  = (int) ($entry['last'] ?? 0);
+        if ($fails >= LOGIN_THROTTLE_MAX_FAILS && ($now - $last) < LOGIN_THROTTLE_WINDOW) {
+            $retry = max($retry, LOGIN_THROTTLE_WINDOW - ($now - $last));
+        }
+    }
+    return max(0, $retry);
+}
+
+/**
+ * @param list<string> $keys
+ */
+function login_throttle_fail(array $keys): void
+{
+    [$fh, $data, $now] = login_throttle_open();
+    if ($fh === null) {
+        return;
+    }
+    foreach ($keys as $key) {
+        $entry = is_array($data[$key] ?? null) ? $data[$key] : ['fails' => 0, 'last' => 0];
+        if ((int) ($entry['last'] ?? 0) <= $now - LOGIN_THROTTLE_WINDOW) {
+            $entry['fails'] = 0;
+        }
+        $entry['fails'] = (int) ($entry['fails'] ?? 0) + 1;
+        $entry['last']  = $now;
+        $data[$key]     = $entry;
+    }
+    login_throttle_close($fh, $data);
+}
+
+/**
+ * @param list<string> $keys
+ */
+function login_throttle_clear(array $keys): void
+{
+    [$fh, $data, $now] = login_throttle_open();
+    if ($fh === null) {
+        return;
+    }
+    unset($now);
+    foreach ($keys as $key) {
+        unset($data[$key]);
+    }
+    login_throttle_close($fh, $data);
+}
+
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];

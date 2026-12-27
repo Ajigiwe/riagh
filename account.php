@@ -2,13 +2,6 @@
 declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
-$action = (string) ($_GET['action'] ?? '');
-if ($action === 'logout') {
-    unset($_SESSION['customer']);
-    flash('info', 'You’ve signed out. You can still shop anytime as a guest.');
-    redirect('account.php');
-}
-
 $tab    = (($_GET['tab'] ?? 'login') === 'register') ? 'register' : 'login';
 $errors = [];
 $old    = ['name' => '', 'phone' => ''];
@@ -18,6 +11,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['form'] = 'Your session expired. Please refresh and try again.';
     } else {
         $postAction = (string) ($_POST['action'] ?? '');
+
+        if ($postAction === 'logout') {
+            unset($_SESSION['customer']);
+            session_regenerate_id(true);
+            flash('info', 'You have signed out. You can still shop anytime as a guest.');
+            redirect('account.php');
+        }
 
         if ($postAction === 'apply_coupon' && customer_logged_in()) {
             $code = (string) ($_POST['code'] ?? '');
@@ -64,62 +64,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $old['phone'] = trim((string) ($_POST['phone'] ?? ''));
             $password     = (string) ($_POST['password'] ?? '');
 
-            $found = customer_find_by_phone($old['phone']);
-            if ($found && password_verify($password, (string) ($found['password_hash'] ?? ''))) {
-                session_regenerate_id(true);
-                $_SESSION['customer'] = [
-                    'id'        => $found['id'],
-                    'name'      => $found['name'],
-                    'phone'     => $found['phone'],
-                    'phone_key' => $found['phone_key'],
-                ];
-                flash('success', 'Welcome back, ' . $found['name'] . '!');
-                redirect('account.php');
-            }
-
-            $fails = (int) ($_SESSION['admin_login_fails'] ?? 0);
-            if ($fails >= 5) {
-                usleep(400000);
-            }
-            $adminCfg = $old['phone'] !== '' ? db_admin_find($old['phone']) : null;
-            if ($adminCfg && password_verify($password, (string) ($adminCfg['password_hash'] ?? ''))) {
-                unset($_SESSION['admin_login_fails']);
-                session_regenerate_id(true);
-                $role  = (string) ($adminCfg['role'] ?? 'super_admin');
-                $perms = (array) ($adminCfg['permissions'] ?? ['*']);
-                $_SESSION['admin_auth']    = true;
-                $_SESSION['admin_user']    = $adminCfg['username'];
-                $_SESSION['admin_display'] = $adminCfg['display_name'] ?? '';
-                $_SESSION['admin_role']    = $role;
-                $_SESSION['admin_perms']   = $perms;
-
-                $target = 'admin/index.php';
-                if ($role !== 'super_admin' && !in_array('*', $perms, true) && !in_array('dashboard', $perms, true)) {
-                    $permPages = [
-                        'orders'   => 'admin/orders.php',
-                        'products' => 'admin/products.php',
-                        'promos'   => 'admin/promos.php',
-                        'messages' => 'admin/messages.php',
-                        'hero'     => 'admin/hero.php',
-                        'popup'    => 'admin/popup.php',
-                        'sms'      => 'admin/sms.php',
-                        'payments' => 'admin/payments.php',
-                        'settings' => 'admin/settings.php',
-                        'deploy'   => 'admin/deploy.php',
-                        'data'     => 'admin/data.php',
+            $rawId = strtolower(trim($old['phone']));
+            $keys  = array_values(array_unique(array_merge(
+                login_throttle_keys('login', normalize_phone($old['phone'])),
+                $rawId !== '' ? login_throttle_keys('login', $rawId) : []
+            )));
+            $wait = login_throttle_blocked($keys);
+            if ($wait > 0) {
+                $minutes = max(1, (int) ceil($wait / 60));
+                $errors['form'] = 'Too many failed sign-in attempts. Please wait ' . $minutes . ' minute' . ($minutes === 1 ? '' : 's') . ' and try again.';
+            } else {
+                $found = customer_find_by_phone($old['phone']);
+                if ($found && password_verify($password, (string) ($found['password_hash'] ?? ''))) {
+                    login_throttle_clear($keys);
+                    session_regenerate_id(true);
+                    $_SESSION['customer'] = [
+                        'id'        => $found['id'],
+                        'name'      => $found['name'],
+                        'phone'     => $found['phone'],
+                        'phone_key' => $found['phone_key'],
                     ];
-                    foreach ($permPages as $perm => $page) {
-                        if (in_array($perm, $perms, true)) {
-                            $target = $page;
-                            break;
+                    flash('success', 'Welcome back, ' . $found['name'] . '!');
+                    redirect('account.php');
+                }
+
+                $adminCfg = $old['phone'] !== '' ? db_admin_find($old['phone']) : null;
+                if ($adminCfg && password_verify($password, (string) ($adminCfg['password_hash'] ?? ''))) {
+                    login_throttle_clear($keys);
+                    session_regenerate_id(true);
+                    $role  = (string) ($adminCfg['role'] ?? 'super_admin');
+                    $perms = (array) ($adminCfg['permissions'] ?? ['*']);
+                    $_SESSION['admin_auth']    = true;
+                    $_SESSION['admin_user']    = $adminCfg['username'];
+                    $_SESSION['admin_display'] = $adminCfg['display_name'] ?? '';
+                    $_SESSION['admin_role']    = $role;
+                    $_SESSION['admin_perms']   = $perms;
+
+                    $target = 'admin/index.php';
+                    if ($role !== 'super_admin' && !in_array('*', $perms, true) && !in_array('dashboard', $perms, true)) {
+                        $permPages = [
+                            'orders'   => 'admin/orders.php',
+                            'products' => 'admin/products.php',
+                            'promos'   => 'admin/promos.php',
+                            'messages' => 'admin/messages.php',
+                            'hero'     => 'admin/hero.php',
+                            'popup'    => 'admin/popup.php',
+                            'sms'      => 'admin/sms.php',
+                            'payments' => 'admin/payments.php',
+                            'settings' => 'admin/settings.php',
+                            'deploy'   => 'admin/deploy.php',
+                            'data'     => 'admin/data.php',
+                        ];
+                        foreach ($permPages as $perm => $page) {
+                            if (in_array($perm, $perms, true)) {
+                                $target = $page;
+                                break;
+                            }
                         }
                     }
+                    redirect($target);
                 }
-                redirect($target);
-            }
 
-            $_SESSION['admin_login_fails'] = $fails + 1;
-            $errors['form'] = 'Invalid phone number, username, or password.';
+                login_throttle_fail($keys);
+                usleep(250000);
+                $errors['form'] = 'Invalid phone number, username, or password.';
+            }
         }
     }
 }
@@ -223,7 +232,11 @@ render_partial('header');
             <p class="muted" style="font-size:.9rem;margin-bottom:18px"><?= e($customer['phone']) ?></p>
             <div style="display:flex;flex-direction:column;gap:8px">
               <a class="btn btn--primary btn--block" href="<?= e(base_url('shop.php')) ?>">Shop supplements</a>
-              <a class="btn btn--outline btn--block" href="<?= e(base_url('account.php?action=logout')) ?>">Sign out</a>
+              <form method="post" action="<?= e(base_url('account.php')) ?>" style="margin:0">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="logout">
+                <button class="btn btn--outline btn--block" type="submit">Sign out</button>
+              </form>
             </div>
           </div>
 

@@ -38,22 +38,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $userVal = trim((string) ($_POST['username'] ?? ''));
         $pass    = (string) ($_POST['password'] ?? '');
-        $cfg     = db_admin_find($userVal);
-        $fails   = (int) ($_SESSION['admin_login_fails'] ?? 0);
-        if ($fails >= 5) {
-            usleep(400000);
-        }
-        if ($cfg && password_verify($pass, (string) $cfg['password_hash'])) {
-            unset($_SESSION['admin_login_fails']);
-            session_regenerate_id(true);
-            $_SESSION['admin_auth']    = true;
-            $_SESSION['admin_user']    = $cfg['username'];
-            $_SESSION['admin_display'] = $cfg['display_name'] ?? '';
-            $_SESSION['admin_role']    = $cfg['role'] ?? 'super_admin';
-            $_SESSION['admin_perms']   = (array) ($cfg['permissions'] ?? ['*']);
-            admin_redirect(admin_first_allowed_page());
+        $keys    = login_throttle_keys('login', $userVal);
+        $wait    = login_throttle_blocked($keys);
+        if ($wait > 0) {
+            $minutes = max(1, (int) ceil($wait / 60));
+            $error   = 'Too many failed sign-in attempts. Please wait ' . $minutes . ' minute' . ($minutes === 1 ? '' : 's') . ' and try again.';
         } else {
-            $_SESSION['admin_login_fails'] = $fails + 1;
+            $cfg = db_admin_find($userVal);
+            if ($cfg && password_verify($pass, (string) $cfg['password_hash'])) {
+                login_throttle_clear($keys);
+                session_regenerate_id(true);
+                $_SESSION['admin_auth']    = true;
+                $_SESSION['admin_user']    = $cfg['username'];
+                $_SESSION['admin_display'] = $cfg['display_name'] ?? '';
+                $_SESSION['admin_role']    = $cfg['role'] ?? 'super_admin';
+                $_SESSION['admin_perms']   = (array) ($cfg['permissions'] ?? ['*']);
+                admin_redirect(admin_first_allowed_page());
+            }
+            login_throttle_fail($keys);
+            usleep(250000);
             $error = 'Invalid username or password.';
         }
     }

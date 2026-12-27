@@ -13,6 +13,14 @@ if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Disposition: attachment; filename="riahgh-orders-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
     if ($out !== false) {
+        // Neutralize spreadsheet formula injection in customer-supplied fields.
+        $csvCell = static function ($value): string {
+            $text = (string) $value;
+            if ($text !== '' && in_array($text[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'" . $text;
+            }
+            return $text;
+        };
         fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Transport Point', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Dispatch Fee', 'Total']);
         foreach (array_reverse($orders) as $o) {
             $itemSummary = implode('; ', array_map(
@@ -23,7 +31,7 @@ if (($_GET['export'] ?? '') === 'csv') {
             if ($st === 'demo-unpaid') {
                 $st = 'pending';
             }
-            fputcsv($out, [
+            $row = [
                 $o['reference'] ?? '',
                 $o['created_at'] ?? ($o['at'] ?? ''),
                 $st,
@@ -38,7 +46,8 @@ if (($_GET['export'] ?? '') === 'csv') {
                 $o['coupon'] ?? '',
                 $o['delivery_fee'] ?? 0,
                 $o['total'] ?? 0,
-            ]);
+            ];
+            fputcsv($out, array_map($csvCell, $row));
         }
         fclose($out);
     }

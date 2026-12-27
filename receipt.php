@@ -29,13 +29,22 @@ if (!$order) {
     exit('Order receipt not found.');
 }
 
-// Access check: admin, placing browser session, or logged-in owner
+// Access check: admin (orders permission), placing browser session, or logged-in owner
 $allowed = false;
-if (!empty($_SESSION['admin_auth'])) {
+if (!empty($_SESSION['admin_auth']) && !empty($_SESSION['admin_user'])) {
+    $adminRow = db_admin_find((string) $_SESSION['admin_user']);
+    if ($adminRow) {
+        $adminRole  = (string) ($adminRow['role'] ?? '');
+        $adminPerms = (array) ($adminRow['permissions'] ?? []);
+        if ($adminRole === 'super_admin' || in_array('*', $adminPerms, true) || in_array('orders', $adminPerms, true)) {
+            $allowed = true;
+        }
+    }
+}
+if (!$allowed && !empty($_SESSION['last_order']['reference']) && hash_equals((string) $_SESSION['last_order']['reference'], $ref)) {
     $allowed = true;
-} elseif (!empty($_SESSION['last_order']['reference']) && hash_equals((string) $_SESSION['last_order']['reference'], $ref)) {
-    $allowed = true;
-} elseif (customer_logged_in()) {
+}
+if (!$allowed && customer_logged_in()) {
     $cust = current_customer();
     $oPhone = normalize_phone((string) ($order['customer']['phone'] ?? ''));
     if (
