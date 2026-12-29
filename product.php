@@ -59,6 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_r
 $price   = (float) $product['price'];
 $compare = isset($product['compare_at_price']) && $product['compare_at_price'] !== null ? (float) $product['compare_at_price'] : null;
 $saving  = $compare !== null ? max(0.0, $compare - $price) : 0.0;
+$wholesalePrice = isset($product['wholesale_price']) && $product['wholesale_price'] !== null && $product['wholesale_price'] !== '' && (float) $product['wholesale_price'] > 0 ? (float) $product['wholesale_price'] : null;
+$wholesaleMoq   = $wholesalePrice !== null ? max(1, (int) ($product['wholesale_moq'] ?? 1)) : 0;
 $primaryCol = collection_by_slug($product['collections'][0]);
 $related = related_products($product, 3);
 $scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
@@ -191,6 +193,15 @@ render_partial('header');
           </span>
           <?php if ($saving > 0): ?><span class="product-info__save">Save <?= e(money($saving)) ?></span><?php endif; ?>
         </div>
+
+        <?php if ($wholesalePrice !== null): ?>
+          <div class="product-info__wholesale">
+            <span class="product-info__wholesale-label">Wholesale</span>
+            <span class="product-info__wholesale-price"><?= e(money($wholesalePrice)) ?> <small>per unit</small></span>
+            <span class="product-info__wholesale-moq">MOQ <?= (int) $wholesaleMoq ?> units</span>
+            <a href="<?= e(base_url('wholesale.php#enquiry')) ?>">Enquire <?= icon('arrow-right', 'icon-xs') ?></a>
+          </div>
+        <?php endif; ?>
 
         <p class="product-info__short"><?= e($product['short_description']) ?></p>
 

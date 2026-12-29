@@ -124,6 +124,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $price        = (float) ($_POST['price'] ?? 0);
         $compareRaw   = trim((string) ($_POST['compare_at_price'] ?? ''));
         $compareAt    = ($compareRaw !== '' && (float) $compareRaw > $price) ? (float) $compareRaw : null;
+        $wholesaleRaw = trim((string) ($_POST['wholesale_price'] ?? ''));
+        $wholesalePrice = ($wholesaleRaw !== '' && (float) $wholesaleRaw > 0) ? (float) $wholesaleRaw : null;
+        $wholesaleMoqRaw = trim((string) ($_POST['wholesale_moq'] ?? ''));
+        $wholesaleMoq = $wholesalePrice !== null ? max(1, (int) $wholesaleMoqRaw) : null;
         $badge        = trim((string) ($_POST['badge'] ?? ''));
         if ($badge === '' && $compareAt !== null) {
             $saveAmt = $compareAt - $price;
@@ -226,6 +230,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $p['subtitle']          = $subtitle;
                     $p['price']             = $price;
                     $p['compare_at_price']  = $compareAt;
+                    $p['wholesale_price']   = $wholesalePrice;
+                    $p['wholesale_moq']     = $wholesaleMoq;
                     $p['badge']             = $badge;
                     $p['category']          = $category;
                     $p['size']              = $size;
@@ -263,6 +269,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'subtitle'          => $subtitle,
                 'price'             => $price,
                 'compare_at_price'  => $compareAt,
+                'wholesale_price'   => $wholesalePrice,
+                'wholesale_moq'     => $wholesaleMoq,
                 'badge'             => $badge,
                 'category'          => $category,
                 'collections'       => $selectedCols,
@@ -376,6 +384,16 @@ if ($isNew || $editSlug !== '') {
             <div class="field">
               <label for="pPrice">Price (GH₵) *</label>
               <input id="pPrice" type="number" step="0.01" min="1" name="price" value="<?= e((string) $v('price')) ?>" required>
+            </div>
+            <div class="field">
+              <label for="pWholesale">Wholesale price (GH₵)</label>
+              <input id="pWholesale" type="number" step="0.01" min="0" name="wholesale_price" value="<?= e((string) ($v('wholesale_price') ?? '')) ?>" placeholder="e.g. 50">
+              <span class="field__hint">Optional. Shown as a wholesale offer on the product page.</span>
+            </div>
+            <div class="field">
+              <label for="pWholesaleMoq">Wholesale minimum order (units)</label>
+              <input id="pWholesaleMoq" type="number" min="1" step="1" name="wholesale_moq" value="<?= e((string) ($v('wholesale_moq') ?? '')) ?>" placeholder="e.g. 12">
+              <span class="field__hint">Minimum units per wholesale order.</span>
             </div>
             <div class="field">
               <label for="pCompare">Original price (slashed-out sale, GH₵)</label>
@@ -533,6 +551,8 @@ if ($isNew || $editSlug !== '') {
           if (p.price !== undefined && p.price !== null && p.price !== '') {
             setVal('pPrice', p.price);
           }
+          setVal('pWholesale', (p.wholesale_price !== undefined && p.wholesale_price !== null) ? p.wholesale_price : '');
+          setVal('pWholesaleMoq', (p.wholesale_moq !== undefined && p.wholesale_moq !== null) ? p.wholesale_moq : '');
           setVal('pCategory', p.category || '');
           setVal('pSize', p.size || '');
           setVal('pShortDesc', p.short_description || '');
