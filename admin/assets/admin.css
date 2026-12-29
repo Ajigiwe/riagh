@@ -402,15 +402,20 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; color: var(--ol
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex: none; padding: 6px 12px; font-size: .8rem; }
   .toolbar form { width: 100%; }
-  .search-input { min-width: 0; width: 100%; flex: 1; }
+  .search-input { min-width: 0; width: 100%; }
   .adm-filter-bar { flex-direction: column; align-items: stretch; gap: 8px; }
   .adm-filter-bar .search-input,
   .adm-filter-select,
-  .adm-filter-bar .btn { width: 100%; min-height: 42px; }
+  .adm-filter-bar .btn { width: 100%; min-width: 0; min-height: 42px; flex: 0 0 auto; }
 
   .form-actions { flex-direction: column-reverse; align-items: stretch; }
   .form-actions .btn { width: 100%; }
+  .upload-zone { padding: 14px; }
+  .upload-zone input[type="file"] { width: 100%; max-width: 100%; }
+  .preview-strip img { width: 56px; height: 70px; }
   .img-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .preset-row { flex-direction: column; align-items: stretch !important; }
+  .preset-row select, .preset-row .btn { width: 100%; flex: 0 0 auto !important; min-width: 0 !important; }
   .msg-card { padding: 14px 16px; }
   .msg-card__actions { gap: 6px; }
   .msg-card__actions form[style*="margin-left:auto"] { margin-left: 0 !important; }

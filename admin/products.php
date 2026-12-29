@@ -343,8 +343,8 @@ if ($isNew || $editSlug !== '') {
 
           <div class="field field--full" style="margin-bottom:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--olive-50)">
             <label for="pPreset">Quick-fill from product writeup (<?= count($presets) ?> products &amp; combos)</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">
-              <select id="pPreset" style="flex:1;min-width:220px">
+            <div class="preset-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">
+              <select id="pPreset" style="flex:1 1 220px;min-width:0;max-width:100%">
                 <option value="">— Choose a product writeup to auto-fill details —</option>
                 <?php foreach ($presets as $idx => $pr): ?>
                   <option value="<?= (int) $idx ?>"><?= ($idx + 1) . '. ' . e((string) $pr['name']) ?></option>
@@ -664,6 +664,15 @@ $filtered = array_values(array_filter($catalogue, static function (array $p) use
 }));
 
 if ($sortBy !== '' && $sortBy !== 'default') {
+    if ($sortBy === 'newest') {
+        // Catalogue order is oldest first (new products are appended); reverse it for newest first.
+        $catalogueOrder = array_flip(array_map(static fn(array $p): string => (string) ($p['slug'] ?? ''), $catalogue));
+        usort($filtered, static function (array $a, array $b) use ($catalogueOrder): int {
+            $ia = $catalogueOrder[(string) ($a['slug'] ?? '')] ?? -1;
+            $ib = $catalogueOrder[(string) ($b['slug'] ?? '')] ?? -1;
+            return $ib <=> $ia;
+        });
+    } else {
     usort($filtered, static function (array $a, array $b) use ($sortBy): int {
         return match ($sortBy) {
             'name_asc'    => strcasecmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? '')),
@@ -674,6 +683,7 @@ if ($sortBy !== '' && $sortBy !== 'default') {
             default       => 0,
         };
     });
+    }
 }
 $hasActiveFilter = ($qFilter !== '' || $catFilter !== '' || $statusFilter !== '' || ($sortBy !== '' && $sortBy !== 'default'));
 
@@ -709,6 +719,7 @@ admin_header('Products', 'products');
   </select>
   <select class="adm-filter-select" name="sort" aria-label="Sort products" onchange="this.form.submit()">
     <option value="default"<?= $sortBy === 'default' ? ' selected' : '' ?>>Sort: Default</option>
+    <option value="newest"<?= $sortBy === 'newest' ? ' selected' : '' ?>>Newest to oldest</option>
     <option value="name_asc"<?= $sortBy === 'name_asc' ? ' selected' : '' ?>>Name (A → Z)</option>
     <option value="name_desc"<?= $sortBy === 'name_desc' ? ' selected' : '' ?>>Name (Z → A)</option>
     <option value="price_asc"<?= $sortBy === 'price_asc' ? ' selected' : '' ?>>Price (Low → High)</option>
