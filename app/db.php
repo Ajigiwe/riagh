@@ -755,6 +755,75 @@ function db_migrate_boric_suppositories_v13(): void
     }
 }
 
+/**
+ * Keep an existing Boric Acid suppositories listing in sync with the preset
+ * (new image, copy, retail price and wholesale pricing) on live databases.
+ */
+function db_migrate_boric_suppositories_refresh_v14(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_boric_suppositories_refresh_v14'))) {
+            return;
+        }
+        $presetsFile = RIAGH_ROOT . '/app/product_presets.php';
+        if (!is_file($presetsFile)) {
+            return;
+        }
+        require_once $presetsFile;
+        $target = null;
+        foreach (riahgh_product_presets() as $pr) {
+            if (($pr['slug'] ?? '') === 'boric-acid-vaginal-suppositories-600mg-30') {
+                $target = $pr;
+                break;
+            }
+        }
+        if (!$target) {
+            return;
+        }
+        $products = db_all_products();
+        $found = false;
+        foreach ($products as &$existing) {
+            if (($existing['slug'] ?? '') === 'boric-acid-vaginal-suppositories-600mg-30') {
+                $existing['name']              = $target['name'];
+                $existing['short_name']        = $target['short_name'];
+                $existing['subtitle']          = $target['subtitle'];
+                $existing['price']             = (float) $target['price'];
+                $existing['compare_at_price']  = null;
+                $existing['wholesale_price']   = isset($target['wholesale_price']) ? (float) $target['wholesale_price'] : null;
+                $existing['wholesale_moq']     = isset($target['wholesale_moq']) ? (int) $target['wholesale_moq'] : null;
+                $existing['category']          = $target['category'];
+                $existing['collections']       = $target['collections'];
+                $existing['size']              = $target['size'];
+                $existing['images']            = [
+                    ['src' => $target['image'], 'alt' => $target['name']],
+                ];
+                $existing['short_description'] = $target['short_description'];
+                $existing['description']       = $target['description'];
+                $existing['benefits']          = $target['benefits'];
+                $existing['how_to_use']        = $target['how_to_use'];
+                $existing['ingredients']       = $target['ingredients'];
+                $existing['allergens']         = $target['allergens'];
+                $existing['important']         = $target['important'];
+                $found = true;
+                break;
+            }
+        }
+        unset($existing);
+        if ($found) {
+            db_save_products($products);
+        }
+        db_set_setting('migration_boric_suppositories_refresh_v14', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;
