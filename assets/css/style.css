@@ -993,6 +993,10 @@ body.page-checkout .whatsapp-float { display: none; }
 .form-card__step { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--olive-deep); color: var(--ivory); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; flex: none; }
 .form-card__head h2 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); }
 .form-card__head p { font-size: .8rem; color: var(--muted); }
+.form-section + .form-section { margin-top: 24px; padding-top: 24px; border-top: 1px dashed var(--line); }
+.form-section__head { margin-bottom: 14px; }
+.form-section__head h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 600; line-height: 1.2; color: var(--olive-deep); margin-bottom: 4px; }
+.form-section__head p { font-size: .8rem; color: var(--muted); line-height: 1.5; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .field { display: grid; gap: 6px; align-content: start; }
 .field--full { grid-column: 1 / -1; }

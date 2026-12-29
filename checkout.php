@@ -32,13 +32,10 @@ $old = [
     'phone'           => $custPhone,
     'delivery_method' => 'dispatch',
     'transport_point' => '',
-    'street'          => '',
-    'area'            => '',
     'city'            => '',
     'region'          => 'Greater Accra',
     'landmark'        => '',
     'order_notes'     => '',
-    'gift_note'       => '',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -110,8 +107,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? 'The ' . money($payOnDeliveryFee) . ' dispatch fee is paid directly to the delivery man on arrival.'
                     : 'Pay the transport company\'s delivery fee when your parcel arrives at your chosen transport point.'),
                 'address' => $isPickup ? $site['shipping']['pickup_location'] : [
-                    'street'   => $old['street'],
-                    'area'     => $old['area'],
                     'city'     => $old['city'],
                     'region'   => $old['region'],
                     'landmark' => $old['landmark'],
@@ -131,7 +126,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'pay_on_delivery_fee' => $payOnDeliveryFee,
             'total'       => $totalDue,
             'order_notes' => $old['order_notes'],
-            'gift_note'   => $old['gift_note'],
         ];
 
         $onlinePayment = $paystackActive && $totalDue > 0;
@@ -269,119 +263,101 @@ render_partial('header');
 
       <div class="checkout-layout">
         <div class="checkout-main">
-          <!-- 1. Contact -->
+          <!-- Contact & delivery -->
           <div class="form-card">
             <div class="form-card__head">
-              <span class="form-card__step" aria-hidden="true">1</span>
+              <span class="form-card__step" aria-hidden="true"><?= icon('user', 'icon-sm') ?></span>
               <div>
-                <h2>Contact details</h2>
-                <p><?= $isOnlineCheckout ? 'So we can send your receipt and payment confirmation.' : 'So we can confirm stock and send your payment link.' ?></p>
+                <h2>Contact &amp; delivery details</h2>
+                <p><?= $isOnlineCheckout ? 'So we can send your receipt, confirm payment and get your order to you.' : 'So we can confirm stock, send your payment link and get your order to you.' ?></p>
               </div>
             </div>
-            <div class="form-grid">
-              <div class="field<?= $fieldError('first_name') ?>">
-                <label for="firstName">First name</label>
-                <input id="firstName" type="text" name="first_name" value="<?= e($old['first_name']) ?>" autocomplete="given-name" required<?= $errAttr('first_name') ?>>
-                <span class="field__error" id="err-first_name"><?= e($errors['first_name'] ?? '') ?></span>
-              </div>
-              <div class="field<?= $fieldError('last_name') ?>">
-                <label for="lastName">Last name</label>
-                <input id="lastName" type="text" name="last_name" value="<?= e($old['last_name']) ?>" autocomplete="family-name" required<?= $errAttr('last_name') ?>>
-                <span class="field__error" id="err-last_name"><?= e($errors['last_name'] ?? '') ?></span>
-              </div>
-              <div class="field<?= $fieldError('email') ?>">
-                <label for="email">Email address</label>
-                <input id="email" type="email" name="email" value="<?= e($old['email']) ?>" autocomplete="email" placeholder="you@email.com" required<?= $errAttr('email') ?>>
-                <span class="field__error" id="err-email"><?= e($errors['email'] ?? '') ?></span>
-              </div>
-              <div class="field<?= $fieldError('phone') ?>">
-                <label for="phone">Phone / WhatsApp</label>
-                <input id="phone" type="tel" name="phone" value="<?= e($old['phone']) ?>" autocomplete="tel" placeholder="024 000 0000" required<?= $errAttr('phone') ?>>
-                <span class="field__error" id="err-phone"><?= e($errors['phone'] ?? '') ?></span>
-              </div>
-            </div>
-          </div>
 
-          <!-- 2. Delivery -->
-          <div class="form-card">
-            <div class="form-card__head">
-              <span class="form-card__step" aria-hidden="true">2</span>
-              <div>
-                <h2>Delivery method</h2>
+            <div class="form-section">
+              <div class="form-section__head">
+                <h3>Contact details</h3>
+              </div>
+              <div class="form-grid">
+                <div class="field<?= $fieldError('first_name') ?>">
+                  <label for="firstName">First name</label>
+                  <input id="firstName" type="text" name="first_name" value="<?= e($old['first_name']) ?>" autocomplete="given-name" required<?= $errAttr('first_name') ?>>
+                  <span class="field__error" id="err-first_name"><?= e($errors['first_name'] ?? '') ?></span>
+                </div>
+                <div class="field<?= $fieldError('last_name') ?>">
+                  <label for="lastName">Last name</label>
+                  <input id="lastName" type="text" name="last_name" value="<?= e($old['last_name']) ?>" autocomplete="family-name" required<?= $errAttr('last_name') ?>>
+                  <span class="field__error" id="err-last_name"><?= e($errors['last_name'] ?? '') ?></span>
+                </div>
+                <div class="field<?= $fieldError('email') ?>">
+                  <label for="email">Email address</label>
+                  <input id="email" type="email" name="email" value="<?= e($old['email']) ?>" autocomplete="email" placeholder="you@email.com" required<?= $errAttr('email') ?>>
+                  <span class="field__error" id="err-email"><?= e($errors['email'] ?? '') ?></span>
+                </div>
+                <div class="field<?= $fieldError('phone') ?>">
+                  <label for="phone">Phone / WhatsApp</label>
+                  <input id="phone" type="tel" name="phone" value="<?= e($old['phone']) ?>" autocomplete="tel" placeholder="024 000 0000" required<?= $errAttr('phone') ?>>
+                  <span class="field__error" id="err-phone"><?= e($errors['phone'] ?? '') ?></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section__head">
+                <h3>Delivery method</h3>
                 <p>Dispatch to your chosen transport point for <?= e(money(dispatch_fee())) ?>. Within Greater Accra the dispatch fee is paid directly to the delivery man on arrival and is not added to your total. Outside Greater Accra it is added to your order total at checkout.</p>
               </div>
+              <div class="radio-cards" role="radiogroup" aria-label="Delivery method">
+                <?php foreach ($options as $key => $opt):
+                    $isChecked = $method === $key;
+                    $optFee = (float) $opt['fee'];
+                    $isFree = $key === 'pickup';
+                    $cardPrice = $isFree ? 'Free' : money($optFee);
+                    if ($key === 'dispatch' && $optFee > 0) {
+                        $cardPrice = money($optFee) . ($isAccraDestination ? ' · on delivery' : ' · at checkout');
+                    } ?>
+                  <label class="radio-card<?= $isChecked ? ' is-checked' : '' ?>" title="<?= e($opt['note']) ?>">
+                    <input type="radio" name="delivery_method" value="<?= e($key) ?>"<?= $isChecked ? ' checked' : '' ?>>
+                    <span class="radio-card__top">
+                      <strong><?= e($opt['label']) ?></strong>
+                      <span class="radio-card__dot" aria-hidden="true"></span>
+                    </span>
+                    <span class="radio-card__price" data-delivery-price="<?= e($key) ?>"><?= e($cardPrice) ?></span>
+                    <small><?= e($opt['eta']) ?> · <?= e($opt['note']) ?></small>
+                  </label>
+                <?php endforeach; ?>
+              </div>
             </div>
-            <div class="radio-cards" role="radiogroup" aria-label="Delivery method">
-              <?php foreach ($options as $key => $opt):
-                  $isChecked = $method === $key;
-                  $optFee = (float) $opt['fee'];
-                  $isFree = $key === 'pickup';
-                  $cardPrice = $isFree ? 'Free' : money($optFee);
-                  if ($key === 'dispatch' && $optFee > 0) {
-                      $cardPrice = money($optFee) . ($isAccraDestination ? ' · on delivery' : ' · at checkout');
-                  } ?>
-                <label class="radio-card<?= $isChecked ? ' is-checked' : '' ?>" title="<?= e($opt['note']) ?>">
-                  <input type="radio" name="delivery_method" value="<?= e($key) ?>"<?= $isChecked ? ' checked' : '' ?>>
-                  <span class="radio-card__top">
-                    <strong><?= e($opt['label']) ?></strong>
-                    <span class="radio-card__dot" aria-hidden="true"></span>
-                  </span>
-                  <span class="radio-card__price" data-delivery-price="<?= e($key) ?>"><?= e($cardPrice) ?></span>
-                  <small><?= e($opt['eta']) ?> · <?= e($opt['note']) ?></small>
-                </label>
-              <?php endforeach; ?>
-            </div>
-          </div>
 
-          <!-- 3. Address -->
-          <div class="form-card">
-            <div class="form-card__head">
-              <span class="form-card__step" aria-hidden="true">3</span>
-              <div>
-                <h2>Delivery address &amp; destination</h2>
+            <div class="form-section">
+              <div class="form-section__head">
+                <h3>Delivery destination</h3>
                 <p>Tell us where to deliver your parcel.</p>
               </div>
-            </div>
-            <fieldset class="form-grid" data-address-fieldset style="border:0;padding:0;margin:0;min-width:0">
-              <legend class="sr-only">Delivery address and destination</legend>
-              <div class="field field--full<?= $fieldError('street') ?>">
-                <label for="street">Street / house number <span class="opt">(optional)</span></label>
-                <input id="street" type="text" name="street" value="<?= e($old['street']) ?>" autocomplete="address-line1" placeholder="e.g. 14 Mahogany Close"<?= $errAttr('street') ?>>
-                <span class="field__error" id="err-street"><?= e($errors['street'] ?? '') ?></span>
-              </div>
-              <div class="field<?= $fieldError('area') ?>">
-                <label for="area">Neighbourhood / area <span class="opt">(optional)</span></label>
-                <input id="area" type="text" name="area" value="<?= e($old['area']) ?>" autocomplete="address-line2" placeholder="e.g. East Legon"<?= $errAttr('area') ?>>
-                <span class="field__error" id="err-area"><?= e($errors['area'] ?? '') ?></span>
-              </div>
-              <div class="field<?= $fieldError('city') ?>">
-                <label for="city">City / town</label>
-                <input id="city" type="text" name="city" value="<?= e($old['city']) ?>" autocomplete="address-level2" placeholder="e.g. Accra"<?= $errAttr('city') ?>>
-                <span class="field__error" id="err-city"><?= e($errors['city'] ?? '') ?></span>
-              </div>
-              <div class="field<?= $fieldError('region') ?>">
-                <label for="region">Region</label>
-                <select id="region" name="region" autocomplete="address-level1" data-checkout-region<?= $errAttr('region') ?>>
-                  <?php foreach ($regions as $region): ?>
-                    <option value="<?= e($region) ?>"<?= $old['region'] === $region ? ' selected' : '' ?>><?= e($region) ?></option>
-                  <?php endforeach; ?>
-                </select>
-                <span class="field__error" id="err-region"><?= e($errors['region'] ?? '') ?></span>
-              </div>
-              <div class="field field--full">
-                <label for="landmark">Nearest landmark <span class="opt">(optional)</span></label>
-                <input id="landmark" type="text" name="landmark" value="<?= e($old['landmark']) ?>" placeholder="e.g. Opposite the Total filling station">
-              </div>
-              <div class="field field--full">
-                <label for="order_notes">Delivery notes <span class="opt">(optional)</span></label>
-                <textarea id="order_notes" name="order_notes" rows="3" placeholder="Gate colour, best time to call, or anything else the transport company should know."><?= e($old['order_notes']) ?></textarea>
-              </div>
-            </fieldset>
-            <div class="form-grid" style="margin-top:14px">
-              <div class="field field--full">
-                <label for="gift_note">Gift note <span class="opt">(optional — we’ll hand-write it on ivory card)</span></label>
-                <textarea id="gift_note" name="gift_note" rows="2" placeholder="e.g. Happy birthday, Ama! Treat yourself."><?= e($old['gift_note']) ?></textarea>
-              </div>
+              <fieldset class="form-grid" data-address-fieldset style="border:0;padding:0;margin:0;min-width:0">
+                <legend class="sr-only">Delivery destination</legend>
+                <div class="field<?= $fieldError('city') ?>">
+                  <label for="city">City / town</label>
+                  <input id="city" type="text" name="city" value="<?= e($old['city']) ?>" autocomplete="address-level2" placeholder="e.g. Accra"<?= $errAttr('city') ?>>
+                  <span class="field__error" id="err-city"><?= e($errors['city'] ?? '') ?></span>
+                </div>
+                <div class="field<?= $fieldError('region') ?>">
+                  <label for="region">Region</label>
+                  <select id="region" name="region" autocomplete="address-level1" data-checkout-region<?= $errAttr('region') ?>>
+                    <?php foreach ($regions as $region): ?>
+                      <option value="<?= e($region) ?>"<?= $old['region'] === $region ? ' selected' : '' ?>><?= e($region) ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                  <span class="field__error" id="err-region"><?= e($errors['region'] ?? '') ?></span>
+                </div>
+                <div class="field field--full">
+                  <label for="landmark">Nearest landmark <span class="opt">(optional)</span></label>
+                  <input id="landmark" type="text" name="landmark" value="<?= e($old['landmark']) ?>" placeholder="e.g. Opposite the Total filling station">
+                </div>
+                <div class="field field--full">
+                  <label for="order_notes">Delivery notes <span class="opt">(optional)</span></label>
+                  <textarea id="order_notes" name="order_notes" rows="3" placeholder="Gate colour, best time to call, or anything else the transport company should know."><?= e($old['order_notes']) ?></textarea>
+                </div>
+              </fieldset>
             </div>
           </div>
 
