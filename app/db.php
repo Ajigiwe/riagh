@@ -1185,7 +1185,7 @@ function db_save_products_with_pdo(PDO $pdo, array $products): bool
             }
             $json = json_encode($p, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             if ($json === false) {
-                continue;
+                throw new RuntimeException('Could not encode product "' . (string) ($p['slug'] ?? '') . '": ' . json_last_error_msg());
             }
             $stmt->execute([
                 ':slug'  => (string) $p['slug'],

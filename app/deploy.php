@@ -175,6 +175,50 @@ function deploy_http_get(string $url, array $headers = [], int $timeout = 30): a
     ];
 }
 
+/**
+ * Parse the latest commit from the public GitHub commits Atom feed.
+ * Used as a fallback when api.github.com is rate-limited or unreachable.
+ *
+ * @return array{sha:string,short:string,message:string,author:string,date:string,url:string}|null
+ */
+function deploy_parse_commit_feed(string $xml, string $repo, string $branch): ?array
+{
+    if ($xml === '' || !preg_match('#<entry\b[^>]*>(.*?)</entry>#s', $xml, $entryMatch)) {
+        return null;
+    }
+    $entry = $entryMatch[1];
+    $sha   = '';
+    if (preg_match('#Grit::Commit/([0-9a-f]{40})#', $entry, $m)) {
+        $sha = $m[1];
+    } elseif (preg_match('#/commit/([0-9a-f]{40})#', $entry, $m)) {
+        $sha = $m[1];
+    }
+    if ($sha === '') {
+        return null;
+    }
+    $message = '';
+    if (preg_match('#<title>\s*(.*?)\s*</title>#s', $entry, $m)) {
+        $decoded = html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $message = trim(strtok(trim($decoded), "\r\n") ?: trim($decoded));
+    }
+    $date = '';
+    if (preg_match('#<updated>\s*([^<]+?)\s*</updated>#', $entry, $m)) {
+        $date = trim($m[1]);
+    }
+    $author = '';
+    if (preg_match('#<author>.*?<name>\s*([^<]*?)\s*</name>#s', $entry, $m)) {
+        $author = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+    return [
+        'sha'     => $sha,
+        'short'   => substr($sha, 0, 7),
+        'message' => $message,
+        'author'  => $author,
+        'date'    => $date,
+        'url'     => 'https://github.com/' . $repo . '/commit/' . $sha,
+    ];
+}
+
 function deploy_remote_commit(string $root, string $branch, bool $force = false): array
 {
     $cacheFile = rtrim($root, '/\\') . '/storage/deploy-remote.json';
@@ -226,7 +270,25 @@ function deploy_remote_commit(string $root, string $branch, bool $force = false)
     if ($res['status'] === 403) {
         $error = 'GitHub API rate limit or access denied (' . $error . ')';
     }
-    if ($cachedCommit !== null && ($cache['branch'] ?? '') === $branch) {
+
+    // Fallback: the public commits Atom feed is not subject to the GitHub API rate limit.
+    $feedUrl = 'https://github.com/' . RIAGH_DEPLOY_REPO . '/commits/' . rawurlencode($branch) . '.atom';
+    $feedRes = deploy_http_get($feedUrl, ['Accept: application/atom+xml, application/xml, text/xml'], 15);
+    if (!empty($feedRes['ok'])) {
+        $feedCommit = deploy_parse_commit_feed($feedRes['body'], RIAGH_DEPLOY_REPO, $branch);
+        if ($feedCommit !== null) {
+            deploy_atomic_write($cacheFile, (string) json_encode([
+                'branch'     => $branch,
+                'fetched_at' => time(),
+                'commit'     => $feedCommit,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+            return ['ok' => true, 'cached' => false, 'source' => 'atom'] + $feedCommit;
+        }
+    }
+
+    // Only show a stale cached commit for display refreshes. Never let a deploy
+    // silently run against an old cached commit.
+    if (!$force && $cachedCommit !== null && ($cache['branch'] ?? '') === $branch) {
         return ['ok' => true, 'cached' => true, 'stale' => true, 'error' => $error] + $cachedCommit;
     }
     return ['ok' => false, 'error' => $error];

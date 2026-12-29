@@ -470,6 +470,29 @@ function pipeline_status_label(string $status): string
 /* ------------------------------------------------------------------ */
 /*  Product field normalisation                                       */
 /* ------------------------------------------------------------------ */
+/**
+ * Ensure a string is valid UTF-8 so it cannot break json_encode / DB storage.
+ */
+function telegram_clean_utf8(string $value): string
+{
+    if ($value === '' || preg_match('//u', $value) === 1) {
+        return $value;
+    }
+    if (function_exists('mb_convert_encoding')) {
+        $clean = @mb_convert_encoding($value, 'UTF-8', 'UTF-8');
+        if (is_string($clean)) {
+            return $clean;
+        }
+    }
+    if (function_exists('iconv')) {
+        $clean = @iconv('UTF-8', 'UTF-8//IGNORE', $value);
+        if (is_string($clean)) {
+            return $clean;
+        }
+    }
+    return (string) preg_replace('/[\x80-\xFF]/', '', $value);
+}
+
 function telegram_slugify(string $text): string
 {
     $text = strtolower(trim($text));
@@ -614,13 +637,18 @@ function pipeline_normalize_product_fields(array $raw, array $existing = []): ar
     ];
     foreach ($textLimits as $key => $max) {
         if (array_key_exists($key, $raw)) {
-            $val = trim((string) $raw[$key]);
+            $val = trim(telegram_clean_utf8((string) $raw[$key]));
             if (function_exists('mb_substr')) {
                 $val = mb_substr($val, 0, $max);
             } else {
                 $val = substr($val, 0, $max);
             }
             $product[$key] = $val;
+        }
+    }
+    foreach ($product as $key => $val) {
+        if (is_string($val) && $key !== 'slug') {
+            $product[$key] = telegram_clean_utf8($val);
         }
     }
     if (array_key_exists('slug', $raw)) {
@@ -1174,16 +1202,20 @@ function telegram_admin_pending_text(array $sub): string
  *
  * @return array{ok:bool,error:string,product:?array,submission:?array}
  */
-function pipeline_approve(string $id, string $actor = 'admin', ?array $productOverride = null, ?array $imagesOverride = null): array
+function pipeline_approve(string $id, string $actor = 'admin', ?array $productOverride = null, ?array $imagesOverride = null, bool $allowRepublish = false): array
 {
-    $result = pipeline_mutate(function (array &$subs, bool &$changed) use ($id, $actor, $productOverride, $imagesOverride): array {
+    $wasPending = false;
+    $result = pipeline_mutate(function (array &$subs, bool &$changed) use ($id, $actor, $productOverride, $imagesOverride, $allowRepublish, &$wasPending): array {
         foreach ($subs as $i => $sub) {
             if ((string) ($sub['id'] ?? '') !== $id) {
                 continue;
             }
-            if (($sub['status'] ?? '') !== 'pending') {
-                return ['ok' => false, 'error' => 'Only pending submissions can be approved (this one is ' . pipeline_status_label((string) ($sub['status'] ?? '')) . ').', 'product' => null, 'submission' => $sub];
+            $status      = (string) ($sub['status'] ?? '');
+            $isRepublish = $allowRepublish && $status === 'approved';
+            if ($status !== 'pending' && !$isRepublish) {
+                return ['ok' => false, 'error' => 'Only pending submissions can be approved (this one is ' . pipeline_status_label($status) . ').', 'product' => null, 'submission' => $sub];
             }
+            $wasPending = $status === 'pending';
             $raw     = $productOverride !== null ? $productOverride : [];
             $product = pipeline_normalize_product_fields($raw, is_array($sub['product'] ?? null) ? $sub['product'] : []);
             $name    = trim((string) ($product['name'] ?? ''));
@@ -1198,6 +1230,7 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
             $imagesSrc = $imagesOverride !== null ? $imagesOverride : (is_array($sub['images'] ?? null) ? $sub['images'] : []);
             $oldName   = trim((string) ($sub['product']['name'] ?? ''));
             $images    = [];
+            $missingImages = [];
             foreach ($imagesSrc as $img) {
                 if (!is_array($img)) {
                     continue;
@@ -1206,11 +1239,18 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
                 if ($src === '') {
                     continue;
                 }
+                if (!preg_match('#^https?://#i', $src) && !is_file(RIAGH_ROOT . '/' . ltrim($src, '/'))) {
+                    $missingImages[] = $src;
+                    continue;
+                }
                 $alt = trim((string) ($img['alt'] ?? ''));
                 if ($alt === '' || ($oldName !== '' && $alt === $oldName)) {
                     $alt = $name;
                 }
                 $images[] = ['src' => $src, 'alt' => $alt];
+            }
+            if (!empty($missingImages)) {
+                return ['ok' => false, 'error' => 'Product image file missing on the server: ' . implode(', ', $missingImages) . '. Please upload the product again.', 'product' => null, 'submission' => $sub];
             }
             if (empty($images)) {
                 return ['ok' => false, 'error' => 'At least one product image is required.', 'product' => null, 'submission' => $sub];
@@ -1301,7 +1341,18 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
             ];
             $catalogue[] = $newProduct;
             if (!db_save_products($catalogue)) {
-                return ['ok' => false, 'error' => 'Could not save the product catalogue.', 'product' => null, 'submission' => $sub];
+                return ['ok' => false, 'error' => 'Could not save the product catalogue. Check database permissions and try again.', 'product' => null, 'submission' => $sub];
+            }
+            // Confirm the new product really persisted before reporting success.
+            $savedOk = false;
+            foreach (db_all_products() as $savedProduct) {
+                if ((string) ($savedProduct['slug'] ?? '') === $slug) {
+                    $savedOk = true;
+                    break;
+                }
+            }
+            if (!$savedOk) {
+                return ['ok' => false, 'error' => 'The product was not saved in the catalogue. Check database permissions and try again.', 'product' => null, 'submission' => $sub];
             }
 
             $now = date('c');
@@ -1310,7 +1361,11 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
             $sub['status']        = 'approved';
             $sub['reviewed_at']   = $now;
             $sub['reviewed_by']   = $actor;
-            $sub['approved_at']   = $now;
+            if ($isRepublish) {
+                $sub['republished_at'] = $now;
+            } else {
+                $sub['approved_at'] = $now;
+            }
             $sub['product_slug']  = $slug;
             $sub['updated_at']    = $now;
             $subs[$i]             = $sub;
@@ -1324,8 +1379,8 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
         $sub = $result['submission'];
         $slug = (string) ($result['product']['slug'] ?? '');
         $url  = telegram_storefront_url('product.php?slug=' . rawurlencode($slug));
-        telegram_log(['action' => 'approved', 'id' => $id, 'slug' => $slug, 'by' => $actor]);
-        if (telegram_is_configured() && (string) ($sub['chat_id'] ?? '') !== '') {
+        telegram_log(['action' => $wasPending ? 'approved' : 'republished', 'id' => $id, 'slug' => $slug, 'by' => $actor]);
+        if ($wasPending && telegram_is_configured() && (string) ($sub['chat_id'] ?? '') !== '') {
             $text = "🎉 Great news! Your product \"" . (string) ($result['product']['name'] ?? '') . "\" has been approved and is now live in the riahgh store.\n\n" . $url;
             telegram_send_message((string) $sub['chat_id'], $text);
         }

@@ -161,6 +161,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         admin_redirect('pipeline.php');
     }
 
+    if ($action === 'republish') {
+        $id  = trim((string) ($_POST['id'] ?? ''));
+        $res = pipeline_approve($id, $adminUser, null, null, true);
+        if ($res['ok']) {
+            $prod = $res['product'] ?? [];
+            admin_flash('success', "Published again: '" . (string) ($prod['name'] ?? '') . "' at product.php?slug=" . (string) ($prod['slug'] ?? ''));
+        } else {
+            admin_flash('error', $res['error'] ?: 'Could not publish that submission again.');
+        }
+        admin_redirect('pipeline.php');
+    }
+
     if ($action === 'delete_submission') {
         $id  = trim((string) ($_POST['id'] ?? ''));
         $res = pipeline_delete_submission($id);
@@ -177,6 +189,13 @@ $cfg             = telegram_config();
 $viewId          = trim((string) ($_GET['view'] ?? ''));
 $viewSub         = $viewId !== '' ? pipeline_find($viewId) : null;
 $allSubs         = pipeline_all();
+$catalogueSlugs  = [];
+foreach (db_all_products() as $cp) {
+    $cpSlug = (string) ($cp['slug'] ?? '');
+    if ($cpSlug !== '') {
+        $catalogueSlugs[$cpSlug] = true;
+    }
+}
 $pendingSubs     = [];
 $historySubs     = [];
 $draftCount      = 0;
@@ -407,15 +426,40 @@ admin_header('Product Pipeline', 'pipeline');
         <div class="meta-item"><dt>Status</dt><dd><?= e(pipeline_status_label((string) ($viewSub['status'] ?? ''))) ?></dd></div>
         <div class="meta-item"><dt>Submitted by</dt><dd><?= e((string) ($viewSub['from_name'] ?? 'Telegram user')) ?> (chat <?= e((string) ($viewSub['chat_id'] ?? '')) ?>)</dd></div>
         <?php if (!empty($viewSub['reviewed_by'])): ?><div class="meta-item"><dt>Reviewed by</dt><dd><?= e((string) $viewSub['reviewed_by']) ?><?= !empty($viewSub['reviewed_at']) ? ' · ' . e(admin_date((string) $viewSub['reviewed_at'])) : '' ?></dd></div><?php endif; ?>
-        <?php if (!empty($viewSub['product_slug'])): ?><div class="meta-item"><dt>Product</dt><dd><a href="<?= e(store_url('product.php?slug=' . urlencode((string) $viewSub['product_slug']))) ?>" target="_blank" rel="noopener" style="text-decoration:underline">View on storefront</a></dd></div><?php endif; ?>
+        <?php if (!empty($viewSub['product_slug'])):
+            $slugInCatalogue = isset($catalogueSlugs[(string) $viewSub['product_slug']]); ?>
+          <div class="meta-item"><dt>Product</dt><dd>
+            <?php if ($slugInCatalogue): ?>
+              <a href="<?= e(store_url('product.php?slug=' . urlencode((string) $viewSub['product_slug']))) ?>" target="_blank" rel="noopener" style="text-decoration:underline">View on storefront</a>
+            <?php else: ?>
+              <span class="pill pill--red">Not in catalogue</span>
+            <?php endif; ?>
+          </dd></div>
+        <?php endif; ?>
         <?php if (trim((string) ($viewSub['reject_reason'] ?? '')) !== ''): ?><div class="meta-item" style="grid-column:1/-1"><dt>Rejection reason</dt><dd><?= e((string) $viewSub['reject_reason']) ?></dd></div><?php endif; ?>
       </dl>
-      <form method="post" style="margin-top:16px" onsubmit="return confirm('Remove this submission record from the pipeline?');">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="delete_submission">
-        <input type="hidden" name="id" value="<?= e((string) $viewSub['id']) ?>">
-        <button class="btn btn--danger btn--sm" type="submit"><?= icon('trash', 'icon-xs') ?> Remove record</button>
-      </form>
+      <?php if (($viewSub['status'] ?? '') === 'approved' && (!empty($viewSub['product_slug']) && !isset($catalogueSlugs[(string) $viewSub['product_slug']]))): ?>
+        <div class="adm-flash adm-flash--error" role="alert" style="margin:14px 0 0">
+          <?= icon('info', 'icon-sm') ?>
+          <span>This submission is marked approved but its product is missing from the catalogue. Use “Publish again” to re-add it.</span>
+        </div>
+      <?php endif; ?>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center">
+        <?php if (($viewSub['status'] ?? '') === 'approved'): ?>
+          <form method="post" style="margin:0" onsubmit="return confirm('Publish this approved submission to the catalogue again?');">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="republish">
+            <input type="hidden" name="id" value="<?= e((string) $viewSub['id']) ?>">
+            <button class="btn btn--primary btn--sm" type="submit"><?= icon('upload', 'icon-sm') ?> Publish again</button>
+          </form>
+        <?php endif; ?>
+        <form method="post" style="margin:0" onsubmit="return confirm('Remove this submission record from the pipeline?');">
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="delete_submission">
+          <input type="hidden" name="id" value="<?= e((string) $viewSub['id']) ?>">
+          <button class="btn btn--danger btn--sm" type="submit"><?= icon('trash', 'icon-xs') ?> Remove record</button>
+        </form>
+      </div>
     </div>
   </div>
 <?php endif; ?>
@@ -595,8 +639,10 @@ admin_header('Product Pipeline', 'pipeline');
         </thead>
         <tbody>
           <?php foreach ($historySubs as $sub):
-              $sp     = array_merge(pipeline_blank_product(), is_array($sub['product'] ?? null) ? $sub['product'] : []);
-              $status = (string) ($sub['status'] ?? ''); ?>
+              $sp       = array_merge(pipeline_blank_product(), is_array($sub['product'] ?? null) ? $sub['product'] : []);
+              $status   = (string) ($sub['status'] ?? '');
+              $slug     = (string) ($sub['product_slug'] ?? '');
+              $inCat    = $slug !== '' && isset($catalogueSlugs[$slug]); ?>
             <tr>
               <td class="cell-primary">
                 <div>
@@ -606,6 +652,9 @@ admin_header('Product Pipeline', 'pipeline');
               </td>
               <td data-label="Status">
                 <span class="pill pill--<?= $status === 'approved' ? 'green' : 'red' ?>"><?= e(pipeline_status_label($status)) ?></span>
+                <?php if ($status === 'approved' && !$inCat): ?>
+                  <span class="pill pill--red" style="margin-left:4px">Not in catalogue</span>
+                <?php endif; ?>
                 <?php if ($status === 'rejected' && trim((string) ($sub['reject_reason'] ?? '')) !== ''): ?>
                   <div class="muted" style="font-size:.76rem;margin-top:3px"><?= e((string) $sub['reject_reason']) ?></div>
                 <?php endif; ?>
@@ -615,10 +664,18 @@ admin_header('Product Pipeline', 'pipeline');
               <td class="muted" data-label="By"><?= e((string) ($sub['reviewed_by'] ?? '—')) ?></td>
               <td class="cell-actions">
                 <div style="display:inline-flex;gap:6px;flex-wrap:wrap">
-                  <?php if ($status === 'approved' && !empty($sub['product_slug'])): ?>
-                    <a class="btn btn--outline btn--sm" href="<?= e(store_url('product.php?slug=' . urlencode((string) $sub['product_slug']))) ?>" target="_blank" rel="noopener">View product</a>
+                  <?php if ($status === 'approved' && $inCat): ?>
+                    <a class="btn btn--outline btn--sm" href="<?= e(store_url('product.php?slug=' . urlencode($slug))) ?>" target="_blank" rel="noopener">View product</a>
                   <?php else: ?>
                     <a class="btn btn--outline btn--sm" href="<?= e(admin_url('pipeline.php?view=' . urlencode((string) $sub['id']))) ?>">Details</a>
+                  <?php endif; ?>
+                  <?php if ($status === 'approved'): ?>
+                    <form method="post" style="display:inline" onsubmit="return confirm('Publish this approved submission to the catalogue again?');">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="republish">
+                      <input type="hidden" name="id" value="<?= e((string) $sub['id']) ?>">
+                      <button class="btn btn--primary btn--sm" type="submit">Publish again</button>
+                    </form>
                   <?php endif; ?>
                   <form method="post" style="display:inline" onsubmit="return confirm('Remove this submission record from the pipeline history?');">
                     <?= csrf_field() ?>
