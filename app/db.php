@@ -1062,7 +1062,7 @@ function db_migrate_delivery_flow(): void
             $faqChanged = false;
             $answers = [
                 'When will my order be dispatched' => 'We clear and dispatch orders every Monday, Tuesday and Wednesday (the first three days of the week). Orders placed before 10am on a dispatch day usually leave the studio the same day.',
-                'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. At checkout you pay the GH₵ 15 dispatch fee (added to your order total), and you pay the transport company\'s delivery fee when your parcel reaches your city or region. Studio pick-up in Osu is always free.',
+                'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. Within Greater Accra, the GH₵ 15 dispatch fee is paid directly to the delivery man on arrival and is not added to your order total. Outside Greater Accra, the GH₵ 15 dispatch fee is added to your order total at checkout, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region.',
                 'Can I track my order'              => 'Yes. Once your parcel leaves the studio for your chosen transport point, we send a tracking reference by WhatsApp or email. Keep your phone handy so the transport company can reach you when your parcel arrives.',
                 'How do I pay'                      => 'You can pay securely online at checkout by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, our team sends a secure Mobile Money or card payment link before dispatch.',
             ];
@@ -1104,6 +1104,50 @@ function db_migrate_delivery_flow(): void
         }
 
         db_set_setting('migration_delivery_flow_v1', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Never block storefront on a migration failure.
+    }
+}
+
+/**
+ * Update the delivery FAQ answer for the Accra vs. outside-Accra dispatch fee flow.
+ */
+function db_migrate_accra_dispatch_v10(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_accra_dispatch_v10'))) {
+            return;
+        }
+
+        $answer = 'We dispatch your parcel to the transport point or station of your choice. Within Greater Accra, the GH₵ 15 dispatch fee is paid directly to the delivery man on arrival and is not added to your order total. Outside Greater Accra, the GH₵ 15 dispatch fee is added to your order total at checkout, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region.';
+
+        $faqs = db_get_setting('faqs');
+        if (!empty($faqs)) {
+            $changed = false;
+            foreach ($faqs as $gi => $group) {
+                if (!is_array($group['items'] ?? null)) {
+                    continue;
+                }
+                foreach ($group['items'] as $ii => $item) {
+                    $q = (string) ($item['q'] ?? '');
+                    if (stripos($q, 'How long does delivery take') !== false && ($item['a'] ?? '') !== $answer) {
+                        $faqs[$gi]['items'][$ii]['a'] = $answer;
+                        $changed = true;
+                    }
+                }
+            }
+            if ($changed) {
+                db_set_setting('faqs', $faqs);
+            }
+        }
+
+        db_set_setting('migration_accra_dispatch_v10', ['done_at' => date('c')]);
     } catch (Throwable $e) {
         // Never block storefront on a migration failure.
     }

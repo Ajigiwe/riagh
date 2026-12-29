@@ -93,6 +93,7 @@ $addrLine = is_array($addr)
     : (string) $addr;
 $transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
 $isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
+$payOnDeliveryFee = order_pay_on_delivery_fee($order);
 $orderDate = !empty($order['created_at']) ? date('j M Y, H:i', strtotime((string) $order['created_at'])) : date('j M Y');
 $custName  = trim(($order['customer']['first_name'] ?? '') . ' ' . ($order['customer']['last_name'] ?? ''));
 $isDownload = (($_GET['download'] ?? '') === '1');
@@ -288,7 +289,9 @@ ob_start();
         <?php if (!empty($order['delivery']['eta'])): ?>
           <p class="muted">Est. <?= e((string) $order['delivery']['eta']) ?></p>
         <?php endif; ?>
-        <?php if ($isDispatch): ?>
+        <?php if ($payOnDeliveryFee > 0): ?>
+          <p class="muted">The <?= e(money($payOnDeliveryFee)) ?> dispatch fee is payable by the customer to the delivery man on arrival.</p>
+        <?php elseif ($isDispatch): ?>
           <p class="muted">Transport delivery fee is payable by the customer on arrival.</p>
         <?php endif; ?>
       </div>
@@ -320,8 +323,13 @@ ob_start();
       <?php if ((float) ($order['discount'] ?? 0) > 0): ?>
         <div class="discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><span>−<?= e(money((float) $order['discount'])) ?></span></div>
       <?php endif; ?>
-      <div><span><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></span></div>
+      <?php if ($payOnDeliveryFee <= 0): ?>
+        <div><span><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></span></div>
+      <?php endif; ?>
       <div class="grand"><span>Total</span><span><?= e(money((float) ($order['total'] ?? 0))) ?></span></div>
+      <?php if ($payOnDeliveryFee > 0): ?>
+        <div><span>Dispatch fee (payable to delivery man on arrival)</span><span><?= e(money($payOnDeliveryFee)) ?></span></div>
+      <?php endif; ?>
     </div>
 
     <?php if (!empty($payment)): ?>

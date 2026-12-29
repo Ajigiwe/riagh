@@ -163,7 +163,7 @@ admin_header('Settings', 'settings');
           <input id="shPickup" type="text" name="pickup_location" value="<?= e($cfg['shipping']['pickup_location'] ?? '') ?>">
         </div>
         <p class="muted" style="grid-column:1/-1;font-size:.82rem;line-height:1.55;margin:0">
-          The dispatch fee is added to the product total at checkout for delivery orders. Buyers choose their own transport point and pay the transport company's delivery fee when the parcel arrives in their region or city. Studio pick-up is always free.
+          Outside Greater Accra, the dispatch fee is added to the product total at checkout, and the buyer also pays the transport company's delivery fee when the parcel arrives. Within Greater Accra, the dispatch fee is paid directly to the delivery man on arrival and is not added to the order total. Studio pick-up is always free.
         </p>
       </div>
 

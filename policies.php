@@ -48,12 +48,13 @@ render_partial('header');
               <tr><th>Delivery option</th><th>Estimated time</th><th>Cost</th></tr>
             </thead>
             <tbody>
-              <tr><td>Transport dispatch to your chosen transport point</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(dispatch_fee())) ?> dispatch fee at checkout</td></tr>
+              <tr><td>Dispatch within Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(dispatch_fee())) ?> dispatch fee paid to the delivery man on arrival (not added to your total)</td></tr>
+              <tr><td>Dispatch outside Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(dispatch_fee())) ?> dispatch fee added at checkout, plus the transport company’s delivery fee on arrival</td></tr>
               <tr><td>Studio pick-up, Osu</td><td>Ready in 24 hours</td><td>Free</td></tr>
             </tbody>
           </table>
           <h3>Dispatch fee &amp; transport delivery fee</h3>
-          <p>For delivery orders, a <strong><?= e(money(dispatch_fee())) ?> dispatch fee</strong> is added to your product total at checkout. This covers packing your order and sending it to the transport point or station of your choice. When your parcel arrives in your city or region, you pay the transport company’s delivery fee directly to them before they hand over or deliver your package. The transport delivery fee depends on your destination and is not charged by us.</p>
+          <p>The <strong><?= e(money(dispatch_fee())) ?> dispatch fee</strong> works differently depending on where you are. If you are <strong>within Greater Accra</strong>, the dispatch fee is paid directly to the delivery man when your order arrives and is <strong>not added to your order total</strong> at checkout. If you are <strong>outside Greater Accra</strong>, the dispatch fee is <strong>added to your order total at checkout</strong>; in addition, when your parcel arrives in your city or region, you pay the transport company’s delivery fee directly to them before they hand over or deliver your package. The transport delivery fee depends on your destination and is not charged by us.</p>
           <p>Studio pick-up in Osu is always free.</p>
           <h3>Tracking your parcel</h3>
           <ul>

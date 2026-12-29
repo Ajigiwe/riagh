@@ -21,7 +21,7 @@ if (($_GET['export'] ?? '') === 'csv') {
             }
             return $text;
         };
-        fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Transport Point', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Dispatch Fee', 'Total']);
+        fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Transport Point', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Dispatch Fee', 'Pay on Delivery Fee', 'Total']);
         foreach (array_reverse($orders) as $o) {
             $itemSummary = implode('; ', array_map(
                 static fn(array $i): string => ($i['qty'] ?? 1) . 'x ' . ($i['name'] ?? ''),
@@ -45,6 +45,7 @@ if (($_GET['export'] ?? '') === 'csv') {
                 $o['discount'] ?? 0,
                 $o['coupon'] ?? '',
                 $o['delivery_fee'] ?? 0,
+                order_pay_on_delivery_fee($o),
                 $o['total'] ?? 0,
             ];
             fputcsv($out, array_map($csvCell, $row));
@@ -135,6 +136,7 @@ if ($detailRef !== '') {
             : (string) $addr;
         $isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
         $isPickup = ($order['delivery']['method'] ?? '') === 'pickup';
+        $payOnDeliveryFee = order_pay_on_delivery_fee($order);
         $transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
         $phoneDigits = preg_replace('/\D+/', '', (string) ($order['customer']['phone'] ?? ''));
         if (str_starts_with($phoneDigits, '0')) {
@@ -155,14 +157,20 @@ if ($detailRef !== '') {
             $waLines[] = 'Discount' . (!empty($order['coupon']) ? ' (' . $order['coupon'] . ')' : '') . ': −' . money((float) $order['discount']);
         }
         $waFee = (float) ($order['delivery_fee'] ?? 0);
-        $waLines[] = ($isDispatch ? 'Dispatch fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) : 'Free') . ')';
+        if ($payOnDeliveryFee > 0) {
+            $waLines[] = 'Dispatch fee: ' . money($payOnDeliveryFee) . ' (paid directly to the delivery man on arrival)';
+        } else {
+            $waLines[] = ($isDispatch ? 'Dispatch fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) : 'Free') . ')';
+        }
         if ($transportPoint !== '') {
             $waLines[] = 'Transport point: ' . $transportPoint;
         }
         if ($addrStr !== '') {
             $waLines[] = ($isPickup ? 'Pick-up at: ' : 'Destination: ') . $addrStr;
         }
-        if ($isDispatch) {
+        if ($payOnDeliveryFee > 0) {
+            $waLines[] = 'Note: The ' . money($payOnDeliveryFee) . ' dispatch fee is payable to the delivery man on arrival.';
+        } elseif ($isDispatch) {
             $waLines[] = 'Note: Transport delivery fee is payable on arrival.';
         }
         $waLines[] = 'Total: ' . money((float) ($order['total'] ?? 0));
@@ -211,14 +219,22 @@ if ($detailRef !== '') {
                       <td class="cell-num" style="color:var(--green)">−<?= e(money((float) $order['discount'])) ?></td>
                     </tr>
                   <?php endif; ?>
-                  <tr class="summary-line">
-                    <td colspan="3" class="cell-num muted"><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?> (<?= e($order['delivery']['label'] ?? '') ?>)</td>
-                    <td class="cell-num"><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></td>
-                  </tr>
+                  <?php if ($payOnDeliveryFee <= 0): ?>
+                    <tr class="summary-line">
+                      <td colspan="3" class="cell-num muted"><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?> (<?= e($order['delivery']['label'] ?? '') ?>)</td>
+                      <td class="cell-num"><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></td>
+                    </tr>
+                  <?php endif; ?>
                   <tr class="summary-line">
                     <td colspan="3" class="cell-num"><strong>Total</strong></td>
                     <td class="cell-num"><strong style="font-size:1.1rem;color:var(--olive-deep)"><?= e(money((float) ($order['total'] ?? 0))) ?></strong></td>
                   </tr>
+                  <?php if ($payOnDeliveryFee > 0): ?>
+                    <tr class="summary-line">
+                      <td colspan="3" class="cell-num muted">Dispatch fee · paid to delivery man on arrival (not in total)</td>
+                      <td class="cell-num"><?= e(money($payOnDeliveryFee)) ?></td>
+                    </tr>
+                  <?php endif; ?>
                 </tbody>
               </table>
             </div>
@@ -232,8 +248,11 @@ if ($detailRef !== '') {
                 <div class="meta-item"><dt>Phone / WhatsApp</dt><dd><?= e($order['customer']['phone'] ?? '—') ?></dd></div>
                 <div class="meta-item"><dt>Email</dt><dd><a href="mailto:<?= e($order['customer']['email'] ?? '') ?>" style="text-decoration:underline"><?= e($order['customer']['email'] ?? '—') ?></a></dd></div>
                 <div class="meta-item"><dt>Method</dt><dd><?= e($order['delivery']['label'] ?? '—') ?> <span class="muted">(<?= e($order['delivery']['eta'] ?? '') ?>)</span></dd></div>
+                <?php if ($isDispatch): ?>
+                  <div class="meta-item"><dt>Dispatch fee</dt><dd><?php if ($payOnDeliveryFee > 0): ?><?= e(money($payOnDeliveryFee)) ?> · paid to delivery man on arrival <span class="muted">(not in total)</span><?php elseif ((float) ($order['delivery_fee'] ?? 0) > 0): ?><?= e(money((float) $order['delivery_fee'])) ?> · included in total<?php else: ?>Free<?php endif; ?></dd></div>
+                <?php endif; ?>
                 <?php if ($transportPoint !== ''): ?>
-                  <div class="meta-item" style="grid-column:1/-1"><dt>Transport point</dt><dd><?= e($transportPoint) ?><?php if ($isDispatch): ?><br><span class="muted">Transport delivery fee is payable by the customer on arrival.</span><?php endif; ?></dd></div>
+                  <div class="meta-item" style="grid-column:1/-1"><dt>Transport point</dt><dd><?= e($transportPoint) ?><?php if ($isDispatch): ?><br><span class="muted"><?= $payOnDeliveryFee > 0 ? e('The ' . money($payOnDeliveryFee) . ' dispatch fee is payable by the customer to the delivery man on arrival (not added to the order total).') : 'Transport delivery fee is payable by the customer on arrival.' ?></span><?php endif; ?></dd></div>
                 <?php endif; ?>
                 <div class="meta-item" style="grid-column:1/-1"><dt><?= $transportPoint !== '' ? 'Destination' : 'Address' ?></dt><dd><?= e($addrStr ?: '—') ?><?php if (is_array($addr) && !empty($addr['landmark'])): ?><br><span class="muted">Landmark: <?= e($addr['landmark']) ?></span><?php endif; ?></dd></div>
                 <?php if (!empty($order['gift_note'])): ?>

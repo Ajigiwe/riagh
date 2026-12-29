@@ -57,6 +57,57 @@ function asset(string $path): string
     return base_url($path) . '?v=' . $v;
 }
 
+/**
+ * Resizes and compresses an uploaded product image (max 1200px) when GD is available.
+ */
+function optimize_product_image_file(string $path, string $mime): void
+{
+    if (!extension_loaded('gd') || $mime === 'image/gif') {
+        return;
+    }
+    $info = @getimagesize($path);
+    if (!$info || empty($info[0]) || empty($info[1])) {
+        return;
+    }
+    [$w, $h] = [(int) $info[0], (int) $info[1]];
+    $maxDim = 1200;
+
+    $srcImg = match ($mime) {
+        'image/jpeg' => @imagecreatefromjpeg($path),
+        'image/png'  => @imagecreatefrompng($path),
+        'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+        default      => false,
+    };
+    if (!$srcImg) {
+        return;
+    }
+
+    if ($w > $maxDim || $h > $maxDim) {
+        $scale = min($maxDim / $w, $maxDim / $h);
+        $nw = max(1, (int) round($w * $scale));
+        $nh = max(1, (int) round($h * $scale));
+        $dstImg = imagecreatetruecolor($nw, $nh);
+        if ($mime === 'image/png' || $mime === 'image/webp') {
+            imagealphablending($dstImg, false);
+            imagesavealpha($dstImg, true);
+        }
+        imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        imagedestroy($srcImg);
+        $srcImg = $dstImg;
+    } elseif ($mime === 'image/png' || $mime === 'image/webp') {
+        imagealphablending($srcImg, false);
+        imagesavealpha($srcImg, true);
+    }
+
+    match ($mime) {
+        'image/jpeg' => @imagejpeg($srcImg, $path, 82),
+        'image/png'  => @imagepng($srcImg, $path, 7),
+        'image/webp' => function_exists('imagewebp') ? @imagewebp($srcImg, $path, 82) : false,
+        default      => false,
+    };
+    imagedestroy($srcImg);
+}
+
 function redirect(string $path): never
 {
     $isAbsolute = (bool) preg_match('#^https?://#', $path);
@@ -477,6 +528,31 @@ function dispatch_fee(): float
     return max(0.0, (float) ($site['shipping']['dispatch_fee'] ?? 15));
 }
 
+/**
+ * Regions treated as "within Accra": the dispatch fee is paid directly to the
+ * delivery man on arrival instead of being added to the order total.
+ *
+ * @return list<string>
+ */
+function accra_regions(): array
+{
+    return ['Greater Accra'];
+}
+
+function region_is_accra(string $region): bool
+{
+    $normalized = strtolower(trim(preg_replace('/\s+/', ' ', $region) ?? $region));
+    if ($normalized === '') {
+        return false;
+    }
+    foreach (accra_regions() as $accra) {
+        if ($normalized === strtolower($accra)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function delivery_options(): array
 {
     global $site;
@@ -491,18 +567,49 @@ function delivery_options(): array
             'summary_label' => 'Dispatch fee',
             'fee'           => dispatch_fee(),
             'eta'           => 'Cleared ' . $days,
-            'note'          => 'We dispatch to your chosen transport point. You pay the transport company\'s delivery fee when your parcel reaches your city or region.',
+            'note'          => 'In Greater Accra the dispatch fee is paid to the delivery man on arrival. Outside Greater Accra it is added at checkout, and the transport company\'s delivery fee is payable on arrival.',
         ],
     ];
 }
 
-function delivery_fee_for(string $method): float
+/**
+ * Dispatch fee that is ADDED TO THE ORDER TOTAL at checkout.
+ *
+ * Within Greater Accra the dispatch fee is paid directly to the delivery man
+ * on arrival, so it is not added to the total. Outside Greater Accra it is.
+ */
+function delivery_fee_for(string $method, string $region = ''): float
 {
     $options = delivery_options();
     if (!isset($options[$method])) {
         $method = 'dispatch';
     }
-    return (float) $options[$method]['fee'];
+    $fee = (float) $options[$method]['fee'];
+    if ($method === 'dispatch' && $fee > 0 && region_is_accra($region)) {
+        return 0.0;
+    }
+    return $fee;
+}
+
+/**
+ * Portion of the dispatch fee the customer pays directly to the delivery man
+ * on arrival (Greater Accra only). Never included in the order total.
+ */
+function delivery_pay_on_delivery_fee(string $method, string $region): float
+{
+    if ($method !== 'dispatch') {
+        return 0.0;
+    }
+    return region_is_accra($region) ? dispatch_fee() : 0.0;
+}
+
+/**
+ * Dispatch fee stored on an order as payable on delivery (0 for older orders
+ * and for orders outside Greater Accra).
+ */
+function order_pay_on_delivery_fee(array $order): float
+{
+    return max(0.0, (float) ($order['pay_on_delivery_fee'] ?? 0));
 }
 
 /* ------------------------------------------------------------------ */

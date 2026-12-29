@@ -19,6 +19,7 @@ define('RIAGH_ROOT', dirname(__DIR__));
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/sms.php';
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/telegram.php';
 require_once __DIR__ . '/paystack.php';
 require_once __DIR__ . '/deploy.php';
 require_once __DIR__ . '/backup.php';
@@ -34,6 +35,7 @@ db_migrate_boric_acid_gel_single_v6();
 db_migrate_tightening_gel_v7();
 db_migrate_body_curve_granule_v8();
 db_migrate_dhop_gel_v9();
+db_migrate_accra_dispatch_v10();
 
 $site        = db_get_setting('site');
 $products    = db_all_products();

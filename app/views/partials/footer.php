@@ -77,7 +77,8 @@ $footerCollections = $collections;
     base: <?= json_encode(base_url('')) ?>,
     csrf: <?= json_encode(csrf_token()) ?>,
     dispatchFee: <?= json_encode(dispatch_fee()) ?>,
-    delivery: <?= json_encode(delivery_options(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+    delivery: <?= json_encode(delivery_options(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>,
+    accraRegions: <?= json_encode(accra_regions(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
   };
 </script>
 </body>

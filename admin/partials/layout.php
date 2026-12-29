@@ -51,6 +51,12 @@ function admin_header(string $title, string $active = 'dashboard'): void
           <a class="adm-nav__link<?= $active === 'products' ? ' is-active' : '' ?>" href="<?= e(admin_url('products.php')) ?>">
             <?= icon('gift', 'icon-sm') ?><span>Products</span>
           </a>
+          <a class="adm-nav__link<?= $active === 'pipeline' ? ' is-active' : '' ?>" href="<?= e(admin_url('pipeline.php')) ?>">
+            <?= icon('upload', 'icon-sm') ?><span>Product Pipeline</span>
+            <?php if (($counts['pipeline_pending'] ?? 0) > 0): ?>
+              <span class="adm-nav__badge"><?= (int) $counts['pipeline_pending'] ?></span>
+            <?php endif; ?>
+          </a>
         <?php endif; ?>
         <?php if (admin_can('promos')): ?>
           <a class="adm-nav__link<?= $active === 'promos' ? ' is-active' : '' ?>" href="<?= e(admin_url('promos.php')) ?>">

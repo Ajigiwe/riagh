@@ -28,7 +28,7 @@
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
-  const CFG = window.RIAGH || { base: '', csrf: '', dispatchFee: 15, delivery: {} };
+  const CFG = window.RIAGH || { base: '', csrf: '', dispatchFee: 15, delivery: {}, accraRegions: ['Greater Accra'] };
   const base = String(CFG.base || '').replace(/\/+$/, '');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -730,14 +730,18 @@
     const radios = $$('input[name="delivery_method"]', checkoutForm);
     const addressFieldset = $('[data-address-fieldset]', checkoutForm);
     const pickupNote = $('[data-pickup-note]', checkoutForm);
+    const regionSelect = $('[data-checkout-region]', checkoutForm) || $('select[name="region"]', checkoutForm);
     const aside = $('[data-checkout-summary]');
     const stickyTotal = $('[data-checkout-sticky-total]');
+    const accraRegions = (CFG.accraRegions || ['Greater Accra']).map((r) => String(r).trim().toLowerCase());
+    const isAccraRegion = (value) => accraRegions.includes(String(value || '').trim().toLowerCase());
     const money = (n) => 'GH₵ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n - Math.round(n)) > 0.001 ? 2 : 0, maximumFractionDigits: 2 });
     const refresh = () => {
       const checked = radios.find((r) => r.checked);
       const method = checked ? checked.value : 'dispatch';
       radios.forEach((r) => r.closest('.radio-card')?.classList.toggle('is-checked', r.checked));
       const isPickup = method === 'pickup';
+      const isAccra = isAccraRegion(regionSelect ? regionSelect.value : '');
       if (addressFieldset) {
         addressFieldset.hidden = isPickup;
         $$('input, select, textarea', addressFieldset).forEach((field) => {
@@ -745,24 +749,40 @@
         });
       }
       if (pickupNote) pickupNote.hidden = !isPickup;
+      $$('[data-delivery-price]', checkoutForm).forEach((el) => {
+        if (el.getAttribute('data-delivery-price') !== 'dispatch') return;
+        const baseFee = Number((CFG.delivery && CFG.delivery.dispatch && CFG.delivery.dispatch.fee) || CFG.dispatchFee || 0);
+        el.textContent = baseFee > 0 ? money(baseFee) + (isAccra ? ' · on delivery' : ' · at checkout') : 'Free';
+      });
       let payable = null;
       if (aside) {
         const subtotal = parseFloat(aside.getAttribute('data-subtotal') || '0');
         const discount = parseFloat(aside.getAttribute('data-discount') || '0');
         const afterDiscount = Math.max(0, subtotal - discount);
         const info = (CFG.delivery && CFG.delivery[method]) || { fee: 0, label: '', summary_label: '' };
-        const fee = isPickup ? 0 : (Number(info.fee) || 0);
+        const baseFee = isPickup ? 0 : (Number(info.fee) || 0);
+        // Inside Greater Accra the dispatch fee is paid directly to the delivery
+        // man on arrival, so it is not added to the order total at checkout.
+        const payOnDelivery = (!isPickup && method === 'dispatch' && isAccra) ? baseFee : 0;
+        const fee = baseFee - payOnDelivery;
         payable = afterDiscount + fee;
+        const delRow = $('[data-summary-delivery-row]', aside);
         const delEl = $('[data-summary-delivery]', aside);
         const delLabel = $('[data-summary-delivery-label]', aside);
+        const podRow = $('[data-summary-paydelivery-row]', aside);
+        const podEl = $('[data-summary-paydelivery]', aside);
         const totalEl = $('[data-summary-total]', aside);
+        if (delRow) delRow.hidden = payOnDelivery > 0;
         if (delEl) delEl.textContent = fee > 0 ? money(fee) : 'Free';
         if (delLabel) delLabel.textContent = info.summary_label || info.label || '';
+        if (podRow) podRow.hidden = payOnDelivery <= 0;
+        if (podEl) podEl.textContent = money(payOnDelivery);
         if (totalEl) totalEl.textContent = money(payable);
       }
       if (stickyTotal && payable !== null) stickyTotal.textContent = money(payable);
     };
     radios.forEach((r) => r.addEventListener('change', refresh));
+    if (regionSelect) regionSelect.addEventListener('change', refresh);
     refresh();
   }
 

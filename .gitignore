@@ -20,6 +20,9 @@ storage/sms.log
 storage/paystack.config.php
 storage/paystack.config.php.tmp-*
 storage/paystack.log
+storage/telegram.log
+storage/telegram-pipeline.lock
+storage/telegram.config.php
 storage/*.sql
 storage/*.sqlite
 storage/*.sqlite-wal

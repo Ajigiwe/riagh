@@ -268,9 +268,10 @@ function admin_counts(): array
     }
 
     return [
-        'orders_pending' => $pendingOrders,
-        'inbox_unread'   => $unreadMessages + $unreadWholesale,
-        'msg_unread'     => $unreadMessages,
-        'ws_unread'      => $unreadWholesale,
+        'orders_pending'   => $pendingOrders,
+        'inbox_unread'     => $unreadMessages + $unreadWholesale,
+        'msg_unread'       => $unreadMessages,
+        'ws_unread'        => $unreadWholesale,
+        'pipeline_pending' => function_exists('pipeline_pending_count') ? pipeline_pending_count() : 0,
     ];
 }

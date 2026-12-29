@@ -192,13 +192,18 @@ function sms_notify_order_placed(array $order): void
         $payStatus = strtolower((string) ($payment['status'] ?? ''));
         $isPaid    = (function_exists('paystack_order_is_paid') && paystack_order_is_paid($order))
             || in_array($payStatus, ['paid', 'not_required'], true);
+        $payOnDelivery = function_exists('order_pay_on_delivery_fee') ? order_pay_on_delivery_fee($order) : 0.0;
+        $payLabel      = function_exists('money') ? money($payOnDelivery) : ('GHS ' . $payOnDelivery);
+        $deliveryTail  = $payOnDelivery > 0
+            ? 'Your ' . $payLabel . ' dispatch fee is payable to the delivery man on arrival.'
+            : "The transport company's delivery fee is payable on arrival.";
 
         $batch = [];
         if ($isPaid) {
             if (!empty($cfg['notify_customer']) && $custPhone !== '') {
                 $batch[] = [
                     'recipient' => $custPhone,
-                    'message'   => "Hi {$firstName}, your payment for Riah Essentials order {$ref} ({$total}) is confirmed! We're preparing it for dispatch to your chosen transport point. The transport company's delivery fee is payable on arrival. Thank you!",
+                    'message'   => "Hi {$firstName}, your payment for Riah Essentials order {$ref} ({$total}) is confirmed! We're preparing it for dispatch. {$deliveryTail} Thank you!",
                     'ref'       => 'ord-' . $ref . '-c',
                 ];
             }
@@ -251,10 +256,14 @@ function sms_notify_order_status(array $order, string $newStatus): void
         }
         $ref       = (string) ($order['reference'] ?? '');
         $firstName = (string) ($order['customer']['first_name'] ?? 'there');
+        $payOnDelivery = function_exists('order_pay_on_delivery_fee') ? order_pay_on_delivery_fee($order) : 0.0;
+        $dispatchedTail = $payOnDelivery > 0
+            ? 'Our delivery man will contact you on arrival; the dispatch fee is payable directly to them.'
+            : "We'll send collection details, and the transport company's delivery fee is payable on arrival.";
 
         $texts = [
             'confirmed'  => "Hi {$firstName}, your Riah Essentials order {$ref} is confirmed! We're getting it ready for dispatch.",
-            'dispatched' => "Hi {$firstName}, your Riah Essentials order {$ref} is on its way to your chosen transport point! We'll send collection details, and the transport company's delivery fee is payable on arrival.",
+            'dispatched' => "Hi {$firstName}, your Riah Essentials order {$ref} is on its way! {$dispatchedTail}",
             'delivered'  => "Hi {$firstName}, your Riah Essentials order {$ref} has been delivered. Thank you for shopping with us!",
             'cancelled'  => "Hi {$firstName}, your Riah Essentials order {$ref} has been cancelled. Reply on WhatsApp if you have any questions.",
         ];
