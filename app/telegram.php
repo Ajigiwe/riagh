@@ -475,22 +475,28 @@ function pipeline_status_label(string $status): string
  */
 function telegram_clean_utf8(string $value): string
 {
-    if ($value === '' || preg_match('//u', $value) === 1) {
-        return $value;
+    if ($value === '') {
+        return '';
     }
-    if (function_exists('mb_convert_encoding')) {
-        $clean = @mb_convert_encoding($value, 'UTF-8', 'UTF-8');
-        if (is_string($clean)) {
-            return $clean;
+    if (preg_match('//u', $value) !== 1) {
+        $fixed = null;
+        if (function_exists('mb_convert_encoding')) {
+            $clean = @mb_convert_encoding($value, 'UTF-8', 'UTF-8');
+            if (is_string($clean)) {
+                $fixed = $clean;
+            }
         }
-    }
-    if (function_exists('iconv')) {
-        $clean = @iconv('UTF-8', 'UTF-8//IGNORE', $value);
-        if (is_string($clean)) {
-            return $clean;
+        if ($fixed === null && function_exists('iconv')) {
+            $clean = @iconv('UTF-8', 'UTF-8//IGNORE', $value);
+            if (is_string($clean)) {
+                $fixed = $clean;
+            }
         }
+        $value = $fixed ?? (string) preg_replace('/[\x80-\xFF]/', '', $value);
     }
-    return (string) preg_replace('/[\x80-\xFF]/', '', $value);
+    // Strip 4-byte characters (mostly emoji) so product text also fits utf8mb3 columns.
+    $stripped = preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $value);
+    return is_string($stripped) ? $stripped : $value;
 }
 
 function telegram_slugify(string $text): string
@@ -910,13 +916,13 @@ function pipeline_add_draft_image(string $id, string $chatId, array $image): arr
             if (count($images) >= TELEGRAM_MAX_IMAGES) {
                 return ['ok' => false, 'submission' => $sub, 'error' => 'You can add up to ' . TELEGRAM_MAX_IMAGES . ' photos per product.'];
             }
-            $src = trim((string) ($image['src'] ?? ''));
+            $src = trim(telegram_clean_utf8((string) ($image['src'] ?? '')));
             if ($src === '') {
                 return ['ok' => false, 'submission' => $sub, 'error' => 'Image path is missing.'];
             }
             $images[] = [
                 'src' => $src,
-                'alt' => trim((string) ($image['alt'] ?? '')),
+                'alt' => trim(telegram_clean_utf8((string) ($image['alt'] ?? ''))),
             ];
             $sub['images']     = $images;
             $sub['updated_at'] = date('c');
@@ -1004,11 +1010,12 @@ function pipeline_submit_draft(string $id, string $chatId): array
             }
             $images = [];
             foreach ((array) ($sub['images'] ?? []) as $img) {
-                $src = trim((string) ($img['src'] ?? ''));
+                $src = trim(telegram_clean_utf8((string) ($img['src'] ?? '')));
                 if ($src === '') {
                     continue;
                 }
-                $images[] = ['src' => $src, 'alt' => trim((string) ($img['alt'] ?? '')) ?: $product['name']];
+                $alt = trim(telegram_clean_utf8((string) ($img['alt'] ?? '')));
+                $images[] = ['src' => $src, 'alt' => $alt !== '' ? $alt : $product['name']];
             }
             $now = date('c');
             $sub['product']      = $product;
@@ -1235,7 +1242,7 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
                 if (!is_array($img)) {
                     continue;
                 }
-                $src = trim((string) ($img['src'] ?? ''));
+                $src = trim(telegram_clean_utf8((string) ($img['src'] ?? '')));
                 if ($src === '') {
                     continue;
                 }
@@ -1243,8 +1250,8 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
                     $missingImages[] = $src;
                     continue;
                 }
-                $alt = trim((string) ($img['alt'] ?? ''));
-                if ($alt === '' || ($oldName !== '' && $alt === $oldName)) {
+                $alt = trim(telegram_clean_utf8((string) ($img['alt'] ?? '')));
+                if ($alt === '' || ($oldName !== '' && $alt === $oldName) || ($oldName !== '' && $alt === telegram_clean_utf8($oldName))) {
                     $alt = $name;
                 }
                 $images[] = ['src' => $src, 'alt' => $alt];
@@ -1341,7 +1348,15 @@ function pipeline_approve(string $id, string $actor = 'admin', ?array $productOv
             ];
             $catalogue[] = $newProduct;
             if (!db_save_products($catalogue)) {
-                return ['ok' => false, 'error' => 'Could not save the product catalogue. Check database permissions and try again.', 'product' => null, 'submission' => $sub];
+                $dbError = function_exists('db_last_error') ? trim(db_last_error()) : '';
+                telegram_log(['action' => 'approve_failed', 'id' => $id, 'slug' => $slug, 'error' => $dbError]);
+                $msg = 'Could not save the product catalogue.';
+                if ($dbError !== '') {
+                    $msg .= ' Database error: ' . telegram_excerpt($dbError, 300);
+                } else {
+                    $msg .= ' Check database permissions and try again.';
+                }
+                return ['ok' => false, 'error' => $msg, 'product' => null, 'submission' => $sub];
             }
             // Confirm the new product really persisted before reporting success.
             $savedOk = false;

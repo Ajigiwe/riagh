@@ -36,6 +36,7 @@ db_migrate_tightening_gel_v7();
 db_migrate_body_curve_granule_v8();
 db_migrate_dhop_gel_v9();
 db_migrate_accra_dispatch_v10();
+db_migrate_utf8mb4();
 
 $site        = db_get_setting('site');
 $products    = db_all_products();

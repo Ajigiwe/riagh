@@ -9,6 +9,25 @@ declare(strict_types=1);
  *   Run `php scripts/migrate-to-mysql.php --import` (or import storage/seed-mysql.sql in phpMyAdmin).
  */
 
+function db_last_error(?string $message = null): string
+{
+    static $last = '';
+    if ($message !== null) {
+        $last = $message;
+    }
+    return $last;
+}
+
+function db_log_error(string $message): void
+{
+    db_last_error($message);
+    $dir = RIAGH_ROOT . '/storage';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    @file_put_contents($dir . '/db.log', date('c') . ' ' . $message . PHP_EOL, FILE_APPEND | LOCK_EX);
+}
+
 function db_config(): array
 {
     static $cfg = null;
@@ -1183,7 +1202,7 @@ function db_save_products_with_pdo(PDO $pdo, array $products): bool
             if (!is_array($p) || empty($p['slug'])) {
                 continue;
             }
-            $json = json_encode($p, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $json = json_encode($p, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             if ($json === false) {
                 throw new RuntimeException('Could not encode product "' . (string) ($p['slug'] ?? '') . '": ' . json_last_error_msg());
             }
@@ -1203,7 +1222,10 @@ function db_save_products_with_pdo(PDO $pdo, array $products): bool
         $pdo->commit();
         return true;
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        db_log_error('db_save_products: ' . $e->getMessage());
         return false;
     }
 }
@@ -1211,6 +1233,46 @@ function db_save_products_with_pdo(PDO $pdo, array $products): bool
 function db_save_products(array $products): bool
 {
     return db_save_products_with_pdo(db(), $products);
+}
+
+/**
+ * Make sure existing MySQL tables use utf8mb4 so emoji / 4-byte characters
+ * in product names, descriptions or settings never fail to save.
+ */
+function db_migrate_utf8mb4(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    try {
+        if (!db_is_mysql()) {
+            return;
+        }
+        if (!empty(db_get_setting('migration_utf8mb4_v11'))) {
+            return;
+        }
+        $pdo    = db();
+        $dbName = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $tables = ['settings', 'products', 'orders', 'customers', 'messages', 'wholesale', 'admins'];
+        $in     = implode(',', array_fill(0, count($tables), '?'));
+        $stmt   = $pdo->prepare('SELECT TABLE_NAME, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN (' . $in . ')');
+        $stmt->execute(array_merge([$dbName], $tables));
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $table = (string) ($row['TABLE_NAME'] ?? '');
+            $coll  = strtolower((string) ($row['TABLE_COLLATION'] ?? ''));
+            if ($table === '' || !preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+                continue;
+            }
+            if (!str_starts_with($coll, 'utf8mb4')) {
+                $pdo->exec('ALTER TABLE `' . $table . '` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+            }
+        }
+        db_set_setting('migration_utf8mb4_v11', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        db_log_error('utf8mb4 migration: ' . $e->getMessage());
+    }
 }
 
 /* ------------------------------------------------------------------ */

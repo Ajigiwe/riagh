@@ -23,6 +23,7 @@ storage/paystack.log
 storage/telegram.log
 storage/telegram-pipeline.lock
 storage/telegram.config.php
+storage/db.log
 storage/*.sql
 storage/*.sqlite
 storage/*.sqlite-wal
