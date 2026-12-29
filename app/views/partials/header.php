@@ -201,7 +201,7 @@ if (!in_array($pageKey, ['404', 'receipt'], true)) {
     </ul>
   </div>
   <div class="nav-drawer__foot">
-    <p class="nav-drawer__note"><?= e(money(dispatch_fee())) ?> dispatch: paid to the delivery man on arrival in Greater Accra · added at checkout outside Greater Accra · Cleared <?= e(strtolower($site['shipping']['dispatch_days'])) ?></p>
+    <p class="nav-drawer__note"><?= e(money(dispatch_fee())) ?> dispatch · Greater Accra: paid to the delivery man on arrival · Outside Greater Accra: added at checkout<br><?= e($site['shipping']['dispatch_days']) ?> clearing</p>
     <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riahgh! I’d love help choosing a supplement.')) ?>" target="_blank" rel="noopener">
       <?= icon('whatsapp') ?> Chat with us on WhatsApp
     </a>
