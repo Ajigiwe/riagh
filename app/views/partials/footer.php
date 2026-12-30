@@ -6,6 +6,10 @@ $footerTagline = trim((string) ($site['tagline'] ?? ''));
 if ($footerTagline === '') {
     $footerTagline = 'Where wellness meets confidence';
 }
+$footerLocation = trim((string) ($site['contact']['location'] ?? ''));
+if ($footerLocation === '') {
+    $footerLocation = 'Accra, Ghana';
+}
 ?>
 </main>
 <footer class="site-footer" id="siteFooter">
@@ -39,7 +43,7 @@ if ($footerTagline === '') {
       <div class="footer__col footer__col--studio">
         <h3 class="footer__heading">The Studio</h3>
         <ul class="footer__contact">
-          <li><?= icon('pin', 'icon-xs') ?><span><?= e($site['contact']['address']) ?></span></li>
+          <li><?= icon('pin', 'icon-xs') ?><span><?= e($footerLocation) ?></span></li>
           <li><?= icon('mail', 'icon-xs') ?><a href="mailto:<?= e($site['contact']['email']) ?>"><?= e($site['contact']['email']) ?></a></li>
           <li><?= icon('whatsapp', 'icon-xs') ?><a href="<?= e(whatsapp_link('Hi riahgh! I have a question.')) ?>" target="_blank" rel="noopener"><?= e($site['contact']['whatsapp_display']) ?></a></li>
           <li><?= icon('clock', 'icon-xs') ?><span><?= e($site['contact']['hours']) ?></span></li>

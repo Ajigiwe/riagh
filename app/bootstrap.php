@@ -45,6 +45,7 @@ db_migrate_delivery_fee_display_v16();
 db_migrate_accra_local_delivery_v17();
 db_migrate_tagline_v18();
 db_migrate_review_gallery_v19();
+db_migrate_footer_location_v20();
 db_migrate_utf8mb4();
 
 $site        = db_get_setting('site');

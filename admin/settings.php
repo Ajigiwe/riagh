@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cfg['contact']['whatsapp']         = preg_replace('/\D+/', '', (string) ($_POST['whatsapp'] ?? ''));
         $cfg['contact']['whatsapp_display'] = trim((string) ($_POST['whatsapp_display'] ?? ''));
         $cfg['contact']['email']            = trim((string) ($_POST['email'] ?? ''));
+        $cfg['contact']['location']         = trim((string) ($_POST['location'] ?? ($cfg['contact']['location'] ?? 'Accra, Ghana')));
         $cfg['contact']['address']          = trim((string) ($_POST['address'] ?? ''));
         $cfg['contact']['hours']            = trim((string) ($_POST['hours'] ?? ''));
         $cfg['contact']['instagram']        = trim((string) ($_POST['instagram'] ?? ''));
@@ -134,8 +135,12 @@ admin_header('Settings', 'settings');
           <input id="sHours" type="text" name="hours" value="<?= e($cfg['contact']['hours'] ?? '') ?>">
         </div>
         <div class="field field--full">
-          <label for="sAddr">Studio address</label>
+          <label for="sAddr">Studio address (contact, pickup, receipts &amp; policies)</label>
           <input id="sAddr" type="text" name="address" value="<?= e($cfg['contact']['address'] ?? '') ?>">
+        </div>
+        <div class="field">
+          <label for="sLoc">Footer location</label>
+          <input id="sLoc" type="text" name="location" value="<?= e($cfg['contact']['location'] ?? 'Accra, Ghana') ?>">
         </div>
         <div class="field">
           <label for="sIg">Instagram URL</label>

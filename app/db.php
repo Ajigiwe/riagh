@@ -1226,6 +1226,39 @@ function db_migrate_review_gallery_v19(): void
     }
 }
 
+/**
+ * Set the short footer location label without changing the full studio
+ * address used for contact, pickup, receipts and policies.
+ */
+function db_migrate_footer_location_v20(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_footer_location_v20'))) {
+            return;
+        }
+
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            $contact = is_array($site['contact'] ?? null) ? $site['contact'] : [];
+            if (($contact['location'] ?? '') !== 'Accra, Ghana') {
+                $contact['location'] = 'Accra, Ghana';
+                $site['contact'] = $contact;
+                db_set_setting('site', $site);
+            }
+        }
+
+        db_set_setting('migration_footer_location_v20', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;
