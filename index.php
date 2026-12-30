@@ -1,21 +1,20 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
+header('Cache-Control: no-store');
 
 $stats    = catalogue_stats();
-$featured = featured_products(10);
-if (count($featured) < 10) {
-    $seen = array_flip(array_column($featured, 'slug'));
-    foreach ($products as $p) {
-        if (!isset($seen[$p['slug']])) {
-            $featured[] = $p;
-            $seen[$p['slug']] = true;
-            if (count($featured) >= 10) {
-                break;
-            }
-        }
-    }
+
+// Show a fresh random mix of products on every homepage load.
+$featuredPool = array_values(array_filter(
+    $products,
+    static fn(array $p): bool => empty($p['is_bundle']) && !in_array('bundles', (array) ($p['collections'] ?? []), true)
+));
+if (count($featuredPool) < 10) {
+    $featuredPool = $products;
 }
+shuffle($featuredPool);
+$featured = array_slice($featuredPool, 0, 10);
 
 $allBundles = array_values(array_filter($products, static fn(array $p): bool => !empty($p['is_bundle']) || in_array('bundles', (array) ($p['collections'] ?? []), true)));
 usort($allBundles, static function (array $a, array $b): int {
