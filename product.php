@@ -245,12 +245,6 @@ render_partial('header');
         <div class="trust-row">
           <div class="trust-item"><?= icon('truck') ?><strong><?= e(money(dispatch_fee())) ?> dispatch</strong><small>Greater Accra: pay the delivery man on arrival · Outside Greater Accra: added at checkout</small></div>
           <div class="trust-item"><?= icon('clock') ?><strong>Dispatches <?= e(strtolower($site['shipping']['dispatch_days'])) ?></strong><small>Packed by hand in Osu</small></div>
-          <div class="trust-item"><?= icon('shield') ?><strong>Gentle by design</strong><small>Patch-test new skin supplements</small></div>
-        </div>
-
-        <div class="product-note">
-          <?= icon('info') ?>
-          <span><strong>Good to know:</strong> <?= e($product['important']) ?></span>
         </div>
 
         <!-- Accordions -->
