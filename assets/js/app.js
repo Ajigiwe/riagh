@@ -731,17 +731,32 @@
     const addressFieldset = $('[data-address-fieldset]', checkoutForm);
     const pickupNote = $('[data-pickup-note]', checkoutForm);
     const regionSelect = $('[data-checkout-region]', checkoutForm) || $('select[name="region"]', checkoutForm);
+    const areaSelect = $('[data-checkout-area]', checkoutForm);
+    const feePaymentRadios = $$('input[name="fee_payment"]', checkoutForm);
+    const accraOnly = $$('[data-accra-only]', checkoutForm);
+    const deliveryHelp = $('[data-delivery-help]', checkoutForm);
     const aside = $('[data-checkout-summary]');
     const stickyTotal = $('[data-checkout-sticky-total]');
+    const stickyLabel = $('[data-checkout-sticky-label]', checkoutForm);
+    const stickyDefaultLabel = stickyLabel ? (stickyLabel.getAttribute('data-default-label') || stickyLabel.textContent) : '';
     const accraRegions = (CFG.accraRegions || ['Greater Accra']).map((r) => String(r).trim().toLowerCase());
     const isAccraRegion = (value) => accraRegions.includes(String(value || '').trim().toLowerCase());
     const money = (n) => 'GH₵ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n - Math.round(n)) > 0.001 ? 2 : 0, maximumFractionDigits: 2 });
     const refresh = () => {
       const checked = radios.find((r) => r.checked);
       const method = checked ? checked.value : 'dispatch';
-      radios.forEach((r) => r.closest('.radio-card')?.classList.toggle('is-checked', r.checked));
       const isPickup = method === 'pickup';
+      radios.forEach((r) => r.closest('.radio-card')?.classList.toggle('is-checked', r.checked));
       const isAccra = isAccraRegion(regionSelect ? regionSelect.value : '');
+      const dispatchInfo = (CFG.delivery && CFG.delivery.dispatch) || {};
+      const accraAreas = dispatchInfo.accra_areas || {};
+      const areaKey = areaSelect ? areaSelect.value : 'accra';
+      const areaInfo = accraAreas[areaKey] || { label: 'Other Greater Accra areas', fee: 40 };
+      const localFee = Number(areaInfo.fee || 40);
+      const localAreaLabel = areaInfo.label || 'Greater Accra';
+      const baseDispatchFee = Number(dispatchInfo.fee || CFG.dispatchFee || 0);
+      const checkedPayment = feePaymentRadios.find((r) => r.checked);
+      const feePayment = checkedPayment ? checkedPayment.value : 'checkout';
       if (addressFieldset) {
         addressFieldset.hidden = isPickup;
         $$('input, select, textarea', addressFieldset).forEach((field) => {
@@ -749,15 +764,22 @@
         });
       }
       if (pickupNote) pickupNote.hidden = !isPickup;
-      const dispatchInfo = (CFG.delivery && CFG.delivery.dispatch) || {};
+      accraOnly.forEach((el) => { el.hidden = !isAccra || isPickup; });
+      feePaymentRadios.forEach((r) => r.closest('.radio-card')?.classList.toggle('is-checked', r.checked));
+
+      const onArrival = !isPickup && method === 'dispatch' && isAccra && feePayment === 'on_arrival';
+      const includedFee = isPickup
+        ? 0
+        : (method === 'dispatch' ? (isAccra ? (onArrival ? 0 : localFee) : baseDispatchFee) : 0);
+      const arrivalFee = onArrival ? localFee : 0;
+
       $$('[data-delivery-price]', checkoutForm).forEach((el) => {
         const key = el.getAttribute('data-delivery-price');
         if (key === 'dispatch') {
-          const baseFee = Number(dispatchInfo.fee || CFG.dispatchFee || 0);
-          if (baseFee <= 0) {
-            el.textContent = 'Free';
+          if (isAccra) {
+            el.textContent = money(localFee) + (onArrival ? ' · on arrival' : ' · at checkout');
           } else {
-            el.textContent = isAccra ? 'No rider fee' : money(baseFee) + ' · at checkout';
+            el.textContent = baseDispatchFee > 0 ? money(baseDispatchFee) + ' · at checkout' : 'Free';
           }
         } else if (key === 'pickup') {
           el.textContent = 'Free';
@@ -766,37 +788,61 @@
       $$('[data-delivery-note]', checkoutForm).forEach((el) => {
         if (el.getAttribute('data-delivery-note') !== 'dispatch') return;
         const eta = el.getAttribute('data-delivery-eta') || '';
-        const note = isAccra
-          ? (dispatchInfo.note_accra || "No delivery rider fee within Greater Accra. The transport company's delivery fee is payable on arrival.")
-          : (dispatchInfo.note_outside || "Includes the delivery rider fee to bring your parcel to the transport station. The transport company's delivery fee is payable on arrival.");
+        let note;
+        if (isAccra) {
+          note = onArrival
+            ? 'Local delivery to ' + localAreaLabel + '. Pay the fee to the rider on arrival.'
+            : 'Local delivery to ' + localAreaLabel + '. Fee included at checkout.';
+        } else if (baseDispatchFee > 0) {
+          note = money(baseDispatchFee) + ' only sends your parcel to your chosen transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
+        } else {
+          note = dispatchInfo.note || 'Delivery across Ghana.';
+        }
         el.textContent = eta ? eta + ' · ' + note : note;
       });
+
       let payable = null;
       if (aside) {
         const subtotal = parseFloat(aside.getAttribute('data-subtotal') || '0');
         const discount = parseFloat(aside.getAttribute('data-discount') || '0');
         const afterDiscount = Math.max(0, subtotal - discount);
         const info = (CFG.delivery && CFG.delivery[method]) || { fee: 0, label: '', summary_label: '' };
-        const baseFee = isPickup ? 0 : (Number(info.fee) || 0);
-        // Only dispatch destinations outside Greater Accra add the delivery
-        // rider fee to the order total.
-        const fee = (!isPickup && method === 'dispatch' && !isAccra) ? baseFee : 0;
-        payable = afterDiscount + fee;
+        payable = afterDiscount + includedFee;
         const delRow = $('[data-summary-delivery-row]', aside);
         const delEl = $('[data-summary-delivery]', aside);
         const delLabel = $('[data-summary-delivery-label]', aside);
+        const arrivalRow = $('[data-summary-payarrival-row]', aside);
+        const arrivalEl = $('[data-summary-payarrival]', aside);
         const totalEl = $('[data-summary-total]', aside);
-        if (delRow) delRow.hidden = (method === 'dispatch' && isAccra);
-        if (delEl) delEl.textContent = fee > 0 ? money(fee) : 'Free';
-        if (delLabel) delLabel.textContent = method === 'dispatch'
-          ? (dispatchInfo.summary_label || 'Delivery rider fee (to transport station)')
-          : (info.summary_label || info.label || '');
+        const totalLabel = $('[data-summary-total-label]', aside);
+        if (delRow) delRow.hidden = arrivalFee > 0;
+        if (delEl) delEl.textContent = includedFee > 0 ? money(includedFee) : 'Free';
+        if (delLabel) {
+          delLabel.textContent = method === 'dispatch'
+            ? (isAccra ? 'Local delivery fee' : 'Delivery rider fee (to transport station)')
+            : (info.summary_label || info.label || '');
+        }
+        if (arrivalRow) arrivalRow.hidden = arrivalFee <= 0;
+        if (arrivalEl) arrivalEl.textContent = arrivalFee > 0 ? money(arrivalFee) : '';
         if (totalEl) totalEl.textContent = money(payable);
+        if (totalLabel) totalLabel.textContent = arrivalFee > 0 ? 'Total due now' : 'Total due';
+      }
+      if (deliveryHelp) {
+        if (isAccra) {
+          const otherFee = Number((accraAreas.accra && accraAreas.accra.fee) || 40);
+          const outerFee = Number((accraAreas.tema && accraAreas.tema.fee) || 50);
+          deliveryHelp.textContent = 'Greater Accra: local delivery is ' + money(otherFee) + ', or ' + money(outerFee) + ' for Kasoa, Tema and Afienya. Pay the fee at checkout or to the rider on arrival.';
+        } else {
+          deliveryHelp.textContent = 'Outside Greater Accra: ' + money(baseDispatchFee) + ' only sends your parcel to your chosen transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
+        }
       }
       if (stickyTotal && payable !== null) stickyTotal.textContent = money(payable);
+      if (stickyLabel) stickyLabel.textContent = arrivalFee > 0 ? 'Total due now' : stickyDefaultLabel;
     };
     radios.forEach((r) => r.addEventListener('change', refresh));
     if (regionSelect) regionSelect.addEventListener('change', refresh);
+    if (areaSelect) areaSelect.addEventListener('change', refresh);
+    feePaymentRadios.forEach((r) => r.addEventListener('change', refresh));
     refresh();
   }
 

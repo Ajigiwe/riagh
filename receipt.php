@@ -94,6 +94,8 @@ $addrLine = is_array($addr)
 $transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
 $isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
 $payOnDeliveryFee = order_pay_on_delivery_fee($order);
+$orderIsAccra = order_delivery_is_accra($order);
+$deliveryAreaLabel = trim((string) ($order['delivery']['delivery_area'] ?? ''));
 $orderDate = !empty($order['created_at']) ? date('j M Y, H:i', strtotime((string) $order['created_at'])) : date('j M Y');
 $custName  = trim(($order['customer']['first_name'] ?? '') . ' ' . ($order['customer']['last_name'] ?? ''));
 $isDownload = (($_GET['download'] ?? '') === '1');
@@ -289,10 +291,15 @@ ob_start();
         <?php if (!empty($order['delivery']['eta'])): ?>
           <p class="muted">Est. <?= e((string) $order['delivery']['eta']) ?></p>
         <?php endif; ?>
+        <?php if ($deliveryAreaLabel !== ''): ?>
+          <p class="muted">Delivery area: <?= e($deliveryAreaLabel) ?></p>
+        <?php endif; ?>
         <?php if ($payOnDeliveryFee > 0): ?>
-          <p class="muted">The <?= e(money($payOnDeliveryFee)) ?> dispatch fee is payable by the customer to the delivery man on arrival.</p>
+          <p class="muted">The <?= e(money($payOnDeliveryFee)) ?> delivery fee is payable by the customer to the delivery rider on arrival.</p>
+        <?php elseif ($isDispatch && $orderIsAccra): ?>
+          <p class="muted">Local delivery fee is included in the total.</p>
         <?php elseif ($isDispatch): ?>
-          <p class="muted">Transport delivery fee is payable by the customer on arrival.</p>
+          <p class="muted">The station dispatch fee only covers sending the parcel to the transport station. The delivery fee to the customer's location is not included and is paid separately after the customer agrees the delivery price with the driver.</p>
         <?php endif; ?>
       </div>
     </div>
@@ -324,11 +331,11 @@ ob_start();
         <div class="discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><span>−<?= e(money((float) $order['discount'])) ?></span></div>
       <?php endif; ?>
       <?php if ($payOnDeliveryFee <= 0): ?>
-        <div><span><?= $isDispatch ? 'Delivery rider fee' : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch ? 'No rider fee' : 'Free') ?></span></div>
+        <div><span><?= $isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee (to transport station)') : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free') ?></span></div>
       <?php endif; ?>
       <div class="grand"><span>Total</span><span><?= e(money((float) ($order['total'] ?? 0))) ?></span></div>
       <?php if ($payOnDeliveryFee > 0): ?>
-        <div><span>Dispatch fee (payable to delivery man on arrival)</span><span><?= e(money($payOnDeliveryFee)) ?></span></div>
+        <div><span>Delivery fee (payable to rider on arrival)</span><span><?= e(money($payOnDeliveryFee)) ?></span></div>
       <?php endif; ?>
     </div>
 

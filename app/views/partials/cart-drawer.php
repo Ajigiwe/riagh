@@ -24,7 +24,7 @@ $totals = cart_totals();
       </div>
     <?php else: ?>
       <div class="cart-drawer__ship">
-        <p><?= icon('truck', 'icon-xs') ?> Delivery across Ghana — delivery details are confirmed at checkout by region.</p>
+        <p><?= icon('truck', 'icon-xs') ?> Delivery across Ghana — local Accra delivery or station dispatch, confirmed at checkout.</p>
       </div>
       <ul class="cart-lines">
         <?php foreach ($items as $item): ?>

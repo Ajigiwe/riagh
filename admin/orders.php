@@ -21,7 +21,7 @@ if (($_GET['export'] ?? '') === 'csv') {
             }
             return $text;
         };
-        fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Transport Point', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Dispatch Fee', 'Pay on Delivery Fee', 'Total']);
+        fputcsv($out, ['Reference', 'Date', 'Status', 'Customer', 'Email', 'Phone', 'Delivery', 'Transport Point', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Delivery Fee', 'Pay on Arrival Fee', 'Total']);
         foreach (array_reverse($orders) as $o) {
             $itemSummary = implode('; ', array_map(
                 static fn(array $i): string => ($i['qty'] ?? 1) . 'x ' . ($i['name'] ?? ''),
@@ -137,6 +137,8 @@ if ($detailRef !== '') {
         $isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
         $isPickup = ($order['delivery']['method'] ?? '') === 'pickup';
         $payOnDeliveryFee = order_pay_on_delivery_fee($order);
+        $orderIsAccra = order_delivery_is_accra($order);
+        $deliveryAreaLabel = trim((string) ($order['delivery']['delivery_area'] ?? ''));
         $transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
         $phoneDigits = preg_replace('/\D+/', '', (string) ($order['customer']['phone'] ?? ''));
         if (str_starts_with($phoneDigits, '0')) {
@@ -158,9 +160,9 @@ if ($detailRef !== '') {
         }
         $waFee = (float) ($order['delivery_fee'] ?? 0);
         if ($payOnDeliveryFee > 0) {
-            $waLines[] = 'Dispatch fee: ' . money($payOnDeliveryFee) . ' (paid directly to the delivery man on arrival)';
+            $waLines[] = 'Delivery fee: ' . money($payOnDeliveryFee) . ' (payable to the delivery rider on arrival)';
         } else {
-            $waLines[] = ($isDispatch ? 'Delivery rider fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) . ' — brings parcel to transport station' : ($isDispatch ? 'No rider fee' : 'Free')) . ')';
+            $waLines[] = ($isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee') : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) . ($isDispatch && !$orderIsAccra ? ' — to transport station only' : '') : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free')) . ')';
         }
         if ($transportPoint !== '') {
             $waLines[] = 'Transport point: ' . $transportPoint;
@@ -169,9 +171,11 @@ if ($detailRef !== '') {
             $waLines[] = ($isPickup ? 'Pick-up at: ' : 'Destination: ') . $addrStr;
         }
         if ($payOnDeliveryFee > 0) {
-            $waLines[] = 'Note: The ' . money($payOnDeliveryFee) . ' dispatch fee is payable to the delivery man on arrival.';
+            $waLines[] = 'Note: The ' . money($payOnDeliveryFee) . ' delivery fee is payable to the delivery rider on arrival.';
+        } elseif ($isDispatch && $orderIsAccra) {
+            $waLines[] = 'Note: The local delivery fee is included in the total.';
         } elseif ($isDispatch) {
-            $waLines[] = 'Note: Transport delivery fee is payable on arrival.';
+            $waLines[] = 'Note: The station dispatch fee only sends the parcel to the transport station. The delivery fee to the customer\'s location is not included and is paid separately after the customer agrees the delivery price with the driver.';
         }
         $waLines[] = 'Total: ' . money((float) ($order['total'] ?? 0));
         $waMsg = implode("\n", $waLines);
@@ -221,8 +225,8 @@ if ($detailRef !== '') {
                   <?php endif; ?>
                   <?php if ($payOnDeliveryFee <= 0): ?>
                     <tr class="summary-line">
-                      <td colspan="3" class="cell-num muted"><?= $isDispatch ? 'Delivery rider fee' : 'Delivery' ?> (<?= e($order['delivery']['label'] ?? '') ?>)</td>
-                      <td class="cell-num"><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch ? 'No rider fee' : 'Free') ?></td>
+                      <td colspan="3" class="cell-num muted"><?= $isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee (to transport station)') : 'Delivery' ?> (<?= e($order['delivery']['label'] ?? '') ?>)</td>
+                      <td class="cell-num"><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free') ?></td>
                     </tr>
                   <?php endif; ?>
                   <tr class="summary-line">
@@ -231,7 +235,7 @@ if ($detailRef !== '') {
                   </tr>
                   <?php if ($payOnDeliveryFee > 0): ?>
                     <tr class="summary-line">
-                      <td colspan="3" class="cell-num muted">Dispatch fee · paid to delivery man on arrival (not in total)</td>
+                      <td colspan="3" class="cell-num muted">Delivery fee · paid to delivery rider on arrival (not in total)</td>
                       <td class="cell-num"><?= e(money($payOnDeliveryFee)) ?></td>
                     </tr>
                   <?php endif; ?>
@@ -249,12 +253,14 @@ if ($detailRef !== '') {
                 <div class="meta-item"><dt>Email</dt><dd><a href="mailto:<?= e($order['customer']['email'] ?? '') ?>" style="text-decoration:underline"><?= e($order['customer']['email'] ?? '—') ?></a></dd></div>
                 <div class="meta-item"><dt>Method</dt><dd><?= e($order['delivery']['label'] ?? '—') ?> <span class="muted">(<?= e($order['delivery']['eta'] ?? '') ?>)</span></dd></div>
                 <?php if ($isDispatch): ?>
-                  <div class="meta-item"><dt>Delivery rider fee</dt><dd><?php if ($payOnDeliveryFee > 0): ?><?= e(money($payOnDeliveryFee)) ?> · paid to delivery man on arrival <span class="muted">(not in total)</span><?php elseif ((float) ($order['delivery_fee'] ?? 0) > 0): ?><?= e(money((float) $order['delivery_fee'])) ?> · included in total, brings parcel to transport station<?php else: ?>No rider fee<?php endif; ?></dd></div>
+                  <div class="meta-item"><dt>Delivery fee</dt><dd><?php if ($payOnDeliveryFee > 0): ?><?= e(money($payOnDeliveryFee)) ?> · payable to delivery rider on arrival <span class="muted">(not in total)</span><?php elseif ((float) ($order['delivery_fee'] ?? 0) > 0): ?><?= e(money((float) $order['delivery_fee'])) ?> · included in total<?= $orderIsAccra ? '' : ', to transport station only' ?><?php else: ?><?= $orderIsAccra ? 'Free' : 'No rider fee' ?><?php endif; ?></dd></div>
+                <?php endif; ?>
+                <?php if ($deliveryAreaLabel !== ''): ?>
+                  <div class="meta-item"><dt>Delivery area</dt><dd><?= e($deliveryAreaLabel) ?></dd></div>
                 <?php endif; ?>
                 <?php if ($transportPoint !== ''): ?>
-                  <div class="meta-item" style="grid-column:1/-1"><dt>Transport point</dt><dd><?= e($transportPoint) ?><?php if ($isDispatch): ?><br><span class="muted"><?= $payOnDeliveryFee > 0 ? e('The ' . money($payOnDeliveryFee) . ' dispatch fee is payable by the customer to the delivery man on arrival (not added to the order total).') : ((float) ($order['delivery_fee'] ?? 0) > 0 ? 'The delivery rider fee included in the total brings this parcel to the transport station. Transport delivery fee is payable by the customer on arrival.' : 'Transport delivery fee is payable by the customer on arrival.') ?></span><?php endif; ?></dd></div>
+                  <div class="meta-item" style="grid-column:1/-1"><dt>Transport point</dt><dd><?= e($transportPoint) ?><?php if ($isDispatch): ?><br><span class="muted"><?= $payOnDeliveryFee > 0 ? e('The ' . money($payOnDeliveryFee) . ' delivery fee is payable by the customer to the delivery rider on arrival (not added to the order total).') : ($orderIsAccra ? ((float) ($order['delivery_fee'] ?? 0) > 0 ? 'The local delivery fee is included in the total.' : '') : ((float) ($order['delivery_fee'] ?? 0) > 0 ? 'The station dispatch fee included in the total only sends this parcel to the transport station. The delivery fee to the customer\'s location is paid separately after the customer agrees the delivery price with the driver.' : 'The station dispatch fee only sends this parcel to the transport station. The delivery fee to the customer\'s location is paid separately after the customer agrees the delivery price with the driver.')) ?></span><?php endif; ?></dd></div>
                 <?php endif; ?>
-                <div class="meta-item" style="grid-column:1/-1"><dt><?= $transportPoint !== '' ? 'Destination' : 'Address' ?></dt><dd><?= e($addrStr ?: '—') ?><?php if (is_array($addr) && !empty($addr['landmark'])): ?><br><span class="muted">Landmark: <?= e($addr['landmark']) ?></span><?php endif; ?></dd></div>
                 <?php if (!empty($order['gift_note'])): ?>
                   <div class="meta-item" style="grid-column:1/-1"><dt>Gift note</dt><dd>“<?= e($order['gift_note']) ?>”</dd></div>
                 <?php endif; ?>

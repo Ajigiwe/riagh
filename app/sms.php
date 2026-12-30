@@ -194,9 +194,12 @@ function sms_notify_order_placed(array $order): void
             || in_array($payStatus, ['paid', 'not_required'], true);
         $payOnDelivery = function_exists('order_pay_on_delivery_fee') ? order_pay_on_delivery_fee($order) : 0.0;
         $payLabel      = function_exists('money') ? money($payOnDelivery) : ('GHS ' . $payOnDelivery);
+        $isAccraOrder  = function_exists('order_delivery_is_accra') ? order_delivery_is_accra($order) : false;
         $deliveryTail  = $payOnDelivery > 0
-            ? 'Your ' . $payLabel . ' dispatch fee is payable to the delivery man on arrival.'
-            : "The transport company's delivery fee is payable on arrival.";
+            ? 'Your ' . $payLabel . ' delivery fee is payable to the delivery rider on arrival.'
+            : ($isAccraOrder
+                ? 'Your local delivery fee is included in your order total.'
+                : 'The station dispatch fee only sends your parcel to the transport station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.');
 
         $batch = [];
         if ($isPaid) {
@@ -257,9 +260,13 @@ function sms_notify_order_status(array $order, string $newStatus): void
         $ref       = (string) ($order['reference'] ?? '');
         $firstName = (string) ($order['customer']['first_name'] ?? 'there');
         $payOnDelivery = function_exists('order_pay_on_delivery_fee') ? order_pay_on_delivery_fee($order) : 0.0;
+        $isAccraOrder  = function_exists('order_delivery_is_accra') ? order_delivery_is_accra($order) : false;
+        $payLabel      = function_exists('money') ? money($payOnDelivery) : ('GHS ' . $payOnDelivery);
         $dispatchedTail = $payOnDelivery > 0
-            ? 'Our delivery man will contact you on arrival; the dispatch fee is payable directly to them.'
-            : "We'll send collection details, and the transport company's delivery fee is payable on arrival.";
+            ? 'Our delivery rider will contact you on arrival; the ' . $payLabel . ' delivery fee is payable directly to them.'
+            : ($isAccraOrder
+                ? 'Your local delivery is on the way, and your delivery fee is already included.'
+                : "We'll send collection details. The station dispatch fee only sends your parcel to the station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.");
 
         $texts = [
             'confirmed'  => "Hi {$firstName}, your Riah Essentials order {$ref} is confirmed! We're getting it ready for dispatch.",

@@ -901,9 +901,8 @@ function db_migrate_delivery_days_mwf_v15(): void
 }
 
 /**
- * Remove pre-stated GH₵ 15 dispatch fee copy from stored announcements and FAQ
- * answers. The delivery rider fee is now only shown at checkout for regions
- * outside Greater Accra, and within Greater Accra no rider fee is charged.
+ * Remove pre-stated delivery fee copy from stored announcements and FAQ
+ * answers so fees are shown at checkout for the selected destination.
  */
 function db_migrate_delivery_fee_display_v16(): void
 {
@@ -929,7 +928,7 @@ function db_migrate_delivery_fee_display_v16(): void
                     $hasOldFee = (bool) preg_match('/GH₵\s*15(?![0-9])/u', $announcement)
                         || (stripos($announcement, 'dispatch') !== false && (bool) preg_match('/\b15(?!\d)/', $announcement));
                     if ($hasOldFee) {
-                        $site['announcements'][$i] = 'Nationwide delivery to your chosen transport station';
+                        $site['announcements'][$i] = 'Local Accra delivery & nationwide transport station dispatch';
                         $changed = true;
                     }
                 }
@@ -939,7 +938,7 @@ function db_migrate_delivery_fee_display_v16(): void
             }
         }
 
-        $answer = 'We dispatch your parcel to the transport point or station of your choice. Delivery within Greater Accra has no delivery rider fee. Outside Greater Accra, a delivery rider fee is added to your order total at checkout to bring your parcel to the transport station, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region. The delivery rider fee is shown at checkout once you select your region.';
+        $answer = 'Within Greater Accra, local delivery is GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya. You can choose to pay the delivery fee at checkout or on arrival. Outside Greater Accra, the station dispatch fee is shown at checkout once you select your region and only covers sending your parcel to your chosen transport station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
 
         $faqs = db_get_setting('faqs');
         if (!empty($faqs)) {
@@ -962,6 +961,93 @@ function db_migrate_delivery_fee_display_v16(): void
         }
 
         db_set_setting('migration_delivery_fee_display_v16', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
+/**
+ * Update stored announcement and FAQ copy for Greater Accra local delivery
+ * (GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya) and external station
+ * dispatch where the delivery fee to the customer's location is separate.
+ */
+function db_migrate_accra_local_delivery_v17(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_accra_local_delivery_v17'))) {
+            return;
+        }
+
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            $changed = false;
+            if (is_array($site['announcements'] ?? null)) {
+                foreach ($site['announcements'] as $i => $announcement) {
+                    if (!is_string($announcement)) {
+                        continue;
+                    }
+                    $hasOldFee = (bool) preg_match('/GH₵\s*15(?![0-9])/u', $announcement)
+                        || (stripos($announcement, 'dispatch') !== false && (bool) preg_match('/\b15(?!\d)/', $announcement));
+                    if ($hasOldFee
+                        || trim($announcement) === 'Nationwide delivery to your chosen transport station'
+                        || str_contains($announcement, 'Free delivery on orders over')) {
+                        $site['announcements'][$i] = 'Local Accra delivery & nationwide transport station dispatch';
+                        $changed = true;
+                    }
+                }
+            }
+            if ($changed) {
+                db_set_setting('site', $site);
+            }
+        }
+
+        $answer = 'Within Greater Accra, local delivery is GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya. You can choose to pay the delivery fee at checkout or on arrival. Outside Greater Accra, the station dispatch fee is shown at checkout once you select your region and only covers sending your parcel to your chosen transport station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
+
+        $faqs = db_get_setting('faqs');
+        if (!empty($faqs)) {
+            $changed = false;
+            foreach ($faqs as $gi => $group) {
+                if (!is_array($group['items'] ?? null)) {
+                    continue;
+                }
+                foreach ($group['items'] as $ii => $item) {
+                    $q = (string) ($item['q'] ?? '');
+                    if (stripos($q, 'How long does delivery take') !== false && ($item['a'] ?? '') !== $answer) {
+                        $faqs[$gi]['items'][$ii]['a'] = $answer;
+                        $changed = true;
+                    }
+                }
+            }
+            if ($changed) {
+                db_set_setting('faqs', $faqs);
+            }
+        }
+
+        $products = db_all_products();
+        $productChanged = false;
+        foreach ($products as &$product) {
+            if (!is_array($product['benefits'] ?? null)) {
+                continue;
+            }
+            foreach ($product['benefits'] as $bi => $benefit) {
+                if (is_string($benefit) && trim($benefit) === 'Dispatch to your chosen transport point at checkout') {
+                    $product['benefits'][$bi] = 'Local Accra delivery & nationwide dispatch at checkout';
+                    $productChanged = true;
+                }
+            }
+        }
+        unset($product);
+        if ($productChanged) {
+            db_save_products($products);
+        }
+
+        db_set_setting('migration_accra_local_delivery_v17', ['done_at' => date('c')]);
     } catch (Throwable $e) {
         // Non-fatal migration.
     }
@@ -1502,7 +1588,7 @@ function db_migrate_delivery_flow(): void
                         continue;
                     }
                     if (str_contains($announcement, 'Free delivery on orders over')) {
-                        $site['announcements'][$i] = 'Nationwide delivery to your chosen transport station';
+                        $site['announcements'][$i] = 'Local Accra delivery & nationwide transport station dispatch';
                         $changed = true;
                     } elseif (str_contains($announcement, 'Dispatch days:')) {
                         $site['announcements'][$i] = 'Orders cleared Monday, Wednesday & Friday';
@@ -1521,7 +1607,7 @@ function db_migrate_delivery_flow(): void
             $faqChanged = false;
             $answers = [
                 'When will my order be dispatched' => 'We clear and dispatch orders every Monday, Wednesday and Friday. Orders placed before 10am on a dispatch day usually leave the studio the same day.',
-                'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. Delivery within Greater Accra has no delivery rider fee. Outside Greater Accra, a delivery rider fee is added to your order total at checkout to bring your parcel to the transport station, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region. The delivery rider fee is shown at checkout once you select your region.',
+                'How long does delivery take'       => 'Within Greater Accra, local delivery is GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya. You can choose to pay the delivery fee at checkout or on arrival. Outside Greater Accra, the station dispatch fee is shown at checkout once you select your region and only covers sending your parcel to your chosen transport station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.',
                 'Can I track my order'              => 'Yes. Once your parcel leaves the studio for your chosen transport point, we send a tracking reference by WhatsApp or email. Keep your phone handy so the transport company can reach you when your parcel arrives.',
                 'How do I pay'                      => 'You can pay securely online at checkout by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, our team sends a secure Mobile Money or card payment link before dispatch.',
             ];
@@ -1584,7 +1670,7 @@ function db_migrate_accra_dispatch_v10(): void
             return;
         }
 
-        $answer = 'We dispatch your parcel to the transport point or station of your choice. Delivery within Greater Accra has no delivery rider fee. Outside Greater Accra, a delivery rider fee is added to your order total at checkout to bring your parcel to the transport station, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region. The delivery rider fee is shown at checkout once you select your region.';
+        $answer = 'Within Greater Accra, local delivery is GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya. You can choose to pay the delivery fee at checkout or on arrival. Outside Greater Accra, the station dispatch fee is shown at checkout once you select your region and only covers sending your parcel to your chosen transport station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
 
         $faqs = db_get_setting('faqs');
         if (!empty($faqs)) {

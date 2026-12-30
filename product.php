@@ -221,7 +221,7 @@ render_partial('header');
         </div>
 
         <div class="trust-row">
-          <div class="trust-item"><?= icon('truck') ?><strong>Ghana-wide delivery</strong><small>Sent to your chosen transport station</small></div>
+          <div class="trust-item"><?= icon('truck') ?><strong>Ghana-wide delivery</strong><small>Local Accra or transport station</small></div>
           <div class="trust-item"><?= icon('clock') ?><strong>Dispatches <?= e(strtolower($site['shipping']['dispatch_days'])) ?></strong><small>Packed by hand in Osu</small></div>
         </div>
 

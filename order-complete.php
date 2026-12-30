@@ -68,9 +68,24 @@ render_partial('header');
           $isPickup = $methodOrder === 'pickup';
           $isDispatch = $methodOrder === 'dispatch';
           $payOnDeliveryFee = order_pay_on_delivery_fee($order);
-          $arrivalText = $payOnDeliveryFee > 0
-              ? 'the dispatch fee is paid directly to the delivery man on arrival.'
-              : 'the transport company’s delivery fee is payable when your parcel arrives.';
+          $orderIsAccra = order_delivery_is_accra($order);
+          $deliveryAreaLabel = trim((string) ($order['delivery']['delivery_area'] ?? ''));
+          if ($payOnDeliveryFee > 0) {
+              $arrivalText = 'the delivery fee is paid directly to the delivery rider on arrival.';
+          } elseif ($isDispatch && $orderIsAccra) {
+              $arrivalText = 'your local delivery fee is already included in the total.';
+          } elseif ($isDispatch) {
+              $arrivalText = 'the station dispatch fee only covers sending your parcel to the transport station; the delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
+          } else {
+              $arrivalText = 'we will message you when your order is ready.';
+          }
+          if ($isPickup) {
+              $stepDetails = 'We send your pick-up details; ' . $arrivalText;
+          } elseif ($isDispatch && $orderIsAccra) {
+              $stepDetails = 'We send your tracking reference and delivery updates; ' . $arrivalText;
+          } else {
+              $stepDetails = 'We send your tracking reference and chosen transport point details; ' . $arrivalText;
+          }
           $transportPoint = trim((string) ($order['delivery']['transport_point'] ?? ''));
           $address  = $order['delivery']['address'];
           $addressLine = is_array($address)
@@ -92,9 +107,9 @@ render_partial('header');
           }
           $waFee = (float) ($order['delivery_fee'] ?? 0);
           if ($payOnDeliveryFee > 0) {
-              $waLines[] = 'Dispatch fee: ' . money($payOnDeliveryFee) . ' (paid directly to the delivery man on arrival)';
+              $waLines[] = 'Delivery fee: ' . money($payOnDeliveryFee) . ' (payable to the delivery rider on arrival)';
           } else {
-              $waLines[] = ($isDispatch ? 'Delivery rider fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) . ' — brings parcel to transport station' : ($isDispatch ? 'No rider fee' : 'Free')) . ')';
+              $waLines[] = ($isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee') : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) . ($isDispatch && !$orderIsAccra ? ' — to transport station only' : '') : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free')) . ')';
           }
           if ($transportPoint !== '') {
               $waLines[] = 'Transport point: ' . $transportPoint;
@@ -103,9 +118,11 @@ render_partial('header');
               $waLines[] = ($isPickup ? 'Pick-up at: ' : 'Destination: ') . $addressLine;
           }
           if ($payOnDeliveryFee > 0) {
-              $waLines[] = 'Note: The ' . money($payOnDeliveryFee) . ' dispatch fee is payable to the delivery man on arrival.';
+              $waLines[] = 'Note: The ' . money($payOnDeliveryFee) . ' delivery fee is payable to the delivery rider on arrival.';
+          } elseif ($isDispatch && $orderIsAccra) {
+              $waLines[] = 'Note: Your local delivery fee is included in the total.';
           } elseif ($isDispatch) {
-              $waLines[] = 'Note: The transport company\'s delivery fee is payable on arrival.';
+              $waLines[] = 'Note: The station dispatch fee only sends your parcel to the transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
           }
           $waLines[] = 'Total: ' . money((float) $order['total']);
           $waLines[] = '';
@@ -145,11 +162,11 @@ render_partial('header');
               <p class="summary-row summary-row--discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><strong>−<?= e(money((float) $order['discount'])) ?></strong></p>
             <?php endif; ?>
             <?php if ($payOnDeliveryFee <= 0): ?>
-              <p class="summary-row"><span><?= $isDispatch ? 'Delivery rider fee · to transport station' : 'Delivery · ' . e($order['delivery']['label']) ?></span><strong><?= (float) $order['delivery_fee'] > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch ? 'No rider fee' : 'Free') ?></strong></p>
+              <p class="summary-row"><span><?= $isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee · to transport station') : 'Delivery · ' . e($order['delivery']['label']) ?></span><strong><?= (float) $order['delivery_fee'] > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free') ?></strong></p>
             <?php endif; ?>
-            <p class="summary-row summary-row--total"><span><?= $confirmed ? 'Total paid' : 'Total due' ?></span><strong><?= e(money((float) $order['total'])) ?></strong></p>
+            <p class="summary-row summary-row--total"><span><?= $confirmed ? 'Total paid' : ($payOnDeliveryFee > 0 ? 'Total due now' : 'Total due') ?></span><strong><?= e(money((float) $order['total'])) ?></strong></p>
             <?php if ($payOnDeliveryFee > 0): ?>
-              <p class="summary-row summary-row--muted"><span>Dispatch fee · paid to delivery man on arrival</span><strong><?= e(money($payOnDeliveryFee)) ?></strong></p>
+              <p class="summary-row summary-row--muted"><span>Delivery fee · pay on arrival</span><strong><?= e(money($payOnDeliveryFee)) ?></strong></p>
             <?php endif; ?>
             <?php if (!empty($order['payment'])): ?>
               <p class="summary-row"><span>Payment</span><strong><?= e($paymentSummary['label']) ?></strong></p>
@@ -159,11 +176,11 @@ render_partial('header');
           <div class="order-meta">
             <div>
               <strong><?= $isPickup ? 'Pick-up from' : ($transportPoint !== '' ? 'Transport point' : 'Delivering to') ?></strong>
-              <span><?php if ($transportPoint !== ''): ?><?= e($transportPoint) ?><?php if ($addressLine !== ''): ?><br><span class="muted">Destination: <?= e($addressLine) ?></span><?php endif; ?><?php else: ?><?= e($addressLine) ?><?php endif; ?><?php if (is_array($address) && !empty($address['landmark'])): ?><br>Near <?= e($address['landmark']) ?><?php endif; ?></span>
+              <span><?php if ($transportPoint !== ''): ?><?= e($transportPoint) ?><?php if ($addressLine !== ''): ?><br><span class="muted">Destination: <?= e($addressLine) ?></span><?php endif; ?><?php else: ?><?= e($addressLine) ?><?php endif; ?><?php if ($deliveryAreaLabel !== ''): ?><br><span class="muted">Area: <?= e($deliveryAreaLabel) ?></span><?php endif; ?><?php if (is_array($address) && !empty($address['landmark'])): ?><br>Near <?= e($address['landmark']) ?><?php endif; ?></span>
             </div>
             <div>
               <strong>Delivery estimate</strong>
-              <span><?= e($order['delivery']['eta']) ?><?php if ($isPickup): ?><br>Monday–Friday, 9am–5pm<?php elseif ($payOnDeliveryFee > 0): ?><br>Dispatch fee <?= e(money($payOnDeliveryFee)) ?> payable to the delivery man on arrival<?php elseif ($isDispatch): ?><br>Transport delivery fee payable on arrival<?php endif; ?></span>
+              <span><?= e($order['delivery']['eta']) ?><?php if ($isPickup): ?><br>Monday–Friday, 9am–5pm<?php elseif ($payOnDeliveryFee > 0): ?><br>Delivery fee <?= e(money($payOnDeliveryFee)) ?> payable to the delivery rider on arrival<?php elseif ($isDispatch && $orderIsAccra): ?><br>Local delivery to your area<?php elseif ($isDispatch): ?><br>Station dispatch only · delivery to your location payable separately<?php endif; ?></span>
             </div>
             <div>
               <strong>Confirmation sent to</strong>
@@ -191,15 +208,15 @@ render_partial('header');
           <?php if ($isPaystack && $isPaid): ?>
             <li><span>1</span><div><strong>Payment confirmed.</strong> We received your payment securely via Paystack and your order is now confirmed.</div></li>
             <li><span>2</span><div><strong>We pack your order.</strong> A member of Rita’s team prepares it and messages you on WhatsApp or email if we need anything.</div></li>
-            <li><span>3</span><div><strong>It leaves the studio.</strong> Orders are cleared every <?= e($site['shipping']['dispatch_days']) ?>. We send your tracking reference and chosen transport point details; <?= e($arrivalText) ?></div></li>
+            <li><span>3</span><div><strong>It leaves the studio.</strong> Orders are cleared every <?= e($site['shipping']['dispatch_days']) ?>. <?= e($stepDetails) ?></div></li>
           <?php elseif ($isNoPaymentDue): ?>
             <li><span>1</span><div><strong>Order confirmed.</strong> No payment is due and your order is now confirmed.</div></li>
             <li><span>2</span><div><strong>We pack your order.</strong> A member of Rita’s team prepares it and messages you on WhatsApp or email if we need anything.</div></li>
-            <li><span>3</span><div><strong>It leaves the studio.</strong> Orders are cleared every <?= e($site['shipping']['dispatch_days']) ?>. We send your tracking reference and chosen transport point details; <?= e($arrivalText) ?></div></li>
+            <li><span>3</span><div><strong>It leaves the studio.</strong> Orders are cleared every <?= e($site['shipping']['dispatch_days']) ?>. <?= e($stepDetails) ?></div></li>
           <?php else: ?>
             <li><span>1</span><div><strong>We confirm your order.</strong> A member of Rita’s team checks stock and replies on WhatsApp or email — usually within one working day.</div></li>
             <li><span>2</span><div><strong>You pay securely.</strong> We send a Mobile Money or card payment link. Your order is packed once payment is confirmed.</div></li>
-            <li><span>3</span><div><strong>It leaves the studio.</strong> Orders are cleared every <?= e($site['shipping']['dispatch_days']) ?>. We send your tracking reference and chosen transport point details; <?= e($arrivalText) ?></div></li>
+            <li><span>3</span><div><strong>It leaves the studio.</strong> Orders are cleared every <?= e($site['shipping']['dispatch_days']) ?>. <?= e($stepDetails) ?></div></li>
           <?php endif; ?>
         </ol>
 

@@ -34,6 +34,8 @@ $old = [
     'transport_point' => '',
     'city'            => '',
     'region'          => 'Greater Accra',
+    'delivery_area'   => 'accra',
+    'fee_payment'     => 'checkout',
     'landmark'        => '',
     'order_notes'     => '',
 ];
@@ -74,13 +76,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['region'] = 'Please choose your region.';
         }
     }
+    if ($method !== 'pickup' && region_is_accra($old['region'])) {
+        $old['delivery_area'] = accra_delivery_area_key($old['delivery_area']);
+        if (!in_array($old['fee_payment'], ['checkout', 'on_arrival'], true)) {
+            $old['fee_payment'] = 'checkout';
+        }
+    } else {
+        $old['delivery_area'] = 'accra';
+        $old['fee_payment']   = 'checkout';
+    }
 
     if (empty($errors)) {
         $reference = order_reference();
-        $fee       = delivery_fee_for($method, $old['region']);
-        $payOnDeliveryFee = delivery_pay_on_delivery_fee($method, $old['region']);
-        $createdAt = date('c');
         $isPickup  = $method === 'pickup';
+        $isAccraDestination = region_is_accra($old['region']);
+        $deliveryArea = $isAccraDestination ? accra_delivery_area_key($old['delivery_area']) : 'accra';
+        $feePayment = $isAccraDestination ? $old['fee_payment'] : 'checkout';
+        $quotedFee = delivery_fee_for($method, $old['region'], $deliveryArea);
+        $payOnDeliveryFee = delivery_pay_on_delivery_fee($method, $old['region'], $deliveryArea, $feePayment);
+        $fee = delivery_fee_at_checkout($method, $old['region'], $deliveryArea, $feePayment);
+        $deliveryAreaLabel = ($isAccraDestination && $method === 'dispatch') ? accra_delivery_area_label($deliveryArea) : '';
+        $feeNote = '';
+        if (!$isPickup) {
+            if ($isAccraDestination) {
+                $feeNote = $payOnDeliveryFee > 0
+                    ? 'The ' . money($payOnDeliveryFee) . ' local delivery fee for ' . $deliveryAreaLabel . ' is payable to the delivery rider when your order arrives.'
+                    : 'Includes the ' . money($fee) . ' local delivery fee for ' . $deliveryAreaLabel . '.';
+            } else {
+                $feeNote = 'The ' . money($fee) . ' station dispatch fee only sends your parcel to your chosen transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.';
+            }
+        }
+        $createdAt = date('c');
         $totalDue  = $totals['total'] + $fee;
         $order = [
             'reference'   => $reference,
@@ -98,16 +124,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'label'            => $options[$method]['label'],
                 'eta'              => $options[$method]['eta'],
                 'fee'              => $fee,
+                'quoted_fee'       => $quotedFee,
                 'pay_on_delivery_fee' => $payOnDeliveryFee,
-                'fee_collection'   => $payOnDeliveryFee > 0 ? 'on_delivery' : ($fee > 0 ? 'included' : 'none'),
+                'fee_collection'   => $payOnDeliveryFee > 0 ? 'on_arrival' : ($fee > 0 ? 'included' : 'none'),
+                'fee_payment'      => $payOnDeliveryFee > 0 ? 'on_arrival' : 'checkout',
+                'delivery_area'    => $deliveryAreaLabel,
+                'delivery_area_key' => $deliveryAreaLabel !== '' ? $deliveryArea : '',
                 'transport_point'  => $isPickup ? '' : $old['transport_point'],
                 'destination_city' => $isPickup ? '' : $old['city'],
                 'destination_region' => $isPickup ? '' : $old['region'],
-                'transport_fee_note' => $isPickup ? '' : ($payOnDeliveryFee > 0
-                    ? 'The ' . money($payOnDeliveryFee) . ' dispatch fee is paid directly to the delivery man on arrival.'
-                    : ($fee > 0
-                        ? 'The ' . money($fee) . ' delivery rider fee brings your parcel to the chosen transport station. Pay the transport company\'s delivery fee when your parcel arrives.'
-                        : 'Pay the transport company\'s delivery fee when your parcel arrives at your chosen transport point.')),
+                'transport_fee_note' => $feeNote,
                 'address' => $isPickup ? $site['shipping']['pickup_location'] : [
                     'city'     => $old['city'],
                     'region'   => $old['region'],
@@ -201,10 +227,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $method  = $old['delivery_method'];
-$fee     = delivery_fee_for($method, $old['region']);
-$payOnDeliveryFee = delivery_pay_on_delivery_fee($method, $old['region']);
-$payable = $totals['total'] + $fee;
 $isAccraDestination = region_is_accra($old['region']);
+$deliveryArea = $isAccraDestination ? accra_delivery_area_key($old['delivery_area']) : 'accra';
+$feePayment = $isAccraDestination && in_array($old['fee_payment'], ['checkout', 'on_arrival'], true) ? $old['fee_payment'] : 'checkout';
+$quotedDeliveryFee = delivery_fee_for($method, $old['region'], $deliveryArea);
+$payOnDeliveryFee = delivery_pay_on_delivery_fee($method, $old['region'], $deliveryArea, $feePayment);
+$feeAtCheckout = delivery_fee_at_checkout($method, $old['region'], $deliveryArea, $feePayment);
+$payable = $totals['total'] + $feeAtCheckout;
+$deliveryAreaLabel = ($isAccraDestination && $method === 'dispatch') ? accra_delivery_area_label($deliveryArea) : '';
 $isOnlineCheckout = $paystackActive && $payable > 0;
 $fullName = trim($old['first_name'] . ' ' . $old['last_name']);
 $whatsappText = 'Hi riahgh! I’ve just placed an order on the website and I’d like to confirm it.';
@@ -306,26 +336,25 @@ render_partial('header');
             <div class="form-section">
               <div class="form-section__head">
                 <h3>Delivery method</h3>
-                <p>Dispatch to your chosen transport station. Delivery details for your region are confirmed as you choose your destination below.</p>
+                <p>Local delivery within Greater Accra, or transport station dispatch outside Greater Accra. The fee is shown for your destination below.</p>
               </div>
               <div class="radio-cards" role="radiogroup" aria-label="Delivery method">
                 <?php foreach ($options as $key => $opt):
                     $isChecked = $method === $key;
-                    $optFee = (float) $opt['fee'];
-                    $isFree = $key === 'pickup';
-                    $cardPrice = $isFree ? 'Free' : money($optFee);
-                    if ($key === 'dispatch') {
-                        if ($optFee <= 0) {
-                            $cardPrice = 'Free';
-                        } elseif ($isAccraDestination) {
-                            $cardPrice = 'No rider fee';
-                        } else {
-                            $cardPrice = money($optFee) . ' · at checkout';
-                        }
-                    }
+                    $cardPrice = 'Free';
                     $optNote = $opt['note'];
-                    if ($key === 'dispatch' && $optFee > 0) {
-                        $optNote = $isAccraDestination ? ($opt['note_accra'] ?? $optNote) : ($opt['note_outside'] ?? $optNote);
+                    if ($key === 'dispatch') {
+                        if ($isAccraDestination) {
+                            $cardPrice = money($quotedDeliveryFee) . ($payOnDeliveryFee > 0 ? ' · on arrival' : ' · at checkout');
+                            $optNote = $payOnDeliveryFee > 0
+                                ? 'Local delivery to ' . $deliveryAreaLabel . '. Pay the fee to the rider on arrival.'
+                                : 'Local delivery to ' . $deliveryAreaLabel . '. Fee included at checkout.';
+                        } else {
+                            $cardPrice = $quotedDeliveryFee > 0 ? money($quotedDeliveryFee) . ' · at checkout' : 'Free';
+                            $optNote = $quotedDeliveryFee > 0
+                                ? money($quotedDeliveryFee) . ' only sends your parcel to your chosen transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.'
+                                : $optNote;
+                        }
                     } ?>
                   <label class="radio-card<?= $isChecked ? ' is-checked' : '' ?>" title="<?= e($optNote) ?>">
                     <input type="radio" name="delivery_method" value="<?= e($key) ?>"<?= $isChecked ? ' checked' : '' ?>>
@@ -361,13 +390,43 @@ render_partial('header');
                   </select>
                   <span class="field__error" id="err-region"><?= e($errors['region'] ?? '') ?></span>
                 </div>
+                <div class="field field--full" data-accra-only<?= $isAccraDestination ? '' : ' hidden' ?>>
+                  <label for="deliveryArea">Delivery area in Greater Accra</label>
+                  <select id="deliveryArea" name="delivery_area" data-checkout-area>
+                    <?php foreach (accra_delivery_areas() as $areaKey => $area): ?>
+                      <option value="<?= e($areaKey) ?>"<?= $deliveryArea === $areaKey ? ' selected' : '' ?>><?= e($area['label']) ?> — <?= e(money((float) $area['fee'])) ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                  <span class="field__hint">Kasoa, Tema and Afienya are <?= e(money(accra_delivery_fee('tema'))) ?>. Other Greater Accra areas are <?= e(money(accra_delivery_fee('accra'))) ?>.</span>
+                </div>
+                <div class="field field--full" data-accra-only<?= $isAccraDestination ? '' : ' hidden' ?>>
+                  <label id="feePaymentLabel">How do you want to pay the delivery fee?</label>
+                  <div class="radio-cards radio-cards--2" role="radiogroup" aria-labelledby="feePaymentLabel">
+                    <label class="radio-card<?= $feePayment === 'checkout' ? ' is-checked' : '' ?>">
+                      <input type="radio" name="fee_payment" value="checkout"<?= $feePayment === 'checkout' ? ' checked' : '' ?>>
+                      <span class="radio-card__top">
+                        <strong>Pay at checkout</strong>
+                        <span class="radio-card__dot" aria-hidden="true"></span>
+                      </span>
+                      <small>Included in your order total today.</small>
+                    </label>
+                    <label class="radio-card<?= $feePayment === 'on_arrival' ? ' is-checked' : '' ?>">
+                      <input type="radio" name="fee_payment" value="on_arrival"<?= $feePayment === 'on_arrival' ? ' checked' : '' ?>>
+                      <span class="radio-card__top">
+                        <strong>Pay on arrival</strong>
+                        <span class="radio-card__dot" aria-hidden="true"></span>
+                      </span>
+                      <small>Pay the rider when your order reaches you.</small>
+                    </label>
+                  </div>
+                </div>
                 <div class="field field--full">
                   <label for="landmark">Nearest landmark <span class="opt">(optional)</span></label>
                   <input id="landmark" type="text" name="landmark" value="<?= e($old['landmark']) ?>" placeholder="e.g. Opposite the Total filling station">
                 </div>
                 <div class="field field--full">
                   <label for="order_notes">Delivery notes <span class="opt">(optional)</span></label>
-                  <textarea id="order_notes" name="order_notes" rows="3" placeholder="Gate colour, best time to call, or anything else the transport company should know."><?= e($old['order_notes']) ?></textarea>
+                  <textarea id="order_notes" name="order_notes" rows="3" placeholder="Gate colour, best time to call, or anything else the rider or transport company should know."><?= e($old['order_notes']) ?></textarea>
                 </div>
               </fieldset>
             </div>
@@ -408,10 +467,16 @@ render_partial('header');
               <?php endif; ?>
               <?php
               $deliverySummaryLabel = $options[$method]['summary_label'] ?? $options[$method]['label'];
-              $showDeliverySummary = $method !== 'dispatch' || !$isAccraDestination;
+              if ($method === 'dispatch') {
+                  $deliverySummaryLabel = $isAccraDestination
+                      ? 'Local delivery fee'
+                      : 'Delivery rider fee (to transport station)';
+              }
+              $showDeliverySummary = $payOnDeliveryFee <= 0;
               ?>
-              <p class="summary-row" data-summary-delivery-row<?= $showDeliverySummary ? '' : ' hidden' ?>><span data-summary-delivery-label><?= e($deliverySummaryLabel) ?></span><strong data-summary-delivery><?= $fee > 0 ? e(money($fee)) : 'Free' ?></strong></p>
-              <p class="summary-row summary-row--total"><span>Total due</span><strong data-summary-total><?= e(money($payable)) ?></strong></p>
+              <p class="summary-row" data-summary-delivery-row<?= $showDeliverySummary ? '' : ' hidden' ?>><span data-summary-delivery-label><?= e($deliverySummaryLabel) ?></span><strong data-summary-delivery><?= $feeAtCheckout > 0 ? e(money($feeAtCheckout)) : 'Free' ?></strong></p>
+              <p class="summary-row summary-row--total"><span data-summary-total-label><?= $payOnDeliveryFee > 0 ? 'Total due now' : 'Total due' ?></span><strong data-summary-total><?= e(money($payable)) ?></strong></p>
+              <p class="summary-row summary-row--muted" data-summary-payarrival-row<?= $payOnDeliveryFee > 0 ? '' : ' hidden' ?>><span data-summary-payarrival-label>Local delivery fee · pay on arrival</span><strong data-summary-payarrival><?= $payOnDeliveryFee > 0 ? e(money($payOnDeliveryFee)) : '' ?></strong></p>
             </div>
             <p class="summary-card__note"><?= icon('lock') ?><span><?= $isOnlineCheckout
                 ? 'You’ll pay securely on Paystack by Mobile Money, card or bank. We never see or store your full card details, and your order is confirmed as soon as payment succeeds.'
@@ -419,14 +484,16 @@ render_partial('header');
           </div>
 
           <div class="summary-card" style="padding:20px 24px">
-            <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. We send your parcel to your chosen transport station. Delivery rider fees for destinations outside Greater Accra cover bringing your parcel to the transport station; the transport company’s delivery fee is payable by you when your parcel arrives in your city or region.</span></p>
+            <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. <span data-delivery-help><?= e($isAccraDestination
+                ? 'Greater Accra: local delivery is ' . money(accra_delivery_fee('accra')) . ', or ' . money(accra_delivery_fee('tema')) . ' for Kasoa, Tema and Afienya. Pay the fee at checkout or to the rider on arrival.'
+                : 'Outside Greater Accra: ' . money(dispatch_fee()) . ' only sends your parcel to your chosen transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.') ?></span></span></p>
           </div>
         </aside>
       </div>
 
       <div class="checkout-sticky" aria-label="Order total and place order">
         <div class="checkout-sticky__total">
-          <span><?= $isOnlineCheckout ? 'Total to pay' : 'Total due' ?></span>
+          <span data-checkout-sticky-label data-default-label="<?= e($isOnlineCheckout ? 'Total to pay' : 'Total due') ?>"><?= $payOnDeliveryFee > 0 ? 'Total due now' : ($isOnlineCheckout ? 'Total to pay' : 'Total due') ?></span>
           <strong data-checkout-sticky-total><?= e(money($payable)) ?></strong>
         </div>
         <button class="btn btn--primary" type="submit"><?= $isOnlineCheckout ? 'Pay securely' : 'Place order' ?> <?= icon('arrow-right', 'icon-xs') ?></button>

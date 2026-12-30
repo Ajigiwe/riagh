@@ -48,19 +48,20 @@ render_partial('header');
               <tr><th>Delivery option</th><th>Estimated time</th><th>Cost</th></tr>
             </thead>
             <tbody>
-              <tr><td>Dispatch within Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td>No delivery rider fee. The transport company’s delivery fee is payable on arrival</td></tr>
-              <tr><td>Dispatch outside Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td>Delivery rider fee added at checkout to bring your parcel to the transport station, plus the transport company’s delivery fee on arrival</td></tr>
+              <tr><td>Local delivery in Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(accra_delivery_fee('accra'))) ?> (<?= e(money(accra_delivery_fee('tema'))) ?> for Kasoa, Tema and Afienya). Pay at checkout or on arrival</td></tr>
+              <tr><td>Dispatch outside Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td>Station dispatch fee shown at checkout, plus the delivery fee to your location paid separately after you agree the delivery price with the driver</td></tr>
               <tr><td>Studio pick-up, Osu</td><td>Ready in 24 hours</td><td>Free</td></tr>
             </tbody>
           </table>
-          <h3>Delivery rider fee &amp; transport delivery fee</h3>
-          <p>If you are <strong>within Greater Accra</strong>, there is <strong>no delivery rider fee</strong>. If you are <strong>outside Greater Accra</strong>, a <strong>delivery rider fee is added to your order total at checkout</strong> to bring your parcel to your chosen transport station; the fee is shown at checkout once you select your region. In addition, when your parcel arrives in your city or region, you pay the transport company’s delivery fee directly to them before they hand over or deliver your package. The transport delivery fee depends on your destination and is not charged by us.</p>
-          <p>Studio pick-up in Osu is always free.</p>
+          <h3>Greater Accra delivery</h3>
+          <p>If you are in <strong>Greater Accra</strong>, local delivery is <strong><?= e(money(accra_delivery_fee('accra'))) ?></strong>, or <strong><?= e(money(accra_delivery_fee('tema'))) ?></strong> if you are in Kasoa, Tema or Afienya. Choose to pay the delivery fee at checkout or pay it when your order arrives.</p>
+          <h3>Delivery outside Greater Accra</h3>
+          <p>Outside Greater Accra, the <strong>station dispatch fee</strong> is shown at checkout once you select your region. That fee only covers sending your parcel to your chosen transport station. The delivery fee to your location is <strong>not included</strong> and is paid separately after you agree the delivery price with the driver. Studio pick-up in Osu is always free.</p>
           <h3>Tracking your parcel</h3>
           <ul>
-            <li>We send a tracking reference and your chosen transport point details by WhatsApp or email as soon as your parcel leaves the studio.</li>
-            <li>Keep your phone handy: the transport company will contact you when your parcel arrives so you can pay the delivery fee and arrange collection or delivery.</li>
-            <li>Transport delivery times are estimates and may be longer during public holidays or busy periods.</li>
+            <li>For Greater Accra local delivery, we send tracking updates by WhatsApp or email before the rider brings your order. Outside Greater Accra, we send your chosen transport point details as soon as your parcel leaves the studio.</li>
+            <li>Keep your phone handy: the delivery rider will contact you on arrival, or the transport company will contact you when your parcel reaches your station so you can pay the delivery fee and arrange collection or delivery.</li>
+            <li>Delivery times are estimates and may be longer during public holidays or busy periods.</li>
           </ul>
           <h3>Missed collections &amp; deliveries</h3>
           <p>If you do not collect your parcel from the transport point within their holding period, it may be returned to the studio or attract extra storage charges. If you gave us an incorrect transport point, city or phone number at checkout, re-dispatch may be at your cost. We’ll contact you to help arrange it.</p>
@@ -72,7 +73,7 @@ render_partial('header');
           <p class="updated">Last updated: December 2026</p>
           <p>We want you to love your routine. If something isn’t right, here is how we can help.</p>
           <h3>7-day returns on unopened items</h3>
-          <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Delivery rider fees are not refunded unless the item was faulty or incorrect.</p>
+          <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Delivery fees are not refunded unless the item was faulty or incorrect.</p>
           <h3>Opened products</h3>
           <p>For hygiene and safety reasons, opened food supplements, skincare and feminine care products cannot be returned unless they arrived damaged, faulty or incorrect. If you have a reaction or concern after using a product, stop using it and contact us — we’ll do our best to help.</p>
           <h3>Damaged or incorrect orders</h3>
@@ -118,7 +119,7 @@ render_partial('header');
           <h2 id="termsTitle">Terms of service</h2>
           <p class="updated">Last updated: December 2026</p>
           <h3>About orders</h3>
-          <p>When you place an order through this website, you can pay securely online by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, we reserve your items and confirm stock before sending a secure payment link. Your order is cleared and dispatched once payment is confirmed, and any transport delivery fee is payable by you on arrival.</p>
+          <p>When you place an order through this website, you can pay securely online by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, we reserve your items and confirm stock before sending a secure payment link. Your order is cleared and dispatched once payment is confirmed. Any delivery fee chosen for payment on arrival, or any delivery fee outside Greater Accra arranged with the driver, is payable by you on arrival.</p>
           <h3>Prices and availability</h3>
           <ul>
             <li>All prices are shown in Ghana cedis (GH₵) and include applicable taxes unless stated otherwise.</li>

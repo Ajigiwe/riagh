@@ -184,7 +184,7 @@ render_partial('header');
             <a class="btn btn--primary btn--block btn--lg" href="<?= e(base_url('checkout.php')) ?>">Continue to checkout <?= icon('arrow-right', 'icon-xs') ?></a>
             <a class="btn btn--outline btn--block" href="<?= e(base_url('shop.php')) ?>">Keep shopping</a>
 
-            <p class="summary-card__note"><?= icon('lock') ?><span>Delivery options and any applicable delivery rider fee are confirmed at checkout based on your region. Our team confirms every order before dispatch.</span></p>
+            <p class="summary-card__note"><?= icon('lock') ?><span>Local Greater Accra delivery or transport station dispatch is confirmed at checkout by region, along with any applicable delivery fee. Our team confirms every order before dispatch.</span></p>
           </div>
 
           <div class="summary-card" id="coupon">

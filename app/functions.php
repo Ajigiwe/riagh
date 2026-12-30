@@ -529,8 +529,8 @@ function dispatch_fee(): float
 }
 
 /**
- * Regions treated as "within Accra": no dispatch fee is added to the order
- * total. Outside Greater Accra the delivery rider fee is added at checkout.
+ * Regions treated as "within Accra": local delivery fees and delivery-area
+ * choices apply. Outside Greater Accra the station dispatch fee applies.
  *
  * @return list<string>
  */
@@ -553,6 +553,42 @@ function region_is_accra(string $region): bool
     return false;
 }
 
+/**
+ * Local delivery areas inside Greater Accra. Kasoa, Tema and Afienya cost
+ * more than the rest of Greater Accra.
+ *
+ * @return array<string, array{label: string, fee: float}>
+ */
+function accra_delivery_areas(): array
+{
+    return [
+        'accra'   => ['label' => 'Other Greater Accra areas', 'fee' => 40.0],
+        'kasoa'   => ['label' => 'Kasoa', 'fee' => 50.0],
+        'tema'    => ['label' => 'Tema', 'fee' => 50.0],
+        'afienya' => ['label' => 'Afienya', 'fee' => 50.0],
+    ];
+}
+
+function accra_delivery_area_key(string $area): string
+{
+    $key = strtolower(trim($area));
+    return array_key_exists($key, accra_delivery_areas()) ? $key : 'accra';
+}
+
+function accra_delivery_area_label(string $area): string
+{
+    $areas = accra_delivery_areas();
+    $key   = accra_delivery_area_key($area);
+    return (string) ($areas[$key]['label'] ?? 'Other Greater Accra areas');
+}
+
+function accra_delivery_fee(string $area = 'accra'): float
+{
+    $areas = accra_delivery_areas();
+    $key   = accra_delivery_area_key($area);
+    return max(0.0, (float) ($areas[$key]['fee'] ?? 40.0));
+}
+
 function delivery_options(): array
 {
     global $site;
@@ -563,52 +599,75 @@ function delivery_options(): array
     }
     return [
         'dispatch' => [
-            'label'         => 'Transport dispatch',
-            'summary_label' => 'Delivery rider fee (to transport station)',
+            'label'         => 'Delivery',
+            'summary_label' => 'Delivery fee',
             'fee'           => dispatch_fee(),
             'eta'           => 'Cleared ' . $days,
-            'note'          => 'We send your parcel to your chosen transport station. The transport company\'s delivery fee is payable on arrival.',
-            'note_accra'    => 'No delivery rider fee within Greater Accra. The transport company\'s delivery fee is payable on arrival.',
-            'note_outside'  => 'Includes the delivery rider fee to bring your parcel to the transport station. The transport company\'s delivery fee is payable on arrival.',
+            'note'          => 'Delivery across Ghana.',
+            'note_accra'    => 'Local delivery to your location in Greater Accra. Choose to pay the delivery fee at checkout or on arrival.',
+            'note_outside'  => 'The station dispatch fee only sends your parcel to your chosen transport station. The delivery fee to your location is not included and is paid separately after you agree the delivery price with the driver.',
+            'accra_areas'   => accra_delivery_areas(),
         ],
     ];
 }
 
 /**
- * Delivery rider fee that is ADDED TO THE ORDER TOTAL at checkout.
+ * Full quoted delivery fee for the destination.
  *
- * Only dispatch orders outside Greater Accra include this fee. Within Greater
- * Accra dispatch is free; the transport company's own fee is always separate.
+ * Greater Accra: GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya.
+ * Outside Greater Accra: the station dispatch fee (GH₵ 15).
  */
-function delivery_fee_for(string $method, string $region = ''): float
+function delivery_fee_for(string $method, string $region = '', string $area = ''): float
 {
-    $options = delivery_options();
-    if (!isset($options[$method])) {
-        $method = 'dispatch';
-    }
-    $fee = (float) $options[$method]['fee'];
-    if ($method === 'dispatch' && $fee > 0 && region_is_accra($region)) {
+    if ($method === 'pickup') {
         return 0.0;
     }
-    return $fee;
+    if ($method !== 'dispatch') {
+        return 0.0;
+    }
+    if (region_is_accra($region)) {
+        return accra_delivery_fee($area);
+    }
+    return dispatch_fee();
 }
 
 /**
- * Legacy on-delivery dispatch fee for new orders is always zero. Older orders
- * that stored a pay-on-delivery amount still display it through
- * order_pay_on_delivery_fee().
+ * Portion of the Greater Accra local delivery fee the customer chose to pay
+ * when the order arrives instead of at checkout.
  */
-function delivery_pay_on_delivery_fee(string $method, string $region): float
+function delivery_pay_on_delivery_fee(string $method, string $region, string $area = '', string $payment = 'checkout'): float
 {
-    return 0.0;
+    if ($method !== 'dispatch' || $payment !== 'on_arrival' || !region_is_accra($region)) {
+        return 0.0;
+    }
+    return delivery_fee_for($method, $region, $area);
 }
 
 /**
- * Legacy dispatch fee stored on an older order as payable on delivery.
+ * Delivery fee added to the order total and paid at checkout.
+ */
+function delivery_fee_at_checkout(string $method, string $region = '', string $area = '', string $payment = 'checkout'): float
+{
+    return max(0.0, delivery_fee_for($method, $region, $area) - delivery_pay_on_delivery_fee($method, $region, $area, $payment));
+}
+
+/**
+ * Delivery fee stored on an order as payable on arrival.
  */
 function order_pay_on_delivery_fee(array $order): float
 {
     return max(0.0, (float) ($order['pay_on_delivery_fee'] ?? 0));
+}
+
+function order_delivery_region(array $order): string
+{
+    $region = $order['delivery']['destination_region'] ?? ($order['delivery']['address']['region'] ?? '');
+    return is_string($region) ? trim($region) : '';
+}
+
+function order_delivery_is_accra(array $order): bool
+{
+    return region_is_accra(order_delivery_region($order));
 }
 
 /* ------------------------------------------------------------------ */

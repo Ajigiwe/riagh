@@ -93,7 +93,7 @@ admin_header('Settings', 'settings');
 <div class="adm-head">
   <div>
     <h1>Settings</h1>
-    <p class="adm-head__sub">Manage storefront contact info, delivery rider fee &amp; days, coupons and admin password.</p>
+    <p class="adm-head__sub">Manage storefront contact info, delivery fees &amp; days, coupons and admin password.</p>
   </div>
 </div>
 
@@ -151,7 +151,7 @@ admin_header('Settings', 'settings');
         </div>
 
         <div class="field">
-          <label for="shFee">Delivery rider fee (GH₵)</label>
+          <label for="shFee">Station dispatch fee (GH₵)</label>
           <input id="shFee" type="number" step="1" min="0" name="dispatch_fee" value="<?= e((string) ($cfg['shipping']['dispatch_fee'] ?? 15)) ?>">
         </div>
         <div class="field">
@@ -163,7 +163,7 @@ admin_header('Settings', 'settings');
           <input id="shPickup" type="text" name="pickup_location" value="<?= e($cfg['shipping']['pickup_location'] ?? '') ?>">
         </div>
         <p class="muted" style="grid-column:1/-1;font-size:.82rem;line-height:1.55;margin:0">
-          Outside Greater Accra, the delivery rider fee is added to the product total at checkout to bring the parcel to the transport station, and the buyer also pays the transport company's delivery fee when the parcel arrives. Within Greater Accra there is no delivery rider fee, and the fee is only shown at checkout when a region outside Greater Accra is selected. Studio pick-up is always free.
+          Greater Accra local delivery is GH₵ 40, or GH₵ 50 for Kasoa, Tema and Afienya. Customers choose to pay the fee at checkout or on arrival. Outside Greater Accra, this station dispatch fee is shown at checkout once a region is selected and only covers sending the parcel to the transport station; the delivery fee to the customer's location is not included and is paid separately after they agree the delivery price with the driver. Studio pick-up is always free.
         </p>
       </div>
 
