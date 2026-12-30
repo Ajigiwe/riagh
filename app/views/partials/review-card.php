@@ -12,6 +12,10 @@ $rName           = trim((string) ($review['name'] ?? 'Customer'));
 $rLoc            = trim((string) ($review['location'] ?? ''));
 $rDate           = trim((string) ($review['date'] ?? ''));
 $rImage          = review_image_path($review);
+$rVideo          = review_video_path($review);
+$rPoster         = $rVideo !== '' ? review_video_poster_path($review) : '';
+$rVideoMime      = str_ends_with(strtolower($rVideo), '.webm') ? 'video/webm' : (str_ends_with(strtolower($rVideo), '.mov') ? 'video/quicktime' : 'video/mp4');
+$isGalleryImage  = str_starts_with($rImage, 'assets/media/reviews/');
 $metaBits        = [];
 if ($rLoc !== '') {
     $metaBits[] = $rLoc;
@@ -31,8 +35,15 @@ $meta = $metaBits ? implode(' · ', $metaBits) : 'Verified buyer';
     <h3 class="review-card__title"><?= e($rTitle) ?></h3>
   <?php endif; ?>
   <p class="review-card__body">&ldquo;<?= e((string) ($review['body'] ?? '')) ?>&rdquo;</p>
-  <?php if ($rImage !== ''): ?>
-    <figure class="review-card__media">
+  <?php if ($rVideo !== ''): ?>
+    <figure class="review-card__media review-card__media--video">
+      <video controls playsinline preload="metadata"<?= $rPoster !== '' ? ' poster="' . e(base_url($rPoster)) . '"' : '' ?> aria-label="Video review shared by <?= e($rName) ?>">
+        <source src="<?= e(base_url($rVideo)) ?>" type="<?= e($rVideoMime) ?>">
+        Your browser does not support embedded video. <a href="<?= e(base_url($rVideo)) ?>">Watch the video</a>.
+      </video>
+    </figure>
+  <?php elseif ($rImage !== ''): ?>
+    <figure class="review-card__media<?= $isGalleryImage ? ' review-card__media--gallery' : '' ?>">
       <img src="<?= e(base_url($rImage)) ?>" alt="Photo shared by <?= e($rName) ?>" loading="lazy">
     </figure>
   <?php endif; ?>

@@ -1093,6 +1093,139 @@ function db_migrate_tagline_v18(): void
     }
 }
 
+/**
+ * Add the curated customer review gallery (photos and short videos) to the
+ * matching products and to the general Reviews feed.
+ */
+function db_migrate_review_gallery_v19(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_review_gallery_v19'))) {
+            return;
+        }
+        $galleryFile = RIAGH_ROOT . '/app/review_gallery.php';
+        if (!is_file($galleryFile)) {
+            return;
+        }
+        $gallery = require $galleryFile;
+        if (!is_array($gallery)) {
+            return;
+        }
+
+        $products = db_all_products();
+        $indexBySlug = [];
+        foreach ($products as $i => $product) {
+            $slug = (string) ($product['slug'] ?? '');
+            if ($slug !== '') {
+                $indexBySlug[$slug] = $i;
+            }
+        }
+
+        $productsChanged = false;
+        foreach ((array) ($gallery['product_reviews'] ?? []) as $slug => $newReviews) {
+            $slug = (string) $slug;
+            if (!isset($indexBySlug[$slug])) {
+                continue;
+            }
+            $pi = $indexBySlug[$slug];
+            $existing = array_values((array) ($products[$pi]['reviews'] ?? []));
+            $seenMedia = [];
+            foreach ($existing as $existingReview) {
+                if (!is_array($existingReview)) {
+                    continue;
+                }
+                foreach (['image', 'video'] as $mediaKeyName) {
+                    $mediaKey = trim((string) ($existingReview[$mediaKeyName] ?? ''));
+                    if ($mediaKey !== '') {
+                        $seenMedia[$mediaKey] = true;
+                    }
+                }
+            }
+
+            $added = [];
+            foreach ((array) $newReviews as $review) {
+                if (!is_array($review)) {
+                    continue;
+                }
+                $mediaKey = trim((string) ($review['video'] ?? $review['image'] ?? ''));
+                if ($mediaKey === '' || isset($seenMedia[$mediaKey])) {
+                    continue;
+                }
+                if (!is_file(RIAGH_ROOT . '/' . $mediaKey)) {
+                    continue;
+                }
+                $added[] = $review;
+                $seenMedia[$mediaKey] = true;
+            }
+            if (empty($added)) {
+                continue;
+            }
+
+            $products[$pi]['reviews'] = array_merge($added, $existing);
+            $prevCount = max(0, (int) ($products[$pi]['review_count'] ?? 0));
+            $prevAvg   = (float) ($products[$pi]['rating'] ?? 5);
+            foreach ($added as $review) {
+                $rating = max(1, min(5, (int) ($review['rating'] ?? 5)));
+                $newCount = $prevCount + 1;
+                $prevAvg = $prevCount > 0
+                    ? round((($prevAvg * $prevCount) + $rating) / $newCount, 1)
+                    : (float) $rating;
+                $prevCount = $newCount;
+            }
+            $products[$pi]['review_count'] = $prevCount;
+            $products[$pi]['rating'] = $prevAvg;
+            $productsChanged = true;
+        }
+
+        if ($productsChanged && !db_save_products($products)) {
+            return;
+        }
+
+        $storeReviews = array_values(array_filter(
+            (array) db_get_setting('store_reviews'),
+            static fn($review): bool => is_array($review)
+        ));
+        $seenStoreMedia = [];
+        foreach ($storeReviews as $existingReview) {
+            foreach (['image', 'video'] as $mediaKeyName) {
+                $mediaKey = trim((string) ($existingReview[$mediaKeyName] ?? ''));
+                if ($mediaKey !== '') {
+                    $seenStoreMedia[$mediaKey] = true;
+                }
+            }
+        }
+        $storeChanged = false;
+        foreach ((array) ($gallery['store_reviews'] ?? []) as $review) {
+            if (!is_array($review)) {
+                continue;
+            }
+            $mediaKey = trim((string) ($review['video'] ?? $review['image'] ?? ''));
+            if ($mediaKey === '' || isset($seenStoreMedia[$mediaKey])) {
+                continue;
+            }
+            if (!is_file(RIAGH_ROOT . '/' . $mediaKey)) {
+                continue;
+            }
+            $storeReviews[] = $review;
+            $seenStoreMedia[$mediaKey] = true;
+            $storeChanged = true;
+        }
+        if ($storeChanged) {
+            db_set_setting('store_reviews', $storeReviews);
+        }
+
+        db_set_setting('migration_review_gallery_v19', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;

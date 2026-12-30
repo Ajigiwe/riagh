@@ -44,11 +44,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_r
     http_response_code(422);
 }
 
-$allReviews = all_product_reviews();
+$allReviews = all_reviews();
 $stats      = catalogue_stats();
 
 $pageTitle       = 'Customer Reviews — riahgh';
-$pageDescription = 'Read real riahgh customer reviews across our supplements and skincare, see customer photos, and share your own review.';
+$pageDescription = 'Read real riahgh customer reviews across our supplements and skincare, see customer photos and videos, and share your own review.';
 $pageKey         = 'reviews';
 $bodyClass       = 'page-reviews';
 render_partial('header');
@@ -65,7 +65,7 @@ render_partial('header');
     <div class="page-hero__inner">
       <p class="eyebrow">Community notes</p>
       <h1>Real routines. <em>Real reviews.</em></h1>
-      <p class="page-hero__lead">See what customers are saying across the riahgh range — and add your own review and photo to help the next person find their ritual.</p>
+      <p class="page-hero__lead">See what customers are saying across the riahgh range, including their photos and videos — and add your own review and photo to help the next person find their ritual.</p>
       <div class="page-hero__actions">
         <a class="btn btn--primary" href="#write-review">Write a review <?= icon('arrow-right', 'icon-xs') ?></a>
         <a class="btn btn--outline" href="<?= e(base_url('shop.php')) ?>">Shop all supplements</a>

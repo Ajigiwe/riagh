@@ -931,13 +931,50 @@ function review_initials(string $name): string
     return $initials !== '' ? mb_strtoupper($initials) : 'R';
 }
 
-function review_image_path(array $review): string
+/**
+ * Resolve a review media path that is safe to render. Supports both runtime
+ * uploads (assets/img/reviews/) and tracked curated gallery media
+ * (assets/media/reviews/).
+ *
+ * @param list<string> $extensions
+ */
+function review_public_media_path(string $path, array $extensions): string
 {
-    $path = trim((string) ($review['image'] ?? ''));
-    if ($path === '' || !str_starts_with($path, 'assets/img/reviews/')) {
+    $path = ltrim(str_replace('\\', '/', trim($path)), '/');
+    if ($path === '' || str_contains($path, '..')) {
+        return '';
+    }
+    $allowedDirs = ['assets/img/reviews/', 'assets/media/reviews/'];
+    $allowed = false;
+    foreach ($allowedDirs as $dir) {
+        if (str_starts_with($path, $dir)) {
+            $allowed = true;
+            break;
+        }
+    }
+    if (!$allowed) {
+        return '';
+    }
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (!in_array($ext, $extensions, true)) {
         return '';
     }
     return is_file(RIAGH_ROOT . '/' . $path) ? $path : '';
+}
+
+function review_image_path(array $review): string
+{
+    return review_public_media_path((string) ($review['image'] ?? ''), ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+}
+
+function review_video_path(array $review): string
+{
+    return review_public_media_path((string) ($review['video'] ?? ''), ['mp4', 'webm', 'mov']);
+}
+
+function review_video_poster_path(array $review): string
+{
+    return review_public_media_path((string) ($review['poster'] ?? ''), ['jpg', 'jpeg', 'png', 'webp']);
 }
 
 function all_product_reviews(): array
@@ -960,6 +997,35 @@ function all_product_reviews(): array
         $ad = !empty($a['review']['date']) ? (strtotime((string) $a['review']['date']) ?: 0) : 0;
         $bd = !empty($b['review']['date']) ? (strtotime((string) $b['review']['date']) ?: 0) : 0;
         return $bd <=> $ad;
+    });
+    return $out;
+}
+
+/**
+ * General Reviews page feed: all product-linked reviews plus general
+ * (non-product) store reviews.
+ */
+function all_reviews(): array
+{
+    $out = all_product_reviews();
+    $store = db_get_setting('store_reviews');
+    foreach ($store as $index => $review) {
+        if (!is_array($review)) {
+            continue;
+        }
+        $out[] = [
+            'review'  => $review,
+            'product' => null,
+            'index'   => (int) $index + 100000,
+        ];
+    }
+    usort($out, static function (array $a, array $b): int {
+        $ad = !empty($a['review']['date']) ? (strtotime((string) $a['review']['date']) ?: 0) : 0;
+        $bd = !empty($b['review']['date']) ? (strtotime((string) $b['review']['date']) ?: 0) : 0;
+        if ($ad !== $bd) {
+            return $bd <=> $ad;
+        }
+        return $a['index'] <=> $b['index'];
     });
     return $out;
 }

@@ -682,8 +682,14 @@ body.page-checkout .whatsapp-float { display: none; }
 .review-card__author strong { display: block; font-size: .84rem; font-weight: 700; color: var(--olive-ink); line-height: 1.25; }
 .review-card__author small { display: block; font-size: .78rem; color: var(--muted); }
 .review-card__product { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--olive); text-align: right; max-width: 42%; line-height: 1.3; }
-.review-card__media { margin: -4px 0 16px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.review-card__media { margin: -4px 0 16px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--olive-deep); }
 .review-card__media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.review-card__media--gallery { background: #1f2b1d; }
+.review-card__media--gallery img { width: 100%; height: auto; max-height: 480px; aspect-ratio: auto; object-fit: contain; background: #1f2b1d; }
+.review-card__media--video video { display: block; width: 100%; height: auto; max-height: 480px; object-fit: contain; background: #1f2b1d; }
+@media (max-width: 640px) {
+  .review-card__media--gallery img, .review-card__media--video video { max-height: 420px; }
+}
 
 /* ---------- Newsletter ---------- */
 .newsletter { position: relative; overflow: hidden; border-radius: var(--radius-xl); background: linear-gradient(135deg, var(--olive-100), #DCE3CB 55%, var(--sand)); padding: clamp(28px, 5vw, 64px); display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(22px, 4vw, 56px); }
