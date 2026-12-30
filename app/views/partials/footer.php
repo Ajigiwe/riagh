@@ -12,7 +12,7 @@ $footerCollections = $collections;
           <img class="brand__logo brand__logo--footer" src="<?= e(asset('assets/img/logo-light.png')) ?>" alt="Riah Essentials" width="1150" height="654">
         </a>
         <p class="footer__tagline">Rooted in Ghana. Made for your whole self.</p>
-        <p class="footer__blurb">Small-batch women’s supplements for gut, energy, skin and feminine balance — blended in Accra with ingredients we know by name.</p>
+        <p class="footer__blurb">Thoughtfully crafted women’s wellness essentials designed to support your gut health, energy, skin and feminine wellbeing. Made in Accra in small batches, with carefully selected ingredients and your wellbeing at heart.</p>
         <div class="footer__socials">
           <a href="<?= e($site['contact']['instagram']) ?>" target="_blank" rel="noopener" aria-label="riahgh on Instagram"><?= icon('instagram') ?></a>
           <a href="<?= e($site['contact']['tiktok']) ?>" target="_blank" rel="noopener" aria-label="riahgh on TikTok"><?= icon('tiktok') ?></a>
