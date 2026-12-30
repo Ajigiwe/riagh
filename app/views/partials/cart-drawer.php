@@ -47,8 +47,11 @@ $totals = cart_totals();
     <div class="cart-drawer__foot" id="cartDrawerFoot">
       <div class="cart-totals">
         <p><span>Subtotal</span><strong><?= e(money($totals['subtotal'])) ?></strong></p>
-        <?php if ($totals['discount'] > 0): ?>
-          <p class="cart-totals__discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['discount'])) ?></strong></p>
+        <?php if (($totals['auto_discount'] ?? 0) > 0): ?>
+          <p class="cart-totals__discount"><span><?= e(($totals['auto_discount_label'] ?? '') ?: 'Online order discount') ?></span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
+        <?php endif; ?>
+        <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
+          <p class="cart-totals__discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>
         <?php endif; ?>
         <p class="cart-totals__grand"><span>Total</span><strong><?= e(money($totals['total'])) ?></strong></p>
         <small>Delivery details confirmed at checkout · No payment taken online</small>

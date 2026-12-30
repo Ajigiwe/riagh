@@ -156,7 +156,8 @@ if ($detailRef !== '') {
             '',
         ];
         if ((float) ($order['discount'] ?? 0) > 0) {
-            $waLines[] = 'Discount' . (!empty($order['coupon']) ? ' (' . $order['coupon'] . ')' : '') . ': −' . money((float) $order['discount']);
+            $discountMeta = !empty($order['coupon']) ? (string) $order['coupon'] : (string) ($order['promo_label'] ?? '');
+            $waLines[] = 'Discount' . ($discountMeta !== '' ? ' (' . $discountMeta . ')' : '') . ': −' . money((float) $order['discount']);
         }
         $waFee = (float) ($order['delivery_fee'] ?? 0);
         if ($payOnDeliveryFee > 0) {
@@ -219,7 +220,7 @@ if ($detailRef !== '') {
                   </tr>
                   <?php if ((float) ($order['discount'] ?? 0) > 0): ?>
                     <tr class="summary-line">
-                      <td colspan="3" class="cell-num" style="color:var(--green)">Discount (<?= e((string) ($order['coupon'] ?? '')) ?>)</td>
+                      <td colspan="3" class="cell-num" style="color:var(--green)">Discount<?php $discountMeta = !empty($order['coupon']) ? (string) $order['coupon'] : (string) ($order['promo_label'] ?? ''); if ($discountMeta !== ''): ?> (<?= e($discountMeta) ?>)<?php endif; ?></td>
                       <td class="cell-num" style="color:var(--green)">−<?= e(money((float) $order['discount'])) ?></td>
                     </tr>
                   <?php endif; ?>

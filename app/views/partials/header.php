@@ -71,13 +71,42 @@ if (!in_array($pageKey, ['404', 'receipt'], true)) {
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
 
+<?php
+$promoBannerActive = promo_is_announced();
+$promoBannerRange  = promo_date_range_label();
+$promoBannerItems  = [];
+if ($promoBannerActive) {
+    $promoBannerItems[] = [
+        'icon'  => 'sparkle',
+        'text'  => promo_percent_label() . ' off all products' . ($promoBannerRange !== '' ? ' — ' . $promoBannerRange : '') . ' — automatic at checkout',
+        'href'  => base_url('shop.php'),
+    ];
+    $promoBannerItems[] = [
+        'icon'  => 'leaf',
+        'text'  => 'Detox 7 Days now GH₵ 35 — shop the new price',
+        'href'  => base_url('product.php?slug=detox-7-days'),
+    ];
+} else {
+    $promoBannerItems[] = [
+        'icon'  => 'leaf',
+        'text'  => 'Detox 7 Days now GH₵ 35 — shop the new price',
+        'href'  => base_url('product.php?slug=detox-7-days'),
+    ];
+    $promoBannerItems[] = [
+        'icon'  => 'sparkle',
+        'text'  => 'Shop online at riahgh.com',
+        'href'  => base_url('shop.php'),
+    ];
+}
+?>
 <!-- Top moving promo banner -->
-<div class="announcement" role="region" aria-label="Online order discount">
+<div class="announcement" role="region" aria-label="Store promotions">
   <div class="announcement__viewport">
     <div class="announcement__track">
       <?php for ($rep = 0; $rep < 4; $rep++): ?>
-        <span class="announcement__item"><?= icon('sparkle', 'icon-xs') ?> GH₵ 10 OFF EVERY ORDER PLACED ON THE SITE — AUTOMATIC AT CHECKOUT</span>
-        <span class="announcement__item"><?= icon('leaf', 'icon-xs') ?> SHOP ONLINE AT RIAHGH.COM &amp; SAVE GH₵ 10</span>
+        <?php foreach ($promoBannerItems as $bannerItem): ?>
+          <a class="announcement__item" href="<?= e((string) $bannerItem['href']) ?>"><?= icon((string) $bannerItem['icon'], 'icon-xs') ?> <?= e((string) $bannerItem['text']) ?></a>
+        <?php endforeach; ?>
       <?php endfor; ?>
     </div>
   </div>

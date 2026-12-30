@@ -1,23 +1,28 @@
 <?php
 /**
- * First-time visitor welcome popup (managed from /admin/popup.php).
+ * Popup message (managed from /admin/popup.php or supplied as $popupCfg).
  */
-if (empty($popup['enabled']) || trim((string) ($popup['title'] ?? '')) === '') {
+$cfg = is_array($popupCfg ?? null) ? $popupCfg : (is_array($popup ?? null) ? $popup : []);
+if (empty($cfg['enabled']) || trim((string) ($cfg['title'] ?? '')) === '') {
+    return;
+}
+if (!empty($cfg['promo_only']) && !promo_is_announced()) {
     return;
 }
 
-$pId       = (string) ($popup['id'] ?? 'welcome-1');
-$pTheme    = in_array($popup['theme'] ?? 'ivory', ['ivory', 'olive', 'sage'], true) ? $popup['theme'] : 'ivory';
-$pEyebrow  = trim((string) ($popup['eyebrow'] ?? ''));
-$pTitle    = trim((string) ($popup['title'] ?? ''));
-$pBody     = trim((string) ($popup['body'] ?? ''));
-$pCoupon   = trim((string) ($popup['coupon_code'] ?? ''));
-$pCtaLabel = trim((string) ($popup['cta_label'] ?? ''));
-$pCtaRaw   = trim((string) ($popup['cta_url'] ?? ''));
-$pDismiss  = trim((string) ($popup['dismiss_label'] ?? 'No thanks'));
-$pDelay    = max(0, min(60, (int) ($popup['delay_seconds'] ?? 6)));
-$pDays     = max(1, min(365, (int) ($popup['show_once_days'] ?? 30)));
-$pImage    = trim((string) ($popup['image'] ?? ''));
+$pId       = (string) ($cfg['id'] ?? 'welcome-1');
+$pDomId    = 'popup-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $pId);
+$pTheme    = in_array($cfg['theme'] ?? 'ivory', ['ivory', 'olive', 'sage'], true) ? $cfg['theme'] : 'ivory';
+$pEyebrow  = trim((string) ($cfg['eyebrow'] ?? ''));
+$pTitle    = trim((string) ($cfg['title'] ?? ''));
+$pBody     = trim((string) ($cfg['body'] ?? ''));
+$pCoupon   = trim((string) ($cfg['coupon_code'] ?? ''));
+$pCtaLabel = trim((string) ($cfg['cta_label'] ?? ''));
+$pCtaRaw   = trim((string) ($cfg['cta_url'] ?? ''));
+$pDismiss  = trim((string) ($cfg['dismiss_label'] ?? 'No thanks'));
+$pDelay    = max(0, min(60, (int) ($cfg['delay_seconds'] ?? 6)));
+$pDays     = max(1, min(365, (int) ($cfg['show_once_days'] ?? 30)));
+$pImage    = trim((string) ($cfg['image'] ?? ''));
 
 $pCtaHref = '';
 if ($pCtaRaw !== '') {
@@ -27,14 +32,14 @@ $isExternal = (bool) preg_match('#^https?://#i', $pCtaRaw);
 ?>
 <div
   class="welcome-popup"
-  id="welcomePopup"
+  id="<?= e($pDomId) ?>"
   data-popup-id="<?= e($pId) ?>"
   data-popup-delay="<?= $pDelay ?>"
   data-popup-days="<?= $pDays ?>"
   role="dialog"
   aria-modal="true"
-  aria-labelledby="welcomePopupTitle"
-  aria-describedby="welcomePopupBody"
+  aria-labelledby="<?= e($pDomId) ?>Title"
+  aria-describedby="<?= e($pDomId) ?>Body<?= $pBody === '' ? '-hidden' : '' ?>"
   aria-hidden="true"
   hidden
 >
@@ -54,9 +59,11 @@ $isExternal = (bool) preg_match('#^https?://#i', $pCtaRaw);
       <?php if ($pEyebrow !== ''): ?>
         <p class="welcome-popup__eyebrow"><?= e($pEyebrow) ?></p>
       <?php endif; ?>
-      <h2 class="welcome-popup__title" id="welcomePopupTitle"><?= e($pTitle) ?></h2>
+      <h2 class="welcome-popup__title" id="<?= e($pDomId) ?>Title"><?= e($pTitle) ?></h2>
       <?php if ($pBody !== ''): ?>
-        <p class="welcome-popup__text" id="welcomePopupBody"><?= nl2br(e($pBody)) ?></p>
+        <p class="welcome-popup__text" id="<?= e($pDomId) ?>Body"><?= nl2br(e($pBody)) ?></p>
+      <?php else: ?>
+        <span id="<?= e($pDomId) ?>Body-hidden" hidden></span>
       <?php endif; ?>
 
       <?php if ($pCoupon !== ''): ?>

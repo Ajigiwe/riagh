@@ -6,11 +6,12 @@ admin_require_perm('popup');
 
 $defaults = [
     'enabled'        => false,
+    'promo_only'     => false,
     'id'             => 'welcome-1',
     'eyebrow'        => 'Welcome to riahgh',
     'title'          => 'Start your daily supplement',
-    'body'           => 'Small-batch gut, skin and feminine care crafted in Accra. Enjoy 10% off your first order with the code below.',
-    'coupon_code'    => 'RIAHGH10',
+    'body'           => 'Small-batch gut, skin and feminine care crafted in Accra. Shop the full range online.',
+    'coupon_code'    => '',
     'cta_label'      => 'Shop bestsellers',
     'cta_url'        => 'shop.php',
     'dismiss_label'  => 'Maybe later',
@@ -41,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $cfg['enabled']        = !empty($_POST['enabled']);
+    $cfg['promo_only']     = !empty($_POST['promo_only']);
     $cfg['eyebrow']        = trim((string) ($_POST['eyebrow'] ?? ''));
     $cfg['title']          = trim((string) ($_POST['title'] ?? ''));
     $cfg['body']           = trim((string) ($_POST['body'] ?? ''));
@@ -150,6 +152,12 @@ admin_header('Popup Message', 'popup');
             <label class="check-item" style="padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--olive-50)">
               <input type="checkbox" name="enabled" value="1"<?= !empty($cfg['enabled']) ? ' checked' : '' ?>>
               <span><strong>Enable welcome popup</strong> on the storefront</span>
+            </label>
+          </div>
+          <div class="field field--full">
+            <label class="check-item">
+              <input type="checkbox" name="promo_only" value="1"<?= !empty($cfg['promo_only']) ? ' checked' : '' ?>>
+              <span>Only show this popup while the storewide promo is active</span>
             </label>
           </div>
 

@@ -414,6 +414,137 @@ function coupon_eligible_subtotal(array $coupon, array $items): float
     return $sum;
 }
 
+function promo_config(): array
+{
+    global $site;
+    $promo = $site['promo'] ?? null;
+    return is_array($promo) ? $promo : [];
+}
+
+function promo_today(): string
+{
+    try {
+        $tz = new DateTimeZone('Africa/Accra');
+    } catch (Throwable $e) {
+        $tz = new DateTimeZone('UTC');
+    }
+    return (new DateTimeImmutable('now', $tz))->format('Y-m-d');
+}
+
+function promo_is_active(?string $today = null): bool
+{
+    $promo = promo_config();
+    if (empty($promo['enabled'])) {
+        return false;
+    }
+    $percent = (float) ($promo['percent'] ?? 0);
+    if ($percent <= 0) {
+        return false;
+    }
+    $today = $today !== null ? $today : promo_today();
+    $start = trim((string) ($promo['starts_at'] ?? ''));
+    $end   = trim((string) ($promo['ends_at'] ?? ''));
+    if ($start !== '' && $today < $start) {
+        return false;
+    }
+    if ($end !== '' && $today > $end) {
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Banner/popup visibility: promo announcements appear from the day before the
+ * promo starts through its final day, while the discount itself only applies
+ * from starts_at to ends_at.
+ */
+function promo_is_announced(?string $today = null): bool
+{
+    $promo = promo_config();
+    if (empty($promo['enabled']) || (float) ($promo['percent'] ?? 0) <= 0) {
+        return false;
+    }
+    $today = $today !== null ? $today : promo_today();
+    $end   = trim((string) ($promo['ends_at'] ?? ''));
+    if ($end !== '' && $today > $end) {
+        return false;
+    }
+    $start = trim((string) ($promo['starts_at'] ?? ''));
+    if ($start !== '') {
+        try {
+            $tz = new DateTimeZone('Africa/Accra');
+        } catch (Throwable $e) {
+            $tz = new DateTimeZone('UTC');
+        }
+        $startDate = DateTimeImmutable::createFromFormat('!Y-m-d', $start, $tz);
+        if ($startDate) {
+            $announceFrom = $startDate->modify('-1 day')->format('Y-m-d');
+            if ($today < $announceFrom) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+function promo_configured_percent(): float
+{
+    return max(0.0, min(100.0, (float) (promo_config()['percent'] ?? 0)));
+}
+
+function promo_percent(): float
+{
+    if (!promo_is_active()) {
+        return 0.0;
+    }
+    return promo_configured_percent();
+}
+
+function promo_percent_label(): string
+{
+    $percent = promo_configured_percent();
+    if ($percent <= 0) {
+        return '';
+    }
+    $decimals = abs($percent - round($percent)) > 0.001 ? 2 : 0;
+    return rtrim(rtrim(number_format($percent, $decimals, '.', ''), '0'), '.') . '%';
+}
+
+function promo_label(): string
+{
+    $promo = promo_config();
+    $label = trim((string) ($promo['label'] ?? ''));
+    if ($label !== '') {
+        return $label;
+    }
+    $percentLabel = promo_percent_label();
+    return $percentLabel !== '' ? $percentLabel . ' off all products' : '';
+}
+
+function promo_date_range_label(): string
+{
+    $promo = promo_config();
+    $startRaw = trim((string) ($promo['starts_at'] ?? ''));
+    $endRaw   = trim((string) ($promo['ends_at'] ?? ''));
+    if ($startRaw === '' && $endRaw === '') {
+        return '';
+    }
+    try {
+        $tz = new DateTimeZone('Africa/Accra');
+    } catch (Throwable $e) {
+        $tz = new DateTimeZone('UTC');
+    }
+    $start = $startRaw !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $startRaw, $tz) : null;
+    $end   = $endRaw !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $endRaw, $tz) : null;
+    if ($start && $end) {
+        return $start->format('j M') . ' – ' . $end->format('j M');
+    }
+    if ($start) {
+        return 'From ' . $start->format('j M');
+    }
+    return $end ? 'Until ' . $end->format('j M') : '';
+}
+
 function cart_totals(): array
 {
     global $site;
@@ -425,8 +556,12 @@ function cart_totals(): array
         $subtotal += $item['line_total'];
     }
 
-    // Automatic GH₵ 10 off every online order.
-    $autoDiscount = $subtotal > 0 ? min(10.0, $subtotal) : 0.0;
+    // Active storewide promo (date-limited). The old GH₵10 online discount is off.
+    $promoPercent = promo_percent();
+    $autoDiscount = ($subtotal > 0 && $promoPercent > 0)
+        ? min($subtotal, round($subtotal * ($promoPercent / 100), 2))
+        : 0.0;
+    $autoDiscountLabel = $autoDiscount > 0 ? promo_label() : '';
 
     $couponCode     = $_SESSION['coupon'] ?? null;
     $couponDiscount = 0.0;
@@ -451,6 +586,7 @@ function cart_totals(): array
         'count'           => $count,
         'subtotal'        => $subtotal,
         'auto_discount'   => $autoDiscount,
+        'auto_discount_label' => $autoDiscountLabel,
         'coupon_discount' => min(max(0.0, $subtotal - $autoDiscount), $couponDiscount),
         'discount'        => $discount,
         'coupon'          => $couponCode,
@@ -470,6 +606,7 @@ function cart_payload(): array
         'count'           => $totals['count'],
         'subtotal'        => money($totals['subtotal']),
         'auto_discount'   => money($totals['auto_discount']),
+        'auto_discount_label' => $totals['auto_discount_label'] ?? '',
         'coupon_discount' => money($totals['coupon_discount']),
         'discount'        => money($totals['discount']),
         'total'           => money($totals['total']),

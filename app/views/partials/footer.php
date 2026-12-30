@@ -75,6 +75,9 @@ if ($footerLocation === '') {
 <div class="scrim" id="scrim" data-scrim aria-hidden="true"></div>
 <?php render_partial('search-overlay'); ?>
 <?php render_partial('welcome-popup'); ?>
+<?php if (promo_is_announced() && !empty($site['promo_popup']) && is_array($site['promo_popup'])): ?>
+  <?php render_partial('welcome-popup', ['popupCfg' => $site['promo_popup']]); ?>
+<?php endif; ?>
 
 <!-- Toasts -->
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>

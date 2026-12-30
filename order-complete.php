@@ -103,7 +103,8 @@ render_partial('header');
               '',
           ];
           if ((float) ($order['discount'] ?? 0) > 0) {
-              $waLines[] = 'Discount' . (!empty($order['coupon']) ? ' (' . $order['coupon'] . ')' : '') . ': −' . money((float) $order['discount']);
+              $discountMeta = !empty($order['coupon']) ? (string) $order['coupon'] : (string) ($order['promo_label'] ?? '');
+              $waLines[] = 'Discount' . ($discountMeta !== '' ? ' (' . $discountMeta . ')' : '') . ': −' . money((float) $order['discount']);
           }
           $waFee = (float) ($order['delivery_fee'] ?? 0);
           if ($payOnDeliveryFee > 0) {
@@ -159,7 +160,8 @@ render_partial('header');
           <div class="summary-rows" style="margin-bottom:0">
             <p class="summary-row"><span>Subtotal</span><strong><?= e(money((float) $order['subtotal'])) ?></strong></p>
             <?php if ((float) $order['discount'] > 0): ?>
-              <p class="summary-row summary-row--discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><strong>−<?= e(money((float) $order['discount'])) ?></strong></p>
+              <?php $discountMeta = !empty($order['coupon']) ? (string) $order['coupon'] : (string) ($order['promo_label'] ?? ''); ?>
+              <p class="summary-row summary-row--discount"><span>Discount<?= $discountMeta !== '' ? ' (' . e($discountMeta) . ')' : '' ?></span><strong>−<?= e(money((float) $order['discount'])) ?></strong></p>
             <?php endif; ?>
             <?php if ($payOnDeliveryFee <= 0): ?>
               <p class="summary-row"><span><?= $isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee · to transport station') : 'Delivery · ' . e($order['delivery']['label']) ?></span><strong><?= (float) $order['delivery_fee'] > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free') ?></strong></p>

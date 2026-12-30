@@ -1259,6 +1259,97 @@ function db_migrate_footer_location_v20(): void
     }
 }
 
+/**
+ * Launch the 31 Dec 2026 – 5 Jan 2027 5% storewide promo, update the
+ * Detox 7 Days price to GH₵ 35, switch off the old GH₵10 / RIAHGH10 offer,
+ * and publish the promo banner copy plus two promo popups.
+ */
+function db_migrate_promo_dec2026_v21(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_promo_dec2026_v21'))) {
+            return;
+        }
+
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            $site['promo'] = [
+                'enabled'    => true,
+                'percent'    => 5,
+                'label'      => '5% off all products',
+                'starts_at'  => '2026-12-31',
+                'ends_at'    => '2027-01-05',
+            ];
+            $site['promo_popup'] = [
+                'enabled'        => true,
+                'promo_only'     => true,
+                'id'             => 'promo-detox-7-35',
+                'eyebrow'        => 'New price',
+                'title'          => 'Detox 7 Days — now GH₵ 35',
+                'body'           => "Start your routine with our 7-day herbal detox pouch, now just GH₵ 35.\n\nA simple daily cup for digestive wellness and a lighter feeling.",
+                'coupon_code'    => '',
+                'cta_label'      => 'Shop Detox 7 Days',
+                'cta_url'        => 'product.php?slug=detox-7-days',
+                'dismiss_label'  => 'No thanks',
+                'delay_seconds'  => 14,
+                'show_once_days' => 2,
+                'theme'          => 'sage',
+                'image'          => '',
+            ];
+            $site['announcements'] = [
+                '5% off all products — 31 Dec to 5 Jan, automatic at checkout',
+                'Detox 7 Days now GH₵ 35',
+                'Local Accra delivery & nationwide transport station dispatch',
+                'Orders cleared Monday, Wednesday & Friday',
+            ];
+            if (isset($site['coupons']['RIAHGH10']) && is_array($site['coupons']['RIAHGH10'])) {
+                $site['coupons']['RIAHGH10']['enabled'] = false;
+            }
+            db_set_setting('site', $site);
+        }
+
+        db_set_setting('popup', [
+            'enabled'        => true,
+            'promo_only'     => true,
+            'id'             => 'promo-5off-dec2026',
+            'eyebrow'        => 'New Year Promo · 31 Dec – 5 Jan',
+            'title'          => '5% off all products',
+            'body'           => "Enjoy 5% off every product automatically at checkout from 31 December to 5 January. No code needed.\n\nPlus: Detox 7 Days is now just GH₵ 35.",
+            'coupon_code'    => '',
+            'cta_label'      => 'Shop the promo',
+            'cta_url'        => 'shop.php',
+            'dismiss_label'  => 'Maybe later',
+            'delay_seconds'  => 4,
+            'show_once_days' => 1,
+            'theme'          => 'olive',
+            'image'          => '',
+        ]);
+
+        $products = db_all_products();
+        $changed = false;
+        foreach ($products as &$product) {
+            if (($product['slug'] ?? '') === 'detox-7-days' && (float) ($product['price'] ?? 0) !== 35.0) {
+                $product['price'] = 35.0;
+                $changed = true;
+            }
+        }
+        unset($product);
+        if ($changed && !db_save_products($products)) {
+            return;
+        }
+
+        db_set_setting('migration_promo_dec2026_v21', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;

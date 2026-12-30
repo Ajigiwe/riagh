@@ -203,6 +203,7 @@ function riahgh_product_presets(): array
             'name' => 'Riah Essentialsgh Detox Tea – 7 Days',
             'short_name' => 'Detox 7 Days',
             'subtitle' => 'Your daily cup of wellness · 7-day supply',
+            'price' => 35,
             'category' => 'Weight Management',
             'collections' => ['weight-management'],
             'size' => '7-day supply stand-up resealable pouch',

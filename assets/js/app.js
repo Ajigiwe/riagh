@@ -915,126 +915,134 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /*  First-time visitor welcome popup                                   */
+  /*  Visitor / promo popups                                             */
   /* ------------------------------------------------------------------ */
-  const welcomePopup = $('#welcomePopup');
-  if (welcomePopup) {
-    const popupId    = welcomePopup.getAttribute('data-popup-id') || 'welcome-1';
-    const delaySec   = Math.max(0, parseInt(welcomePopup.getAttribute('data-popup-delay') || '6', 10) || 0);
-    const coolDays   = Math.max(1, parseInt(welcomePopup.getAttribute('data-popup-days') || '30', 10) || 30);
-    const storageKey = 'riagh_popup_' + popupId;
-
-    const isSeen = () => {
-      try {
-        const raw = window.localStorage.getItem(storageKey);
-        if (!raw) return false;
-        const expiry = parseInt(raw, 10);
-        return !Number.isNaN(expiry) && Date.now() < expiry;
-      } catch (e) {
-        return false;
-      }
-    };
-
-    const markSeen = () => {
-      try {
-        window.localStorage.setItem(storageKey, String(Date.now() + coolDays * 86400000));
-      } catch (e) { /* noop */ }
-    };
-
-    let returnFocus = null;
+  const popups = $$('.welcome-popup');
+  if (popups.length) {
     const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const getFocusable = () => $$(focusableSelector, welcomePopup).filter((el) => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && el.offsetParent !== null);
+    const activePopup = () => popups.find((p) => p.classList.contains('is-open')) || null;
+    const getFocusable = (popup) => $$(focusableSelector, popup).filter((el) => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && el.offsetParent !== null);
+    const popupClosers = new Map();
 
-    const closePopup = () => {
-      if (!welcomePopup.classList.contains('is-open')) return;
-      welcomePopup.classList.remove('is-open');
-      welcomePopup.setAttribute('aria-hidden', 'true');
-      welcomePopup.inert = true;
-      document.body.classList.remove('popup-open');
-      markSeen();
-      const prev = returnFocus;
-      returnFocus = null;
-      window.setTimeout(() => {
-        welcomePopup.hidden = true;
-        const usable = prev && document.contains(prev) && prev !== document.body && typeof prev.focus === 'function' && !prev.closest('[inert]');
-        if (usable) {
-          prev.focus({ preventScroll: true });
-        } else {
-          const main = $('#main');
-          if (main) main.focus({ preventScroll: true });
+    popups.forEach((popup) => {
+      const popupId    = popup.getAttribute('data-popup-id') || 'welcome-1';
+      const delaySec   = Math.max(0, parseInt(popup.getAttribute('data-popup-delay') || '6', 10) || 0);
+      const coolDays   = Math.max(1, parseInt(popup.getAttribute('data-popup-days') || '30', 10) || 30);
+      const storageKey = 'riagh_popup_' + popupId;
+
+      const isSeen = () => {
+        try {
+          const raw = window.localStorage.getItem(storageKey);
+          if (!raw) return false;
+          const expiry = parseInt(raw, 10);
+          return !Number.isNaN(expiry) && Date.now() < expiry;
+        } catch (e) {
+          return false;
         }
-      }, reduceMotion ? 0 : 280);
-    };
+      };
 
-    const openPopup = () => {
-      if (isSeen() || welcomePopup.classList.contains('is-open')) return;
-      if (document.body.classList.contains('overlay-open')) {
-        window.setTimeout(openPopup, 3000);
-        return;
-      }
-      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      welcomePopup.inert = false;
-      welcomePopup.hidden = false;
-      // Force reflow so transition runs smoothly.
-      void welcomePopup.offsetWidth;
-      welcomePopup.classList.add('is-open');
-      welcomePopup.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('popup-open');
-      window.setTimeout(() => {
-        if (!welcomePopup.classList.contains('is-open')) return;
-        const first = $('.welcome-popup__close', welcomePopup) || getFocusable()[0];
-        if (first) first.focus({ preventScroll: true });
-      }, reduceMotion ? 0 : 160);
-    };
+      const markSeen = () => {
+        try {
+          window.localStorage.setItem(storageKey, String(Date.now() + coolDays * 86400000));
+        } catch (e) { /* noop */ }
+      };
 
-    if (!isSeen()) {
-      window.setTimeout(openPopup, delaySec * 1000);
-    }
+      let returnFocus = null;
 
-    welcomePopup.addEventListener('click', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
-      if (target.closest('[data-popup-close]')) {
-        closePopup();
-        return;
-      }
-      if (target.closest('[data-popup-dismiss]')) {
-        closePopup();
-        return;
-      }
-      const copyBtn = target.closest('[data-copy-code]');
-      if (copyBtn) {
-        const code  = copyBtn.getAttribute('data-copy-code') || '';
-        const label = $('[data-copy-label]', copyBtn);
-        if (code && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(() => {
-            if (label) label.textContent = 'Copied!';
-            showToast('Code ' + code + ' copied!');
-            window.setTimeout(() => { if (label) label.textContent = 'Tap to copy'; }, 2200);
-          }).catch(() => {});
-        } else if (code) {
-          showToast('Use code ' + code + ' at checkout');
+      const closePopup = () => {
+        if (!popup.classList.contains('is-open')) return;
+        popup.classList.remove('is-open');
+        popup.setAttribute('aria-hidden', 'true');
+        popup.inert = true;
+        if (!activePopup()) document.body.classList.remove('popup-open');
+        markSeen();
+        const prev = returnFocus;
+        returnFocus = null;
+        window.setTimeout(() => {
+          popup.hidden = true;
+          const usable = prev && document.contains(prev) && prev !== document.body && typeof prev.focus === 'function' && !prev.closest('[inert]');
+          if (usable) {
+            prev.focus({ preventScroll: true });
+          } else {
+            const main = $('#main');
+            if (main) main.focus({ preventScroll: true });
+          }
+        }, reduceMotion ? 0 : 280);
+      };
+      popupClosers.set(popup, closePopup);
+
+      const openPopup = () => {
+        if (isSeen() || popup.classList.contains('is-open')) return;
+        if (document.body.classList.contains('overlay-open') || document.body.classList.contains('popup-open')) {
+          window.setTimeout(openPopup, 3000);
+          return;
         }
+        returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        popup.inert = false;
+        popup.hidden = false;
+        // Force reflow so transition runs smoothly.
+        void popup.offsetWidth;
+        popup.classList.add('is-open');
+        popup.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('popup-open');
+        window.setTimeout(() => {
+          if (!popup.classList.contains('is-open')) return;
+          const first = $('.welcome-popup__close', popup) || getFocusable(popup)[0];
+          if (first) first.focus({ preventScroll: true });
+        }, reduceMotion ? 0 : 160);
+      };
+
+      if (!isSeen()) {
+        window.setTimeout(openPopup, delaySec * 1000);
       }
+
+      popup.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        if (target.closest('[data-popup-close]')) {
+          closePopup();
+          return;
+        }
+        if (target.closest('[data-popup-dismiss]')) {
+          closePopup();
+          return;
+        }
+        const copyBtn = target.closest('[data-copy-code]');
+        if (copyBtn) {
+          const code  = copyBtn.getAttribute('data-copy-code') || '';
+          const label = $('[data-copy-label]', copyBtn);
+          if (code && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              if (label) label.textContent = 'Copied!';
+              showToast('Code ' + code + ' copied!');
+              window.setTimeout(() => { if (label) label.textContent = 'Tap to copy'; }, 2200);
+            }).catch(() => {});
+          } else if (code) {
+            showToast('Use code ' + code + ' at checkout');
+          }
+        }
+      });
     });
 
     document.addEventListener('keydown', (event) => {
-      if (!welcomePopup.classList.contains('is-open')) return;
+      const popup = activePopup();
+      if (!popup) return;
       if (event.key === 'Escape') {
         event.preventDefault();
-        closePopup();
+        const closer = popupClosers.get(popup);
+        if (closer) closer();
         return;
       }
       if (event.key !== 'Tab') return;
-      const items = getFocusable();
+      const items = getFocusable(popup);
       if (!items.length) { event.preventDefault(); return; }
       const first = items[0];
       const last = items[items.length - 1];
       const active = document.activeElement;
-      if (event.shiftKey && (active === first || !welcomePopup.contains(active))) {
+      if (event.shiftKey && (active === first || !popup.contains(active))) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && (active === last || !welcomePopup.contains(active))) {
+      } else if (!event.shiftKey && (active === last || !popup.contains(active))) {
         event.preventDefault();
         first.focus();
       }

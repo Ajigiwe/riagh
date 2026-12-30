@@ -172,7 +172,7 @@ render_partial('header');
             <div class="summary-rows">
               <p class="summary-row"><span>Subtotal</span><strong><?= e(money($totals['subtotal'])) ?></strong></p>
               <?php if (($totals['auto_discount'] ?? 0) > 0): ?>
-                <p class="summary-row summary-row--discount"><span>Online order discount</span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
+                <p class="summary-row summary-row--discount"><span><?= e(($totals['auto_discount_label'] ?? '') ?: 'Online order discount') ?></span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
               <?php endif; ?>
               <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
                 <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>
@@ -208,7 +208,11 @@ render_partial('header');
                 <input id="couponCode" type="text" name="code" placeholder="Enter discount code" autocomplete="off" spellcheck="false" required>
                 <button class="btn btn--primary btn--sm" type="submit">Apply</button>
               </form>
-              <p class="coupon-hint">First time here? Try <code>RIAHGH10</code> for 10% off your first order.</p>
+              <?php if (promo_is_active()): ?>
+                <p class="coupon-hint"><?= e(promo_label()) ?> is applied automatically at checkout — no code needed.</p>
+              <?php else: ?>
+                <p class="coupon-hint">Have a code from a previous order? Enter it above.</p>
+              <?php endif; ?>
             <?php endif; ?>
           </div>
         </aside>

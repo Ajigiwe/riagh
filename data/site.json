@@ -28,14 +28,38 @@
     "RIAHGH10": {
       "type": "percent",
       "value": 10,
-      "label": "10% off your first order"
+      "label": "10% off your first order",
+      "enabled": false
     }
   },
+  "promo": {
+    "enabled": true,
+    "percent": 5,
+    "label": "5% off all products",
+    "starts_at": "2026-12-31",
+    "ends_at": "2027-01-05"
+  },
+  "promo_popup": {
+    "enabled": true,
+    "promo_only": true,
+    "id": "promo-detox-7-35",
+    "eyebrow": "New price",
+    "title": "Detox 7 Days — now GH₵ 35",
+    "body": "Start your routine with our 7-day herbal detox pouch, now just GH₵ 35.\n\nA simple daily cup for digestive wellness and a lighter feeling.",
+    "coupon_code": "",
+    "cta_label": "Shop Detox 7 Days",
+    "cta_url": "product.php?slug=detox-7-days",
+    "dismiss_label": "No thanks",
+    "delay_seconds": 14,
+    "show_once_days": 2,
+    "theme": "sage",
+    "image": ""
+  },
   "announcements": [
+    "5% off all products — 31 Dec to 5 Jan, automatic at checkout",
+    "Detox 7 Days now GH₵ 35",
     "Local Accra delivery & nationwide transport station dispatch",
-    "Small-batch women's supplements, blended in Accra",
-    "Orders cleared Monday, Wednesday & Friday",
-    "New here? Take 10% off with RIAHGH10"
+    "Orders cleared Monday, Wednesday & Friday"
   ],
   "social_handles": {
     "instagram": "@riahgh.gh",

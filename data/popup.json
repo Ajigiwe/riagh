@@ -1,15 +1,16 @@
 {
     "enabled": true,
-    "id": "welcome-1",
-    "eyebrow": "Hello",
-    "title": "Welcome to your daily wellness",
-    "body": "Small-batch women's supplements for gut health, energy, skin and balance — crafted in Accra. Enjoy 10% off your first order with the code below.",
-    "coupon_code": "RIAHGH10",
-    "cta_label": "Shop bestsellers",
+    "promo_only": true,
+    "id": "promo-5off-dec2026",
+    "eyebrow": "New Year Promo · 31 Dec – 5 Jan",
+    "title": "5% off all products",
+    "body": "Enjoy 5% off every product automatically at checkout from 31 December to 5 January. No code needed.\n\nPlus: Detox 7 Days is now just GH₵ 35.",
+    "coupon_code": "",
+    "cta_label": "Shop the promo",
     "cta_url": "shop.php",
     "dismiss_label": "Maybe later",
-    "delay_seconds": 6,
-    "show_once_days": 30,
+    "delay_seconds": 4,
+    "show_once_days": 1,
     "theme": "olive",
-    "image": "assets/img/popup/popup-20261221-201020-1c2955.jpg"
+    "image": ""
 }

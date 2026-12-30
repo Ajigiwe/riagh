@@ -201,7 +201,7 @@ p { text-wrap: pretty; }
 .announcement__viewport { overflow: hidden; flex: 1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .announcement__track { display: flex; align-items: center; width: max-content; animation: marquee 34s linear infinite; }
 .announcement.is-paused .announcement__track { animation-play-state: paused; }
-.announcement__item { display: inline-flex; align-items: center; gap: 8px; padding-inline: 24px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.announcement__item { display: inline-flex; align-items: center; gap: 8px; padding-inline: 24px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: inherit; text-decoration: none; }
 .announcement__item .icon { width: 13px; height: 13px; color: var(--olive-300); }
 .announcement__toggle { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ivory); border-left: 1px solid rgba(246, 241, 230, .16); }
 .announcement__pause-icon { position: relative; width: 12px; height: 12px; display: block; }

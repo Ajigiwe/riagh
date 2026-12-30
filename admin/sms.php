@@ -193,7 +193,7 @@ admin_header('SMS (Moolre)', 'sms');
           </div>
           <div class="field">
             <label for="bMsg">Message</label>
-            <textarea id="bMsg" name="bulk_message" maxlength="480" placeholder="Hi! Enjoy 10% off Detox 30 Days this week with code RIAHGH10 at riahgh." style="min-height:86px" required></textarea>
+            <textarea id="bMsg" name="bulk_message" maxlength="480" placeholder="Hi! Enjoy 5% off all products until 5 Jan — automatic at checkout at riahgh.com. Detox 7 Days is now GH₵ 35." style="min-height:86px" required></textarea>
           </div>
           <button class="btn btn--primary" type="submit" onclick="return confirm('Send this SMS batch via Moolre?');">Send bulk SMS</button>
         </form>

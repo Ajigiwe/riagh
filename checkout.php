@@ -149,6 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ], cart_items()),
             'subtotal'    => $totals['subtotal'],
             'discount'    => $totals['discount'],
+            'promo_label' => $totals['auto_discount'] > 0 ? (string) ($totals['auto_discount_label'] ?? '') : '',
             'coupon'      => $totals['coupon'],
             'delivery_fee'=> $fee,
             'pay_on_delivery_fee' => $payOnDeliveryFee,
@@ -460,7 +461,7 @@ render_partial('header');
             <div class="summary-rows">
               <p class="summary-row"><span>Subtotal</span><strong><?= e(money($totals['subtotal'])) ?></strong></p>
               <?php if (($totals['auto_discount'] ?? 0) > 0): ?>
-                <p class="summary-row summary-row--discount"><span>Online order discount</span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
+                <p class="summary-row summary-row--discount"><span><?= e(($totals['auto_discount_label'] ?? '') ?: 'Online order discount') ?></span><strong>−<?= e(money($totals['auto_discount'])) ?></strong></p>
               <?php endif; ?>
               <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
                 <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>

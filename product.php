@@ -217,6 +217,9 @@ render_partial('header');
           <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riahgh! I’d like to order ' . $product['name'] . ' (' . money($price) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
             <?= icon('whatsapp', 'icon-sm') ?> Order via WhatsApp instead
           </a>
+          <?php if (promo_is_active()): ?>
+            <p class="buy-box__note" style="color:var(--olive-deep)"><?= icon('sparkle', 'icon-xs') ?> <span><strong><?= e(promo_label()) ?></strong> automatically applied at checkout<?= promo_date_range_label() !== '' ? ' — ' . e(promo_date_range_label()) : '' ?>.</span></p>
+          <?php endif; ?>
           <p class="buy-box__note"><?= icon('info') ?> <span><?= paystack_enabled() ? 'Pay securely online at checkout via Paystack.' : 'Our team confirms stock and sends a secure Mobile Money or card link on WhatsApp.' ?> Delivery details for your region are confirmed at checkout.</span></p>
         </div>
 

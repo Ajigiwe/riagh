@@ -328,7 +328,8 @@ ob_start();
     <div class="totals">
       <div><span>Subtotal</span><span><?= e(money((float) ($order['subtotal'] ?? 0))) ?></span></div>
       <?php if ((float) ($order['discount'] ?? 0) > 0): ?>
-        <div class="discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><span>−<?= e(money((float) $order['discount'])) ?></span></div>
+        <?php $discountMeta = !empty($order['coupon']) ? (string) $order['coupon'] : (string) ($order['promo_label'] ?? ''); ?>
+        <div class="discount"><span>Discount<?= $discountMeta !== '' ? ' (' . e($discountMeta) . ')' : '' ?></span><span>−<?= e(money((float) $order['discount'])) ?></span></div>
       <?php endif; ?>
       <?php if ($payOnDeliveryFee <= 0): ?>
         <div><span><?= $isDispatch ? ($orderIsAccra ? 'Local delivery fee' : 'Delivery rider fee (to transport station)') : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch && !$orderIsAccra ? 'No rider fee' : 'Free') ?></span></div>
