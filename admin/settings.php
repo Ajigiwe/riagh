@@ -156,7 +156,7 @@ admin_header('Settings', 'settings');
         </div>
         <div class="field">
           <label for="shDays">Order clearing / dispatch days</label>
-          <input id="shDays" type="text" name="dispatch_days" value="<?= e($cfg['shipping']['dispatch_days'] ?? 'Monday, Tuesday & Wednesday') ?>">
+          <input id="shDays" type="text" name="dispatch_days" value="<?= e($cfg['shipping']['dispatch_days'] ?? 'Monday, Wednesday & Friday') ?>">
         </div>
         <div class="field field--full">
           <label for="shPickup">Pick-up location</label>

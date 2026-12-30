@@ -40,6 +40,7 @@ db_migrate_rose_bloom_v11();
 db_migrate_rose_variants_v12();
 db_migrate_boric_suppositories_v13();
 db_migrate_boric_suppositories_refresh_v14();
+db_migrate_delivery_days_mwf_v15();
 db_migrate_utf8mb4();
 
 $site        = db_get_setting('site');

@@ -824,6 +824,82 @@ function db_migrate_boric_suppositories_refresh_v14(): void
     }
 }
 
+function db_migrate_delivery_days_mwf_v15(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_delivery_days_mwf_v15'))) {
+            return;
+        }
+
+        $targetDays = 'Monday, Wednesday & Friday';
+        $legacyDays = [
+            'Monday, Tuesday & Wednesday',
+            'Monday, Tuesday and Wednesday',
+        ];
+
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            $changed  = false;
+            $shipping = is_array($site['shipping'] ?? null) ? $site['shipping'] : [];
+            $days     = trim((string) ($shipping['dispatch_days'] ?? ''));
+            if ($days === '' || in_array($days, $legacyDays, true)) {
+                $shipping['dispatch_days'] = $targetDays;
+                $site['shipping'] = $shipping;
+                $changed = true;
+            }
+
+            if (is_array($site['announcements'] ?? null)) {
+                foreach ($site['announcements'] as $i => $announcement) {
+                    if (!is_string($announcement)) {
+                        continue;
+                    }
+                    foreach ($legacyDays as $legacy) {
+                        if (str_contains($announcement, $legacy)) {
+                            $site['announcements'][$i] = str_replace($legacy, $targetDays, $announcement);
+                            $changed = true;
+                        }
+                    }
+                }
+            }
+
+            if ($changed) {
+                db_set_setting('site', $site);
+            }
+        }
+
+        $faqs = db_get_setting('faqs');
+        if (!empty($faqs)) {
+            $faqChanged = false;
+            $answer = 'We clear and dispatch orders every Monday, Wednesday and Friday. Orders placed before 10am on a dispatch day usually leave the studio the same day.';
+            foreach ($faqs as $gi => $group) {
+                if (!is_array($group['items'] ?? null)) {
+                    continue;
+                }
+                foreach ($group['items'] as $ii => $item) {
+                    $q = (string) ($item['q'] ?? '');
+                    if (stripos($q, 'When will my order be dispatched') !== false && ($item['a'] ?? '') !== $answer) {
+                        $faqs[$gi]['items'][$ii]['a'] = $answer;
+                        $faqChanged = true;
+                    }
+                }
+            }
+            if ($faqChanged) {
+                db_set_setting('faqs', $faqs);
+            }
+        }
+
+        db_set_setting('migration_delivery_days_mwf_v15', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;
@@ -1337,10 +1413,10 @@ function db_migrate_delivery_flow(): void
                 $shipping['dispatch_fee'] = 15;
                 $changed = true;
             }
-            $legacyDays = ['Monday, Wednesday & Friday', 'Monday, Wednesday and Friday'];
+            $legacyDays = ['Monday, Tuesday & Wednesday', 'Monday, Tuesday and Wednesday'];
             $days       = trim((string) ($shipping['dispatch_days'] ?? ''));
             if ($days === '' || in_array($days, $legacyDays, true)) {
-                $shipping['dispatch_days'] = 'Monday, Tuesday & Wednesday';
+                $shipping['dispatch_days'] = 'Monday, Wednesday & Friday';
                 $changed = true;
             }
             foreach (['free_threshold', 'accra_fee', 'nationwide_fee', 'pickup_fee', 'accra_eta', 'nationwide_eta'] as $legacyKey) {
@@ -1362,7 +1438,7 @@ function db_migrate_delivery_flow(): void
                         $site['announcements'][$i] = 'GH₵ 15 dispatch to your chosen transport point';
                         $changed = true;
                     } elseif (str_contains($announcement, 'Dispatch days:')) {
-                        $site['announcements'][$i] = 'Orders cleared Monday, Tuesday & Wednesday';
+                        $site['announcements'][$i] = 'Orders cleared Monday, Wednesday & Friday';
                         $changed = true;
                     }
                 }
@@ -1377,7 +1453,7 @@ function db_migrate_delivery_flow(): void
         if (!empty($faqs)) {
             $faqChanged = false;
             $answers = [
-                'When will my order be dispatched' => 'We clear and dispatch orders every Monday, Tuesday and Wednesday (the first three days of the week). Orders placed before 10am on a dispatch day usually leave the studio the same day.',
+                'When will my order be dispatched' => 'We clear and dispatch orders every Monday, Wednesday and Friday. Orders placed before 10am on a dispatch day usually leave the studio the same day.',
                 'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. Within Greater Accra, the GH₵ 15 dispatch fee is paid directly to the delivery man on arrival and is not added to your order total. Outside Greater Accra, the GH₵ 15 dispatch fee is added to your order total at checkout, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region.',
                 'Can I track my order'              => 'Yes. Once your parcel leaves the studio for your chosen transport point, we send a tracking reference by WhatsApp or email. Keep your phone handy so the transport company can reach you when your parcel arrives.',
                 'How do I pay'                      => 'You can pay securely online at checkout by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, our team sends a secure Mobile Money or card payment link before dispatch.',

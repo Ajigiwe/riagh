@@ -559,7 +559,7 @@ function delivery_options(): array
     $s    = $site['shipping'];
     $days = trim((string) ($s['dispatch_days'] ?? ''));
     if ($days === '') {
-        $days = 'Monday, Tuesday & Wednesday';
+        $days = 'Monday, Wednesday & Friday';
     }
     return [
         'dispatch' => [

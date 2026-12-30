@@ -20,7 +20,7 @@
   },
   "shipping": {
     "dispatch_fee": 15,
-    "dispatch_days": "Monday, Tuesday & Wednesday",
+    "dispatch_days": "Monday, Wednesday & Friday",
     "pickup_location": "Studio 4, Osu Badu Street, Osu, Accra"
   },
   "coupons": {
@@ -33,7 +33,7 @@
   "announcements": [
     "GH₵ 15 dispatch to your chosen transport point",
     "Small-batch women's supplements, blended in Accra",
-    "Orders cleared Monday, Tuesday & Wednesday",
+    "Orders cleared Monday, Wednesday & Friday",
     "New here? Take 10% off with RIAHGH10"
   ],
   "social_handles": {

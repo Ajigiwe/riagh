@@ -42,7 +42,7 @@ render_partial('header');
         <section class="policy-section" id="shipping" aria-labelledby="shippingTitle">
           <h2 id="shippingTitle">Shipping &amp; delivery</h2>
           <p class="updated">Last updated: December 2026</p>
-          <p>We blend and pack everything in our Osu studio and clear orders on <strong><?= e($s['dispatch_days']) ?></strong> (the first three days of the week). Orders confirmed before 10am on a clearing day usually leave the studio the same day.</p>
+          <p>We blend and pack everything in our Osu studio and clear orders on <strong><?= e($s['dispatch_days']) ?></strong>. Orders confirmed before 10am on a clearing day usually leave the studio the same day.</p>
           <table>
             <thead>
               <tr><th>Delivery option</th><th>Estimated time</th><th>Cost</th></tr>
