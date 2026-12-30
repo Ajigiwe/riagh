@@ -749,10 +749,27 @@
         });
       }
       if (pickupNote) pickupNote.hidden = !isPickup;
+      const dispatchInfo = (CFG.delivery && CFG.delivery.dispatch) || {};
       $$('[data-delivery-price]', checkoutForm).forEach((el) => {
-        if (el.getAttribute('data-delivery-price') !== 'dispatch') return;
-        const baseFee = Number((CFG.delivery && CFG.delivery.dispatch && CFG.delivery.dispatch.fee) || CFG.dispatchFee || 0);
-        el.textContent = baseFee > 0 ? money(baseFee) + (isAccra ? ' · on delivery' : ' · at checkout') : 'Free';
+        const key = el.getAttribute('data-delivery-price');
+        if (key === 'dispatch') {
+          const baseFee = Number(dispatchInfo.fee || CFG.dispatchFee || 0);
+          if (baseFee <= 0) {
+            el.textContent = 'Free';
+          } else {
+            el.textContent = isAccra ? 'No rider fee' : money(baseFee) + ' · at checkout';
+          }
+        } else if (key === 'pickup') {
+          el.textContent = 'Free';
+        }
+      });
+      $$('[data-delivery-note]', checkoutForm).forEach((el) => {
+        if (el.getAttribute('data-delivery-note') !== 'dispatch') return;
+        const eta = el.getAttribute('data-delivery-eta') || '';
+        const note = isAccra
+          ? (dispatchInfo.note_accra || "No delivery rider fee within Greater Accra. The transport company's delivery fee is payable on arrival.")
+          : (dispatchInfo.note_outside || "Includes the delivery rider fee to bring your parcel to the transport station. The transport company's delivery fee is payable on arrival.");
+        el.textContent = eta ? eta + ' · ' + note : note;
       });
       let payable = null;
       if (aside) {
@@ -761,22 +778,19 @@
         const afterDiscount = Math.max(0, subtotal - discount);
         const info = (CFG.delivery && CFG.delivery[method]) || { fee: 0, label: '', summary_label: '' };
         const baseFee = isPickup ? 0 : (Number(info.fee) || 0);
-        // Inside Greater Accra the dispatch fee is paid directly to the delivery
-        // man on arrival, so it is not added to the order total at checkout.
-        const payOnDelivery = (!isPickup && method === 'dispatch' && isAccra) ? baseFee : 0;
-        const fee = baseFee - payOnDelivery;
+        // Only dispatch destinations outside Greater Accra add the delivery
+        // rider fee to the order total.
+        const fee = (!isPickup && method === 'dispatch' && !isAccra) ? baseFee : 0;
         payable = afterDiscount + fee;
         const delRow = $('[data-summary-delivery-row]', aside);
         const delEl = $('[data-summary-delivery]', aside);
         const delLabel = $('[data-summary-delivery-label]', aside);
-        const podRow = $('[data-summary-paydelivery-row]', aside);
-        const podEl = $('[data-summary-paydelivery]', aside);
         const totalEl = $('[data-summary-total]', aside);
-        if (delRow) delRow.hidden = payOnDelivery > 0;
+        if (delRow) delRow.hidden = (method === 'dispatch' && isAccra);
         if (delEl) delEl.textContent = fee > 0 ? money(fee) : 'Free';
-        if (delLabel) delLabel.textContent = info.summary_label || info.label || '';
-        if (podRow) podRow.hidden = payOnDelivery <= 0;
-        if (podEl) podEl.textContent = money(payOnDelivery);
+        if (delLabel) delLabel.textContent = method === 'dispatch'
+          ? (dispatchInfo.summary_label || 'Delivery rider fee (to transport station)')
+          : (info.summary_label || info.label || '');
         if (totalEl) totalEl.textContent = money(payable);
       }
       if (stickyTotal && payable !== null) stickyTotal.textContent = money(payable);
@@ -1049,6 +1063,30 @@
       target.hidden = expanded;
       btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
       btn.textContent = expanded ? 'Read more' : 'Read less';
+    });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Review photo preview                                               */
+  /* ------------------------------------------------------------------ */
+  $$('[data-review-image-input]').forEach((input) => {
+    const field = input.closest('.field');
+    const preview = field ? $('[data-review-image-preview]', field) : null;
+    const img = preview ? $('img', preview) : null;
+    if (!preview || !img) return;
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        preview.hidden = true;
+        img.removeAttribute('src');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        img.src = String(reader.result || '');
+        preview.hidden = false;
+      };
+      reader.readAsDataURL(file);
     });
   });
 

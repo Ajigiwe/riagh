@@ -105,7 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'destination_region' => $isPickup ? '' : $old['region'],
                 'transport_fee_note' => $isPickup ? '' : ($payOnDeliveryFee > 0
                     ? 'The ' . money($payOnDeliveryFee) . ' dispatch fee is paid directly to the delivery man on arrival.'
-                    : 'Pay the transport company\'s delivery fee when your parcel arrives at your chosen transport point.'),
+                    : ($fee > 0
+                        ? 'The ' . money($fee) . ' delivery rider fee brings your parcel to the chosen transport station. Pay the transport company\'s delivery fee when your parcel arrives.'
+                        : 'Pay the transport company\'s delivery fee when your parcel arrives at your chosen transport point.')),
                 'address' => $isPickup ? $site['shipping']['pickup_location'] : [
                     'city'     => $old['city'],
                     'region'   => $old['region'],
@@ -304,7 +306,7 @@ render_partial('header');
             <div class="form-section">
               <div class="form-section__head">
                 <h3>Delivery method</h3>
-                <p>Dispatch to your chosen transport point for <?= e(money(dispatch_fee())) ?>. Within Greater Accra the dispatch fee is paid directly to the delivery man on arrival and is not added to your total. Outside Greater Accra it is added to your order total at checkout.</p>
+                <p>Dispatch to your chosen transport station. Delivery details for your region are confirmed as you choose your destination below.</p>
               </div>
               <div class="radio-cards" role="radiogroup" aria-label="Delivery method">
                 <?php foreach ($options as $key => $opt):
@@ -312,17 +314,27 @@ render_partial('header');
                     $optFee = (float) $opt['fee'];
                     $isFree = $key === 'pickup';
                     $cardPrice = $isFree ? 'Free' : money($optFee);
+                    if ($key === 'dispatch') {
+                        if ($optFee <= 0) {
+                            $cardPrice = 'Free';
+                        } elseif ($isAccraDestination) {
+                            $cardPrice = 'No rider fee';
+                        } else {
+                            $cardPrice = money($optFee) . ' · at checkout';
+                        }
+                    }
+                    $optNote = $opt['note'];
                     if ($key === 'dispatch' && $optFee > 0) {
-                        $cardPrice = money($optFee) . ($isAccraDestination ? ' · on delivery' : ' · at checkout');
+                        $optNote = $isAccraDestination ? ($opt['note_accra'] ?? $optNote) : ($opt['note_outside'] ?? $optNote);
                     } ?>
-                  <label class="radio-card<?= $isChecked ? ' is-checked' : '' ?>" title="<?= e($opt['note']) ?>">
+                  <label class="radio-card<?= $isChecked ? ' is-checked' : '' ?>" title="<?= e($optNote) ?>">
                     <input type="radio" name="delivery_method" value="<?= e($key) ?>"<?= $isChecked ? ' checked' : '' ?>>
                     <span class="radio-card__top">
                       <strong><?= e($opt['label']) ?></strong>
                       <span class="radio-card__dot" aria-hidden="true"></span>
                     </span>
                     <span class="radio-card__price" data-delivery-price="<?= e($key) ?>"><?= e($cardPrice) ?></span>
-                    <small><?= e($opt['eta']) ?> · <?= e($opt['note']) ?></small>
+                    <small data-delivery-note="<?= e($key) ?>" data-delivery-eta="<?= e($opt['eta']) ?>"><?= e($opt['eta']) ?> · <?= e($optNote) ?></small>
                   </label>
                 <?php endforeach; ?>
               </div>
@@ -394,10 +406,12 @@ render_partial('header');
               <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
                 <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>
               <?php endif; ?>
-              <?php $deliverySummaryLabel = $options[$method]['summary_label'] ?? $options[$method]['label']; ?>
-              <p class="summary-row" data-summary-delivery-row<?= $payOnDeliveryFee > 0 ? ' hidden' : '' ?>><span data-summary-delivery-label><?= e($deliverySummaryLabel) ?></span><strong data-summary-delivery><?= $fee > 0 ? e(money($fee)) : 'Free' ?></strong></p>
+              <?php
+              $deliverySummaryLabel = $options[$method]['summary_label'] ?? $options[$method]['label'];
+              $showDeliverySummary = $method !== 'dispatch' || !$isAccraDestination;
+              ?>
+              <p class="summary-row" data-summary-delivery-row<?= $showDeliverySummary ? '' : ' hidden' ?>><span data-summary-delivery-label><?= e($deliverySummaryLabel) ?></span><strong data-summary-delivery><?= $fee > 0 ? e(money($fee)) : 'Free' ?></strong></p>
               <p class="summary-row summary-row--total"><span>Total due</span><strong data-summary-total><?= e(money($payable)) ?></strong></p>
-              <p class="summary-row summary-row--muted" data-summary-paydelivery-row<?= $payOnDeliveryFee <= 0 ? ' hidden' : '' ?>><span>Dispatch fee · paid to delivery man on arrival</span><strong data-summary-paydelivery><?= e(money($payOnDeliveryFee > 0 ? $payOnDeliveryFee : dispatch_fee())) ?></strong></p>
             </div>
             <p class="summary-card__note"><?= icon('lock') ?><span><?= $isOnlineCheckout
                 ? 'You’ll pay securely on Paystack by Mobile Money, card or bank. We never see or store your full card details, and your order is confirmed as soon as payment succeeds.'
@@ -405,7 +419,7 @@ render_partial('header');
           </div>
 
           <div class="summary-card" style="padding:20px 24px">
-            <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. We send your parcel to your chosen transport point. Within Greater Accra the dispatch fee is paid to the delivery man on arrival; outside Greater Accra the transport company’s delivery fee is payable by you when your parcel arrives in your city or region.</span></p>
+            <p style="font-size:.82rem;color:var(--muted);line-height:1.6;display:flex;gap:8px"><span style="flex:none;color:var(--olive)"><?= icon('truck', 'icon-xs') ?></span> <span><strong style="color:var(--olive-ink)">Dispatch days:</strong> <?= e($site['shipping']['dispatch_days']) ?>. We send your parcel to your chosen transport station. Delivery rider fees for destinations outside Greater Accra cover bringing your parcel to the transport station; the transport company’s delivery fee is payable by you when your parcel arrives in your city or region.</span></p>
           </div>
         </aside>
       </div>

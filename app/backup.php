@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Backups are portable ZIP archives stored under storage/backups/ (web-blocked):
  *   manifest.json  — metadata & row counts
  *   database.json  — all application tables (works across MySQL & SQLite)
- *   media/...      — uploaded product, popup & hero media
+ *   media/...      - uploaded product, review, popup & hero media
  *   config/...     — runtime config files (optional restore)
  *   data/...       — committed seed JSON snapshots (reference only)
  *   legacy/...     — legacy JSONL / SQL dump snapshots (reference only)
@@ -248,7 +248,7 @@ function backup_collect_files(string $root): array
     $root = rtrim($root, '/\\');
     $files = ['media' => [], 'configs' => [], 'data' => [], 'legacy' => []];
 
-    foreach (['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero'] as $dir) {
+    foreach (['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero', 'assets/img/reviews'] as $dir) {
         backup_walk_files($root . '/' . $dir, $root, $files['media']);
     }
     $files['media'] = array_values(array_unique($files['media']));
@@ -849,7 +849,7 @@ function backup_is_allowed_media_path(string $rel): bool
     if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
         return false;
     }
-    foreach (['assets/img/products/uploads/', 'assets/img/popup/', 'assets/img/hero/'] as $prefix) {
+    foreach (['assets/img/products/uploads/', 'assets/img/popup/', 'assets/img/hero/', 'assets/img/reviews/'] as $prefix) {
         if (str_starts_with($rel, $prefix)) {
             return true;
         }
@@ -1013,7 +1013,7 @@ function backup_restore(string $root, string $file, array $options, string $acto
                     $mediaWritten++;
                 }
                 if ($replaceMedia) {
-                    foreach (['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero'] as $d) {
+                    foreach (['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero', 'assets/img/reviews'] as $d) {
                         $existing = [];
                         backup_walk_files($root . '/' . $d, $root, $existing);
                         foreach ($existing as $rel) {
@@ -1128,7 +1128,7 @@ function backup_wipe_types(): array
             'description'    => 'Deletes every product from the catalogue and clears uploaded product photos. Orders stay in history, and settings such as delivery fees are kept.',
             'warning'        => 'The shop will show no products until you add them or restore a backup.',
             'clear_tables'   => ['products'],
-            'clear_dirs'     => ['assets/img/products/uploads'],
+            'clear_dirs'     => ['assets/img/products/uploads', 'assets/img/reviews'],
         ],
         'content' => [
             'label'          => 'Storefront content reset',
@@ -1155,7 +1155,7 @@ function backup_wipe_types(): array
             'warning'        => 'This is a fresh-install reset of business data. Admin accounts, runtime configs, backups and deploy history are kept.',
             'clear_tables'   => ['orders', 'customers', 'messages', 'wholesale', 'products'],
             'delete_files'   => ['storage/orders.json', 'storage/customers.json', 'storage/messages.json', 'storage/wholesale.json', 'storage/seed-mysql.sql'],
-            'clear_dirs'     => ['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero'],
+            'clear_dirs'     => ['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero', 'assets/img/reviews'],
             'reset_settings' => ['site', 'collections', 'stockists', 'faqs', 'popup', 'hero'],
             'reset_products' => true,
             'truncate_files' => ['storage/sms.log', 'storage/paystack.log'],

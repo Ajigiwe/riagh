@@ -24,7 +24,7 @@ $totals = cart_totals();
       </div>
     <?php else: ?>
       <div class="cart-drawer__ship">
-        <p><?= icon('truck', 'icon-xs') ?> <?= e(money(dispatch_fee())) ?> dispatch fee: paid to the delivery man on arrival in Greater Accra, or added at checkout outside Greater Accra.</p>
+        <p><?= icon('truck', 'icon-xs') ?> Delivery across Ghana — delivery details are confirmed at checkout by region.</p>
       </div>
       <ul class="cart-lines">
         <?php foreach ($items as $item): ?>
@@ -51,7 +51,7 @@ $totals = cart_totals();
           <p class="cart-totals__discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['discount'])) ?></strong></p>
         <?php endif; ?>
         <p class="cart-totals__grand"><span>Total</span><strong><?= e(money($totals['total'])) ?></strong></p>
-        <small>Dispatch fee confirmed at checkout · No payment taken online</small>
+        <small>Delivery details confirmed at checkout · No payment taken online</small>
       </div>
       <div class="cart-drawer__actions">
         <a class="btn btn--primary btn--block" href="<?= e(base_url('checkout.php')) ?>">Continue to checkout <?= icon('arrow-right', 'icon-xs') ?></a>

@@ -900,6 +900,73 @@ function db_migrate_delivery_days_mwf_v15(): void
     }
 }
 
+/**
+ * Remove pre-stated GH₵ 15 dispatch fee copy from stored announcements and FAQ
+ * answers. The delivery rider fee is now only shown at checkout for regions
+ * outside Greater Accra, and within Greater Accra no rider fee is charged.
+ */
+function db_migrate_delivery_fee_display_v16(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_delivery_fee_display_v16'))) {
+            return;
+        }
+
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            $changed = false;
+            if (is_array($site['announcements'] ?? null)) {
+                foreach ($site['announcements'] as $i => $announcement) {
+                    if (!is_string($announcement)) {
+                        continue;
+                    }
+                    $hasOldFee = (bool) preg_match('/GH₵\s*15(?![0-9])/u', $announcement)
+                        || (stripos($announcement, 'dispatch') !== false && (bool) preg_match('/\b15(?!\d)/', $announcement));
+                    if ($hasOldFee) {
+                        $site['announcements'][$i] = 'Nationwide delivery to your chosen transport station';
+                        $changed = true;
+                    }
+                }
+            }
+            if ($changed) {
+                db_set_setting('site', $site);
+            }
+        }
+
+        $answer = 'We dispatch your parcel to the transport point or station of your choice. Delivery within Greater Accra has no delivery rider fee. Outside Greater Accra, a delivery rider fee is added to your order total at checkout to bring your parcel to the transport station, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region. The delivery rider fee is shown at checkout once you select your region.';
+
+        $faqs = db_get_setting('faqs');
+        if (!empty($faqs)) {
+            $changed = false;
+            foreach ($faqs as $gi => $group) {
+                if (!is_array($group['items'] ?? null)) {
+                    continue;
+                }
+                foreach ($group['items'] as $ii => $item) {
+                    $q = (string) ($item['q'] ?? '');
+                    if (stripos($q, 'How long does delivery take') !== false && ($item['a'] ?? '') !== $answer) {
+                        $faqs[$gi]['items'][$ii]['a'] = $answer;
+                        $changed = true;
+                    }
+                }
+            }
+            if ($changed) {
+                db_set_setting('faqs', $faqs);
+            }
+        }
+
+        db_set_setting('migration_delivery_fee_display_v16', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;
@@ -1435,7 +1502,7 @@ function db_migrate_delivery_flow(): void
                         continue;
                     }
                     if (str_contains($announcement, 'Free delivery on orders over')) {
-                        $site['announcements'][$i] = 'GH₵ 15 dispatch to your chosen transport point';
+                        $site['announcements'][$i] = 'Nationwide delivery to your chosen transport station';
                         $changed = true;
                     } elseif (str_contains($announcement, 'Dispatch days:')) {
                         $site['announcements'][$i] = 'Orders cleared Monday, Wednesday & Friday';
@@ -1454,7 +1521,7 @@ function db_migrate_delivery_flow(): void
             $faqChanged = false;
             $answers = [
                 'When will my order be dispatched' => 'We clear and dispatch orders every Monday, Wednesday and Friday. Orders placed before 10am on a dispatch day usually leave the studio the same day.',
-                'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. Within Greater Accra, the GH₵ 15 dispatch fee is paid directly to the delivery man on arrival and is not added to your order total. Outside Greater Accra, the GH₵ 15 dispatch fee is added to your order total at checkout, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region.',
+                'How long does delivery take'       => 'We dispatch your parcel to the transport point or station of your choice. Delivery within Greater Accra has no delivery rider fee. Outside Greater Accra, a delivery rider fee is added to your order total at checkout to bring your parcel to the transport station, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region. The delivery rider fee is shown at checkout once you select your region.',
                 'Can I track my order'              => 'Yes. Once your parcel leaves the studio for your chosen transport point, we send a tracking reference by WhatsApp or email. Keep your phone handy so the transport company can reach you when your parcel arrives.',
                 'How do I pay'                      => 'You can pay securely online at checkout by Mobile Money, card or bank via Paystack. For orders confirmed on WhatsApp, our team sends a secure Mobile Money or card payment link before dispatch.',
             ];
@@ -1517,7 +1584,7 @@ function db_migrate_accra_dispatch_v10(): void
             return;
         }
 
-        $answer = 'We dispatch your parcel to the transport point or station of your choice. Within Greater Accra, the GH₵ 15 dispatch fee is paid directly to the delivery man on arrival and is not added to your order total. Outside Greater Accra, the GH₵ 15 dispatch fee is added to your order total at checkout, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region.';
+        $answer = 'We dispatch your parcel to the transport point or station of your choice. Delivery within Greater Accra has no delivery rider fee. Outside Greater Accra, a delivery rider fee is added to your order total at checkout to bring your parcel to the transport station, and you also pay the transport company\'s delivery fee when your parcel reaches your city or region. The delivery rider fee is shown at checkout once you select your region.';
 
         $faqs = db_get_setting('faqs');
         if (!empty($faqs)) {

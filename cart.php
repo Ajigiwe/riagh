@@ -177,14 +177,14 @@ render_partial('header');
               <?php if (($totals['coupon_discount'] ?? 0) > 0 && $totals['coupon']): ?>
                 <p class="summary-row summary-row--discount"><span>Discount (<?= e((string) $totals['coupon']) ?>)</span><strong>−<?= e(money($totals['coupon_discount'])) ?></strong></p>
               <?php endif; ?>
-              <p class="summary-row summary-row--muted"><span>Dispatch</span><span><?= e(money(dispatch_fee())) ?> · Greater Accra: paid to delivery man on arrival · Outside Greater Accra: added at checkout</span></p>
+              <p class="summary-row summary-row--muted"><span>Delivery</span><span>Confirmed at checkout by region</span></p>
               <p class="summary-row summary-row--total"><span>Total</span><strong><?= e(money($totals['total'])) ?></strong></p>
             </div>
 
             <a class="btn btn--primary btn--block btn--lg" href="<?= e(base_url('checkout.php')) ?>">Continue to checkout <?= icon('arrow-right', 'icon-xs') ?></a>
             <a class="btn btn--outline btn--block" href="<?= e(base_url('shop.php')) ?>">Keep shopping</a>
 
-            <p class="summary-card__note"><?= icon('lock') ?><span>Dispatch fee is confirmed at checkout: paid to the delivery man on arrival in Greater Accra, or added to your total outside Greater Accra. Our team confirms every order before dispatch.</span></p>
+            <p class="summary-card__note"><?= icon('lock') ?><span>Delivery options and any applicable delivery rider fee are confirmed at checkout based on your region. Our team confirms every order before dispatch.</span></p>
           </div>
 
           <div class="summary-card" id="coupon">

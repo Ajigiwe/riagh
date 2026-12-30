@@ -529,8 +529,8 @@ function dispatch_fee(): float
 }
 
 /**
- * Regions treated as "within Accra": the dispatch fee is paid directly to the
- * delivery man on arrival instead of being added to the order total.
+ * Regions treated as "within Accra": no dispatch fee is added to the order
+ * total. Outside Greater Accra the delivery rider fee is added at checkout.
  *
  * @return list<string>
  */
@@ -564,19 +564,21 @@ function delivery_options(): array
     return [
         'dispatch' => [
             'label'         => 'Transport dispatch',
-            'summary_label' => 'Dispatch fee',
+            'summary_label' => 'Delivery rider fee (to transport station)',
             'fee'           => dispatch_fee(),
             'eta'           => 'Cleared ' . $days,
-            'note'          => 'In Greater Accra the dispatch fee is paid to the delivery man on arrival. Outside Greater Accra it is added at checkout, and the transport company\'s delivery fee is payable on arrival.',
+            'note'          => 'We send your parcel to your chosen transport station. The transport company\'s delivery fee is payable on arrival.',
+            'note_accra'    => 'No delivery rider fee within Greater Accra. The transport company\'s delivery fee is payable on arrival.',
+            'note_outside'  => 'Includes the delivery rider fee to bring your parcel to the transport station. The transport company\'s delivery fee is payable on arrival.',
         ],
     ];
 }
 
 /**
- * Dispatch fee that is ADDED TO THE ORDER TOTAL at checkout.
+ * Delivery rider fee that is ADDED TO THE ORDER TOTAL at checkout.
  *
- * Within Greater Accra the dispatch fee is paid directly to the delivery man
- * on arrival, so it is not added to the total. Outside Greater Accra it is.
+ * Only dispatch orders outside Greater Accra include this fee. Within Greater
+ * Accra dispatch is free; the transport company's own fee is always separate.
  */
 function delivery_fee_for(string $method, string $region = ''): float
 {
@@ -592,20 +594,17 @@ function delivery_fee_for(string $method, string $region = ''): float
 }
 
 /**
- * Portion of the dispatch fee the customer pays directly to the delivery man
- * on arrival (Greater Accra only). Never included in the order total.
+ * Legacy on-delivery dispatch fee for new orders is always zero. Older orders
+ * that stored a pay-on-delivery amount still display it through
+ * order_pay_on_delivery_fee().
  */
 function delivery_pay_on_delivery_fee(string $method, string $region): float
 {
-    if ($method !== 'dispatch') {
-        return 0.0;
-    }
-    return region_is_accra($region) ? dispatch_fee() : 0.0;
+    return 0.0;
 }
 
 /**
- * Dispatch fee stored on an order as payable on delivery (0 for older orders
- * and for orders outside Greater Accra).
+ * Legacy dispatch fee stored on an older order as payable on delivery.
  */
 function order_pay_on_delivery_fee(array $order): float
 {
@@ -856,6 +855,191 @@ function product_url(array $product): string
 function collection_url(string $slug): string
 {
     return base_url('shop.php?collection=' . urlencode($slug));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Product reviews                                                    */
+/* ------------------------------------------------------------------ */
+function review_initials(string $name): string
+{
+    $words = preg_split('/\s+/', trim($name)) ?: [];
+    $clean = static function (string $word): string {
+        return preg_replace('/[^\p{L}\p{N}]/u', '', $word) ?? '';
+    };
+    $first  = $clean((string) ($words[0] ?? ''));
+    $second = $clean((string) ($words[1] ?? ''));
+    $initials = mb_substr($first, 0, 1) . mb_substr($second, 0, 1);
+    return $initials !== '' ? mb_strtoupper($initials) : 'R';
+}
+
+function review_image_path(array $review): string
+{
+    $path = trim((string) ($review['image'] ?? ''));
+    if ($path === '' || !str_starts_with($path, 'assets/img/reviews/')) {
+        return '';
+    }
+    return is_file(RIAGH_ROOT . '/' . $path) ? $path : '';
+}
+
+function all_product_reviews(): array
+{
+    global $products;
+    $out = [];
+    foreach ($products as $product) {
+        foreach ((array) ($product['reviews'] ?? []) as $index => $review) {
+            if (!is_array($review)) {
+                continue;
+            }
+            $out[] = [
+                'review'  => $review,
+                'product' => $product,
+                'index'   => (int) $index,
+            ];
+        }
+    }
+    usort($out, static function (array $a, array $b): int {
+        $ad = !empty($a['review']['date']) ? (strtotime((string) $a['review']['date']) ?: 0) : 0;
+        $bd = !empty($b['review']['date']) ? (strtotime((string) $b['review']['date']) ?: 0) : 0;
+        return $bd <=> $ad;
+    });
+    return $out;
+}
+
+/**
+ * Validate and store an optional review photo.
+ *
+ * @param array<string, mixed> $file Entry from $_FILES.
+ * @return array{path: string|null, error: string|null}
+ */
+function review_upload_image(array $file): array
+{
+    $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($err === UPLOAD_ERR_NO_FILE) {
+        return ['path' => null, 'error' => null];
+    }
+    if ($err !== UPLOAD_ERR_OK) {
+        $message = in_array($err, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+            ? 'Your photo is too large. Please choose an image under 5 MB.'
+            : 'Could not upload your photo. Please try again.';
+        return ['path' => null, 'error' => $message];
+    }
+
+    $tmp = (string) ($file['tmp_name'] ?? '');
+    if ($tmp === '' || !is_uploaded_file($tmp)) {
+        return ['path' => null, 'error' => 'Could not upload your photo. Please try again.'];
+    }
+    $size     = (int) ($file['size'] ?? 0);
+    $maxBytes = 5 * 1024 * 1024;
+    if ($size <= 0 || $size > $maxBytes) {
+        return ['path' => null, 'error' => 'Your photo must be under 5 MB.'];
+    }
+
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+        'image/gif'  => 'gif',
+    ];
+    $finfo = class_exists('finfo') ? new finfo(FILEINFO_MIME_TYPE) : null;
+    $mime  = $finfo ? (string) $finfo->file($tmp) : (string) (mime_content_type($tmp) ?: '');
+    if (!isset($allowed[$mime]) || @getimagesize($tmp) === false) {
+        return ['path' => null, 'error' => 'Please upload a JPG, PNG, WEBP or GIF image.'];
+    }
+
+    $uploadDir = RIAGH_ROOT . '/assets/img/reviews';
+    if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+        return ['path' => null, 'error' => 'Could not save your photo right now. Please try again later.'];
+    }
+
+    $filename = 'review-' . date('Ymd-His') . '-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
+    $dest     = $uploadDir . '/' . $filename;
+    if (!move_uploaded_file($tmp, $dest)) {
+        return ['path' => null, 'error' => 'Could not save your photo. Please try again.'];
+    }
+    optimize_product_image_file($dest, $mime);
+
+    return ['path' => 'assets/img/reviews/' . $filename, 'error' => null];
+}
+
+/**
+ * Add a guest review to one product and update its rating summary.
+ *
+ * @param array<string, mixed> $imageFile Optional entry from $_FILES.
+ * @return array{ok: bool, error: string, review: array<string, mixed>}
+ */
+function add_product_review(string $slug, string $name, int $rating, string $body, array $imageFile = []): array
+{
+    $slug   = trim($slug);
+    $name   = trim($name);
+    $body   = trim($body);
+    $rating = max(1, min(5, $rating));
+    $fail   = static fn(string $message): array => ['ok' => false, 'error' => $message, 'review' => []];
+
+    if ($slug === '') {
+        return $fail('Please choose a product to review.');
+    }
+    if ($name === '' || mb_strlen($name) > 60) {
+        return $fail('Please enter your name (up to 60 characters).');
+    }
+    if (mb_strlen($body) < 5) {
+        return $fail('Please write a short review (at least 5 characters).');
+    }
+
+    $products = db_all_products();
+    $found    = false;
+    foreach ($products as $p) {
+        if (($p['slug'] ?? '') === $slug) {
+            $found = true;
+            break;
+        }
+    }
+    if (!$found) {
+        return $fail('That product could not be found.');
+    }
+
+    $upload = review_upload_image($imageFile);
+    if ($upload['error'] !== null) {
+        return $fail($upload['error']);
+    }
+
+    $newReview = [
+        'name'     => $name,
+        'location' => '',
+        'rating'   => $rating,
+        'title'    => '',
+        'body'     => mb_substr($body, 0, 1000),
+        'date'     => date('Y-m-d'),
+    ];
+    if (!empty($upload['path'])) {
+        $newReview['image'] = $upload['path'];
+    }
+
+    foreach ($products as &$p) {
+        if (($p['slug'] ?? '') === $slug) {
+            $reviews = (array) ($p['reviews'] ?? []);
+            array_unshift($reviews, $newReview);
+            $p['reviews'] = $reviews;
+
+            $prevCount = max(0, (int) ($p['review_count'] ?? 0));
+            $prevAvg   = (float) ($p['rating'] ?? $rating);
+            $newCount  = $prevCount + 1;
+            $p['review_count'] = $newCount;
+            $p['rating'] = $prevCount > 0
+                ? round((($prevAvg * $prevCount) + $rating) / $newCount, 1)
+                : (float) $rating;
+            break;
+        }
+    }
+    unset($p);
+
+    if (!db_save_products($products)) {
+        if (!empty($upload['path'])) {
+            @unlink(RIAGH_ROOT . '/' . $upload['path']);
+        }
+        return $fail('Could not save your review right now. Please try again.');
+    }
+
+    return ['ok' => true, 'error' => '', 'review' => $newReview];
 }
 
 /* ------------------------------------------------------------------ */

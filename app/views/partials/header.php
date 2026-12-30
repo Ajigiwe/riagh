@@ -151,6 +151,7 @@ if (!in_array($pageKey, ['404', 'receipt'], true)) {
         </div>
       </div>
       <a class="nav-link<?= $pageKey === 'bundles' ? ' is-active' : '' ?>" href="<?= e(base_url('index.php#bundles')) ?>">Bundles</a>
+      <a class="nav-link<?= $pageKey === 'reviews' ? ' is-active' : '' ?>" href="<?= e(base_url('reviews.php')) ?>">Reviews</a>
       <a class="nav-link<?= $pageKey === 'story' ? ' is-active' : '' ?>" href="<?= e(base_url('story.php')) ?>">Our Story</a>
       <a class="nav-link<?= $pageKey === 'wholesale' ? ' is-active' : '' ?>" href="<?= e(base_url('wholesale.php')) ?>">Wholesale</a>
     </nav>
@@ -193,6 +194,7 @@ if (!in_array($pageKey, ['404', 'receipt'], true)) {
     <p class="eyebrow">Explore</p>
     <ul class="nav-drawer__list">
       <li><a href="<?= e(base_url('shop.php')) ?>">Shop all supplements</a></li>
+      <li><a href="<?= e(base_url('reviews.php')) ?>">Customer reviews</a></li>
       <li><a href="<?= e(base_url('account.php')) ?>"><?= customer_logged_in() ? 'My Account &amp; Orders' : 'Sign in / Create Account' ?></a></li>
       <li><a href="<?= e(base_url('story.php')) ?>">Our Story</a></li>
       <li><a href="<?= e(base_url('wholesale.php')) ?>">Wholesale &amp; Stockists</a></li>
@@ -201,7 +203,7 @@ if (!in_array($pageKey, ['404', 'receipt'], true)) {
     </ul>
   </div>
   <div class="nav-drawer__foot">
-    <p class="nav-drawer__note"><?= e(money(dispatch_fee())) ?> dispatch · Greater Accra: paid to the delivery man on arrival · Outside Greater Accra: added at checkout<br><?= e($site['shipping']['dispatch_days']) ?> clearing</p>
+    <p class="nav-drawer__note">Delivery across Ghana · details confirmed at checkout by region<br><?= e($site['shipping']['dispatch_days']) ?> clearing</p>
     <a class="btn btn--primary btn--block" href="<?= e(whatsapp_link('Hi riahgh! I’d love help choosing a supplement.')) ?>" target="_blank" rel="noopener">
       <?= icon('whatsapp') ?> Chat with us on WhatsApp
     </a>

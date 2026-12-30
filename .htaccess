@@ -4,7 +4,7 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
     # Never execute uploads as scripts, even if a stray file lands in an upload folder.
-    RewriteRule ^assets/img/(?:products/uploads|popup|hero)/.*\.(?:php\d?|phtml|phar)$ - [F,L,NC]
+    RewriteRule ^assets/img/(?:products/uploads|popup|hero|reviews)/.*\.(?:php\d?|phtml|phar)$ - [F,L,NC]
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     # Serve our custom 404 page for missing URLs (non-existent paths only).
     RewriteCond %{REQUEST_FILENAME} !-f

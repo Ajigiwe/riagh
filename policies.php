@@ -48,13 +48,13 @@ render_partial('header');
               <tr><th>Delivery option</th><th>Estimated time</th><th>Cost</th></tr>
             </thead>
             <tbody>
-              <tr><td>Dispatch within Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(dispatch_fee())) ?> dispatch fee paid to the delivery man on arrival (not added to your total)</td></tr>
-              <tr><td>Dispatch outside Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td><?= e(money(dispatch_fee())) ?> dispatch fee added at checkout, plus the transport company’s delivery fee on arrival</td></tr>
+              <tr><td>Dispatch within Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td>No delivery rider fee. The transport company’s delivery fee is payable on arrival</td></tr>
+              <tr><td>Dispatch outside Greater Accra</td><td>Cleared <?= e($s['dispatch_days']) ?></td><td>Delivery rider fee added at checkout to bring your parcel to the transport station, plus the transport company’s delivery fee on arrival</td></tr>
               <tr><td>Studio pick-up, Osu</td><td>Ready in 24 hours</td><td>Free</td></tr>
             </tbody>
           </table>
-          <h3>Dispatch fee &amp; transport delivery fee</h3>
-          <p>The <strong><?= e(money(dispatch_fee())) ?> dispatch fee</strong> works differently depending on where you are. If you are <strong>within Greater Accra</strong>, the dispatch fee is paid directly to the delivery man when your order arrives and is <strong>not added to your order total</strong> at checkout. If you are <strong>outside Greater Accra</strong>, the dispatch fee is <strong>added to your order total at checkout</strong>; in addition, when your parcel arrives in your city or region, you pay the transport company’s delivery fee directly to them before they hand over or deliver your package. The transport delivery fee depends on your destination and is not charged by us.</p>
+          <h3>Delivery rider fee &amp; transport delivery fee</h3>
+          <p>If you are <strong>within Greater Accra</strong>, there is <strong>no delivery rider fee</strong>. If you are <strong>outside Greater Accra</strong>, a <strong>delivery rider fee is added to your order total at checkout</strong> to bring your parcel to your chosen transport station; the fee is shown at checkout once you select your region. In addition, when your parcel arrives in your city or region, you pay the transport company’s delivery fee directly to them before they hand over or deliver your package. The transport delivery fee depends on your destination and is not charged by us.</p>
           <p>Studio pick-up in Osu is always free.</p>
           <h3>Tracking your parcel</h3>
           <ul>
@@ -72,7 +72,7 @@ render_partial('header');
           <p class="updated">Last updated: December 2026</p>
           <p>We want you to love your routine. If something isn’t right, here is how we can help.</p>
           <h3>7-day returns on unopened items</h3>
-          <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Dispatch fees are not refunded unless the item was faulty or incorrect.</p>
+          <p>Unopened pouches, jars and packs in their original condition can be returned within <strong>7 days</strong> of delivery. We’ll refund the product price once we have received and inspected the parcel. Delivery rider fees are not refunded unless the item was faulty or incorrect.</p>
           <h3>Opened products</h3>
           <p>For hygiene and safety reasons, opened food supplements, skincare and feminine care products cannot be returned unless they arrived damaged, faulty or incorrect. If you have a reaction or concern after using a product, stop using it and contact us — we’ll do our best to help.</p>
           <h3>Damaged or incorrect orders</h3>

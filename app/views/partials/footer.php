@@ -28,6 +28,7 @@ $footerCollections = $collections;
           <?php foreach ($footerCollections as $col): ?>
             <li><a href="<?= e(collection_url($col['slug'])) ?>"><?= e($col['name']) ?></a></li>
           <?php endforeach; ?>
+          <li><a href="<?= e(base_url('reviews.php')) ?>">Customer reviews</a></li>
         </ul>
       </div>
 

@@ -72,7 +72,7 @@ render_partial('header');
     <div class="buy-cta reveal" data-reveal>
       <div>
         <h2>Rather shop from your sofa?</h2>
-        <p>Our full range is available right here with delivery across Ghana — <?= e(money(dispatch_fee())) ?> dispatch, paid to the delivery man on arrival in Greater Accra or added at checkout outside Greater Accra (where the transport company’s delivery fee is also payable on arrival) — or collect free from our Osu studio.</p>
+        <p>Our full range is available right here with delivery across Ghana — delivery details and any applicable fees are confirmed at checkout by region, and the transport company’s delivery fee is payable on arrival — or collect free from our Osu studio.</p>
       </div>
       <div class="buy-cta__actions">
         <a class="btn btn--light" href="<?= e(base_url('shop.php')) ?>">Shop online <?= icon('arrow-right', 'icon-xs') ?></a>

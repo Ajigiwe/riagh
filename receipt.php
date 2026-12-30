@@ -324,7 +324,7 @@ ob_start();
         <div class="discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><span>−<?= e(money((float) $order['discount'])) ?></span></div>
       <?php endif; ?>
       <?php if ($payOnDeliveryFee <= 0): ?>
-        <div><span><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></span></div>
+        <div><span><?= $isDispatch ? 'Delivery rider fee' : 'Delivery' ?></span><span><?= (float) ($order['delivery_fee'] ?? 0) > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch ? 'No rider fee' : 'Free') ?></span></div>
       <?php endif; ?>
       <div class="grand"><span>Total</span><span><?= e(money((float) ($order['total'] ?? 0))) ?></span></div>
       <?php if ($payOnDeliveryFee > 0): ?>

@@ -94,7 +94,7 @@ render_partial('header');
           if ($payOnDeliveryFee > 0) {
               $waLines[] = 'Dispatch fee: ' . money($payOnDeliveryFee) . ' (paid directly to the delivery man on arrival)';
           } else {
-              $waLines[] = ($isDispatch ? 'Dispatch fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) : 'Free') . ')';
+              $waLines[] = ($isDispatch ? 'Delivery rider fee' : 'Delivery') . ': ' . ($order['delivery']['label'] ?? '') . ' (' . ($waFee > 0 ? money($waFee) . ' — brings parcel to transport station' : ($isDispatch ? 'No rider fee' : 'Free')) . ')';
           }
           if ($transportPoint !== '') {
               $waLines[] = 'Transport point: ' . $transportPoint;
@@ -145,7 +145,7 @@ render_partial('header');
               <p class="summary-row summary-row--discount"><span>Discount<?= !empty($order['coupon']) ? ' (' . e((string) $order['coupon']) . ')' : '' ?></span><strong>−<?= e(money((float) $order['discount'])) ?></strong></p>
             <?php endif; ?>
             <?php if ($payOnDeliveryFee <= 0): ?>
-              <p class="summary-row"><span><?= $isDispatch ? 'Dispatch fee' : 'Delivery' ?> · <?= e($order['delivery']['label']) ?></span><strong><?= (float) $order['delivery_fee'] > 0 ? e(money((float) $order['delivery_fee'])) : 'Free' ?></strong></p>
+              <p class="summary-row"><span><?= $isDispatch ? 'Delivery rider fee · to transport station' : 'Delivery · ' . e($order['delivery']['label']) ?></span><strong><?= (float) $order['delivery_fee'] > 0 ? e(money((float) $order['delivery_fee'])) : ($isDispatch ? 'No rider fee' : 'Free') ?></strong></p>
             <?php endif; ?>
             <p class="summary-row summary-row--total"><span><?= $confirmed ? 'Total paid' : 'Total due' ?></span><strong><?= e(money((float) $order['total'])) ?></strong></p>
             <?php if ($payOnDeliveryFee > 0): ?>

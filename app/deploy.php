@@ -411,7 +411,7 @@ function deploy_is_preserved_path(string $relPath): bool
     if ($lower === 'storage' || str_starts_with($lower, 'storage/')) {
         return !in_array($lower, ['storage/.htaccess', 'storage/db.config.example.php'], true);
     }
-    foreach (['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero', 'assets/img/reference'] as $dir) {
+    foreach (['assets/img/products/uploads', 'assets/img/popup', 'assets/img/hero', 'assets/img/reviews', 'assets/img/reference'] as $dir) {
         if ($lower === $dir) {
             return true;
         }

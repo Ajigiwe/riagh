@@ -10,7 +10,7 @@ if (!$product) {
     exit;
 }
 
-/* Handle inline customer review submission (name + review) */
+/* Handle inline customer review submission (name + rating + review + optional photo) */
 $reviewError = '';
 $reviewOld   = ['name' => '', 'body' => '', 'rating' => 5];
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_review') {
@@ -22,37 +22,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_r
         $reviewError = 'Your session expired. Please refresh and try again.';
     } elseif (trim((string) ($_POST['website'] ?? '')) !== '') {
         $reviewError = 'Something went wrong. Please try again.';
-    } elseif ($reviewOld['name'] === '' || mb_strlen($reviewOld['name']) > 60) {
-        $reviewError = 'Please enter your name.';
-    } elseif (mb_strlen($reviewOld['body']) < 5) {
-        $reviewError = 'Please write a short review (at least 5 characters).';
     } else {
-        $newReview = [
-            'name'     => $reviewOld['name'],
-            'location' => '',
-            'rating'   => $reviewOld['rating'],
-            'title'    => '',
-            'body'     => mb_substr($reviewOld['body'], 0, 1000),
-            'date'     => date('Y-m-d'),
-        ];
-        $all = db_all_products();
-        foreach ($all as &$p) {
-            if (($p['slug'] ?? '') === $slug) {
-                $reviews = (array) ($p['reviews'] ?? []);
-                array_unshift($reviews, $newReview);
-                $p['reviews']      = $reviews;
-                $prevCount         = max(0, (int) ($p['review_count'] ?? 0));
-                $prevAvg           = (float) ($p['rating'] ?? $reviewOld['rating']);
-                $newCount          = $prevCount + 1;
-                $p['review_count'] = $newCount;
-                $p['rating']       = round((($prevAvg * $prevCount) + $reviewOld['rating']) / $newCount, 1);
-                break;
-            }
+        $imageFile = is_array($_FILES['review_image'] ?? null) ? $_FILES['review_image'] : [];
+        $result    = add_product_review($slug, $reviewOld['name'], $reviewOld['rating'], $reviewOld['body'], $imageFile);
+        if (!$result['ok']) {
+            $reviewError = $result['error'];
+        } else {
+            flash('success', 'Thank you, ' . $reviewOld['name'] . '! Your review has been posted.');
+            redirect('product.php?slug=' . urlencode($slug) . '#reviews');
         }
-        unset($p);
-        db_save_products($all);
-        flash('success', 'Thank you, ' . $reviewOld['name'] . '! Your review has been posted.');
-        redirect('product.php?slug=' . urlencode($slug) . '#reviews');
     }
 }
 
@@ -239,11 +217,11 @@ render_partial('header');
           <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riahgh! I’d like to order ' . $product['name'] . ' (' . money($price) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
             <?= icon('whatsapp', 'icon-sm') ?> Order via WhatsApp instead
           </a>
-          <p class="buy-box__note"><?= icon('info') ?> <span><?= paystack_enabled() ? 'Pay securely online at checkout via Paystack.' : 'Our team confirms stock and sends a secure Mobile Money or card link on WhatsApp.' ?> Dispatch fee: paid to the delivery man on arrival in Greater Accra, or added at checkout outside Greater Accra.</span></p>
+          <p class="buy-box__note"><?= icon('info') ?> <span><?= paystack_enabled() ? 'Pay securely online at checkout via Paystack.' : 'Our team confirms stock and sends a secure Mobile Money or card link on WhatsApp.' ?> Delivery details for your region are confirmed at checkout.</span></p>
         </div>
 
         <div class="trust-row">
-          <div class="trust-item"><?= icon('truck') ?><strong><?= e(money(dispatch_fee())) ?> dispatch</strong><small>Greater Accra: pay the delivery man on arrival · Outside Greater Accra: added at checkout</small></div>
+          <div class="trust-item"><?= icon('truck') ?><strong>Ghana-wide delivery</strong><small>Sent to your chosen transport station</small></div>
           <div class="trust-item"><?= icon('clock') ?><strong>Dispatches <?= e(strtolower($site['shipping']['dispatch_days'])) ?></strong><small>Packed by hand in Osu</small></div>
         </div>
 
@@ -353,39 +331,20 @@ render_partial('header');
         <p>Based on <?= (int) $product['review_count'] ?> reviews</p>
         <div class="reviews-summary__bar" aria-hidden="true"><span style="width:<?= (int) round(((float) $product['rating'] / 5) * 100) ?>%"></span></div>
         <small>Based on verified customer reviews.</small>
+        <p style="margin-top:12px"><a class="text-link" href="<?= e(base_url('reviews.php')) ?>">Read all customer reviews <?= icon('arrow-right', 'icon-xs') ?></a></p>
       </aside>
       <div class="review-grid">
-        <?php foreach ($product['reviews'] as $i => $review):
-            $words = preg_split('/\s+/', trim((string) $review['name'])) ?: [];
-            $initials = strtoupper(substr($words[0] ?? 'R', 0, 1) . substr($words[1] ?? '', 0, 1));
-            $rTitle = trim((string) ($review['title'] ?? ''));
-            $rLoc   = trim((string) ($review['location'] ?? '')); ?>
-          <article class="review-card reveal" data-reveal style="--reveal-delay:<?= $i * 70 ?>ms">
-            <div class="review-card__top">
-              <?= stars((float) $review['rating']) ?>
-              <span class="review-card__quote" aria-hidden="true"><?= icon('quote') ?></span>
-            </div>
-            <?php if ($rTitle !== ''): ?>
-              <h3 class="review-card__title"><?= e($rTitle) ?></h3>
-            <?php endif; ?>
-            <p class="review-card__body">“<?= e($review['body']) ?>”</p>
-            <div class="review-card__author">
-              <span class="review-card__avatar" aria-hidden="true"><?= e($initials) ?></span>
-              <span>
-                <strong><?= e($review['name']) ?></strong>
-                <small><?= $rLoc !== '' ? e($rLoc) . ' · ' : '' ?><?= !empty($review['date']) ? e(date('j M Y', strtotime((string) $review['date']))) : 'Verified buyer' ?></small>
-              </span>
-            </div>
-          </article>
+        <?php foreach ($product['reviews'] as $i => $review): ?>
+          <?php render_partial('review-card', ['review' => $review, 'reviewReveal' => true, 'reviewDelay' => $i * 70]); ?>
         <?php endforeach; ?>
       </div>
     </div>
 
-    <!-- Leave a review (just name + review) -->
+    <!-- Leave a review (name + rating + optional photo) -->
     <div class="review-form-card" id="write-review">
       <div class="review-form-card__head">
         <h3>Leave a review</h3>
-        <p>Tried <?= e($product['short_name'] ?? $product['name']) ?>? Just add your name and share what you think.</p>
+        <p>Tried <?= e($product['short_name'] ?? $product['name']) ?>? Add your name, rating, review and an optional photo.</p>
       </div>
       <?php if ($reviewError !== ''): ?>
         <div class="flash flash--error" role="alert" style="margin-bottom:14px">
@@ -393,7 +352,7 @@ render_partial('header');
           <div><?= e($reviewError) ?></div>
         </div>
       <?php endif; ?>
-      <form method="post" action="<?= e(product_url($product)) ?>#write-review" class="review-form">
+      <form method="post" action="<?= e(product_url($product)) ?>#write-review" class="review-form" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="add_review">
         <div class="hp" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -406,7 +365,7 @@ render_partial('header');
             <input id="reviewerName" type="text" name="reviewer_name" value="<?= e($reviewOld['name']) ?>" placeholder="e.g. Abena M." maxlength="60" required>
           </div>
           <div class="field">
-            <label>Rating <span class="muted" style="font-weight:400">(optional)</span></label>
+            <label>Rating</label>
             <div class="star-picker" role="radiogroup" aria-label="Choose a star rating">
               <?php for ($s = 5; $s >= 1; $s--): ?>
                 <input type="radio" id="revStar<?= $s ?>" name="review_rating" value="<?= $s ?>"<?= (int) $reviewOld['rating'] === $s ? ' checked' : '' ?>>
@@ -418,6 +377,12 @@ render_partial('header');
         <div class="field">
           <label for="reviewBody">Your review *</label>
           <textarea id="reviewBody" name="review_body" rows="3" maxlength="1000" placeholder="Share your experience…" required><?= e($reviewOld['body']) ?></textarea>
+        </div>
+        <div class="field">
+          <label for="reviewImage">Add a photo <span class="muted" style="font-weight:400">(optional)</span></label>
+          <input id="reviewImage" type="file" name="review_image" accept="image/jpeg,image/png,image/webp,image/gif" data-review-image-input>
+          <span class="field__hint">JPG, PNG, WEBP or GIF, up to 5 MB.</span>
+          <div class="review-image-preview" data-review-image-preview hidden><img src="" alt="Selected review photo preview"></div>
         </div>
         <button class="btn btn--primary" type="submit">Post review <?= icon('arrow-right', 'icon-xs') ?></button>
       </form>

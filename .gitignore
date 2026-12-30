@@ -38,6 +38,8 @@ assets/img/popup/*
 !assets/img/popup/.gitkeep
 assets/img/hero/*
 !assets/img/hero/.gitkeep
+assets/img/reviews/*
+!assets/img/reviews/.gitkeep
 
 # Local reference/review assets (not needed on live site)
 assets/img/reference/

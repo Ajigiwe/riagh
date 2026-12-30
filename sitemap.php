@@ -12,6 +12,7 @@ $baseAbs = $scheme . '://' . $host . rtrim(base_url(''), '/');
 $urls = [
     ['loc' => $baseAbs . '/',              'changefreq' => 'daily',   'priority' => '1.0'],
     ['loc' => $baseAbs . '/shop.php',      'changefreq' => 'daily',   'priority' => '0.9'],
+    ['loc' => $baseAbs . '/reviews.php',   'changefreq' => 'weekly',  'priority' => '0.8'],
     ['loc' => $baseAbs . '/story.php',     'changefreq' => 'monthly', 'priority' => '0.7'],
     ['loc' => $baseAbs . '/faq.php',       'changefreq' => 'monthly', 'priority' => '0.7'],
     ['loc' => $baseAbs . '/where-to-buy.php', 'changefreq' => 'monthly', 'priority' => '0.6'],
