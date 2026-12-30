@@ -109,7 +109,7 @@ admin_header('Settings', 'settings');
           <input id="sName" type="text" name="name" value="<?= e($cfg['name'] ?? '') ?>">
         </div>
         <div class="field">
-          <label for="sTagline">Tagline</label>
+          <label for="sTagline">Main tagline (also shown in link previews)</label>
           <input id="sTagline" type="text" name="tagline" value="<?= e($cfg['tagline'] ?? '') ?>">
         </div>
         <div class="field field--full">

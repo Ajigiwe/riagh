@@ -2,10 +2,15 @@
 /**
  * Shared header. Expects (optional): $pageTitle, $pageDescription, $pageKey, $bodyClass.
  */
-$siteName  = $site['name'];
-$title     = isset($pageTitle) && $pageTitle !== '' ? $pageTitle : 'riahgh — Rooted in Ghana. Made for your whole self.';
+$siteName    = $site['name'];
+$siteTagline = trim((string) ($site['tagline'] ?? ''));
+if ($siteTagline === '') {
+    $siteTagline = 'Where wellness meets confidence';
+}
+$title     = isset($pageTitle) && $pageTitle !== '' ? $pageTitle : $siteName . ' — ' . $siteTagline;
 $desc      = $pageDescription ?? $site['short_description'];
 $pageKey   = $pageKey ?? '';
+$shareTitle = $pageKey === 'home' ? $siteTagline : $title;
 $bodyClass = $bodyClass ?? '';
 $totals    = cart_totals();
 $stats     = catalogue_stats();
@@ -42,11 +47,11 @@ if (!in_array($pageKey, ['404', 'receipt'], true)) {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="riahgh">
   <meta property="og:url" content="<?= e($canonical) ?>">
-  <meta property="og:title" content="<?= e($title) ?>">
+  <meta property="og:title" content="<?= e($shareTitle) ?>">
   <meta property="og:description" content="<?= e($desc) ?>">
   <meta property="og:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/founder-detox.jpg')) ?>">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="<?= e($title) ?>">
+  <meta name="twitter:title" content="<?= e($shareTitle) ?>">
   <meta name="twitter:description" content="<?= e($desc) ?>">
   <meta name="twitter:image" content="<?= e($scheme . '://' . $host . base_url('assets/img/photos/founder-detox.jpg')) ?>">
   <link rel="icon" type="image/png" href="<?= e(asset('assets/img/favicon.png')) ?>">

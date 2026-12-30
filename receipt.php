@@ -354,8 +354,15 @@ ob_start();
       <div class="note"><strong>Delivery notes:</strong> <?= e((string) $order['order_notes']) ?></div>
     <?php endif; ?>
 
+    <?php
+    $receiptTagline = trim((string) ($site['tagline'] ?? ''));
+    if ($receiptTagline === '') {
+        $receiptTagline = 'Where wellness meets confidence';
+    }
+    ?>
     <div class="foot">
-      Thank you for choosing <strong>Riah Essentials</strong> — Rooted in Ghana. Made for your whole self.
+      Thank you for choosing <strong>Riah Essentials</strong>.<br>
+      <?= e($receiptTagline) ?>
     </div>
   </div>
 </body>

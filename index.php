@@ -51,7 +51,11 @@ foreach ($products as $p) {
 }
 $reviewPool = array_slice($reviewPool, 0, 8);
 
-$pageTitle       = 'riahgh — Rooted in Ghana. Made for your whole self.';
+$brandTagline    = trim((string) ($site['tagline'] ?? ''));
+if ($brandTagline === '') {
+    $brandTagline = 'Where wellness meets confidence';
+}
+$pageTitle       = 'riahgh — ' . $brandTagline;
 $pageDescription = 'riahgh is a small-batch Ghanaian women’s supplement shop blending daily gut, energy, skin and feminine wellness formulas in Accra. Shop online with delivery across Ghana.';
 $pageKey         = 'home';
 $bodyClass       = 'page-home';

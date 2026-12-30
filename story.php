@@ -22,7 +22,7 @@ render_partial('header');
     <div class="story-hero">
       <div class="story-hero__copy">
         <p class="eyebrow">Our story</p>
-        <h1>Rooted in Ghana. <em>Made for your whole self.</em></h1>
+        <h1>Where wellness <em>meets confidence</em></h1>
         <p class="lead" style="margin-bottom:16px">riahgh is a small-batch wellness house built on a simple belief: the best supplements are the ones that feel like you. Honest ingredients, gentle formulas and a little Accra warmth in every jar, pouch and bar.</p>
         <p style="color:var(--ink-soft)">We make everyday care for your gut, your skin and your feminine health — the three things too often left out of the same conversation.</p>
         <div class="page-hero__actions">

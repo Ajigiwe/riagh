@@ -1053,6 +1053,46 @@ function db_migrate_accra_local_delivery_v17(): void
     }
 }
 
+/**
+ * Update the stored main site tagline (used visibly and in link previews).
+ */
+function db_migrate_tagline_v18(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (!empty(db_get_setting('migration_tagline_v18'))) {
+            return;
+        }
+
+        $tagline = 'Where wellness meets confidence';
+        $site = db_get_setting('site');
+        if (!empty($site)) {
+            if (($site['tagline'] ?? '') !== $tagline) {
+                $site['tagline'] = $tagline;
+                db_set_setting('site', $site);
+            }
+        } else {
+            $defaultsFile = RIAGH_ROOT . '/data/site.json';
+            if (is_file($defaultsFile)) {
+                $defaults = json_decode((string) file_get_contents($defaultsFile), true);
+                if (is_array($defaults) && !empty($defaults)) {
+                    $defaults['tagline'] = $tagline;
+                    db_set_setting('site', $defaults);
+                }
+            }
+        }
+
+        db_set_setting('migration_tagline_v18', ['done_at' => date('c')]);
+    } catch (Throwable $e) {
+        // Non-fatal migration.
+    }
+}
+
 function db_migrate_body_curve_granule_v8(): void
 {
     static $done = false;

@@ -2,6 +2,10 @@
 $flashes = get_flashes();
 $year    = date('Y');
 $footerCollections = $collections;
+$footerTagline = trim((string) ($site['tagline'] ?? ''));
+if ($footerTagline === '') {
+    $footerTagline = 'Where wellness meets confidence';
+}
 ?>
 </main>
 <footer class="site-footer" id="siteFooter">
@@ -11,7 +15,7 @@ $footerCollections = $collections;
         <a class="brand brand--footer" href="<?= e(base_url('index.php')) ?>" aria-label="Riah Essentials — home">
           <img class="brand__logo brand__logo--footer" src="<?= e(asset('assets/img/logo-light.png')) ?>" alt="Riah Essentials" width="1150" height="654">
         </a>
-        <p class="footer__tagline">Rooted in Accra, Ghana. Made for your whole self.</p>
+        <p class="footer__tagline"><?= e($footerTagline) ?></p>
         <p class="footer__blurb">Thoughtfully crafted women’s wellness essentials designed to support your gut health, energy, skin and feminine wellbeing. Made in Accra in small batches, with carefully selected ingredients and your wellbeing at heart.</p>
         <div class="footer__socials">
           <a href="<?= e($site['contact']['instagram']) ?>" target="_blank" rel="noopener" aria-label="riahgh on Instagram"><?= icon('instagram') ?></a>
