@@ -24,32 +24,70 @@ usort($allBundles, static function (array $a, array $b): int {
 });
 $bundles = array_slice($allBundles, 0, 4);
 
-// Pick one glowing review from each product, then top up to eight.
+// Feature the customer photo/video reviews in the homepage slider, balanced
+// across products so one product does not fill the whole row.
+$curatedPool = [];
+foreach (all_reviews() as $entry) {
+    $entryReview = $entry['review'];
+    if (review_image_path($entryReview) === '' && review_video_path($entryReview) === '') {
+        continue;
+    }
+    $curatedPool[] = $entry;
+}
+$curatedByProduct = [];
+foreach ($curatedPool as $entry) {
+    $groupKey = !empty($entry['product']['slug']) ? (string) $entry['product']['slug'] : 'store';
+    $curatedByProduct[$groupKey][] = $entry;
+}
+foreach ($curatedByProduct as &$entries) {
+    usort($entries, static function (array $a, array $b): int {
+        $av = review_video_path($a['review']) !== '' ? 0 : 1;
+        $bv = review_video_path($b['review']) !== '' ? 0 : 1;
+        return $av <=> $bv;
+    });
+}
+unset($entries);
 $reviewPool = [];
-foreach ($products as $p) {
-    foreach ($p['reviews'] as $r) {
-        if ((int) $r['rating'] === 5) {
-            $reviewPool[] = ['review' => $r, 'product' => $p];
-            break;
+for ($round = 0; ; $round++) {
+    $added = false;
+    foreach ($curatedByProduct as $entries) {
+        if (isset($entries[$round])) {
+            $reviewPool[] = $entries[$round];
+            $added = true;
         }
     }
+    if (!$added) {
+        break;
+    }
 }
-foreach ($products as $p) {
-    foreach ($p['reviews'] as $r) {
-        if ((int) $r['rating'] === 5 && count($reviewPool) < 8) {
-            $exists = false;
-            foreach ($reviewPool as $poolItem) {
-                if ($poolItem['product']['slug'] === $p['slug'] && $poolItem['review']['title'] === $r['title']) {
-                    $exists = true;
+
+// Fallback when no curated media reviews exist yet.
+if (empty($reviewPool)) {
+    foreach ($products as $p) {
+        foreach ($p['reviews'] as $r) {
+            if ((int) $r['rating'] === 5) {
+                $reviewPool[] = ['review' => $r, 'product' => $p];
+                break;
+            }
+        }
+    }
+    foreach ($products as $p) {
+        foreach ($p['reviews'] as $r) {
+            if ((int) $r['rating'] === 5 && count($reviewPool) < 8) {
+                $exists = false;
+                foreach ($reviewPool as $poolItem) {
+                    if (($poolItem['product']['slug'] ?? '') === $p['slug'] && ($poolItem['review']['title'] ?? '') === ($r['title'] ?? '')) {
+                        $exists = true;
+                    }
+                }
+                if (!$exists) {
+                    $reviewPool[] = ['review' => $r, 'product' => $p];
                 }
             }
-            if (!$exists) {
-                $reviewPool[] = ['review' => $r, 'product' => $p];
-            }
         }
     }
+    $reviewPool = array_slice($reviewPool, 0, 8);
 }
-$reviewPool = array_slice($reviewPool, 0, 8);
 
 $brandTagline    = trim((string) ($site['tagline'] ?? ''));
 if ($brandTagline === '') {
@@ -334,27 +372,12 @@ $resolveHeroUrl = static function (string $raw): string {
     </div>
 
     <div class="slider__track" data-slider-track tabindex="0" aria-label="Customer reviews">
-      <?php foreach ($reviewPool as $entry):
-          $r = $entry['review'];
-          $rp = $entry['product'];
-          $words = preg_split('/\s+/', trim((string) $r['name'])) ?: [];
-          $initials = strtoupper(substr($words[0] ?? 'R', 0, 1) . substr($words[1] ?? '', 0, 1)); ?>
-        <article class="review-card">
-          <div class="review-card__top">
-            <?= stars((float) $r['rating']) ?>
-            <span class="review-card__quote" aria-hidden="true"><?= icon('quote') ?></span>
-          </div>
-          <h3 class="review-card__title"><?= e($r['title']) ?></h3>
-          <p class="review-card__body">“<?= e($r['body']) ?>”</p>
-          <div class="review-card__author">
-            <span class="review-card__avatar" aria-hidden="true"><?= e($initials) ?></span>
-            <span>
-              <strong><?= e($r['name']) ?></strong>
-              <small><?= e($r['location']) ?> · Verified buyer</small>
-            </span>
-            <a class="review-card__product" href="<?= e(product_url($rp)) ?>"><?= e($rp['short_name']) ?></a>
-          </div>
-        </article>
+      <?php foreach ($reviewPool as $entry): ?>
+        <?php render_partial('review-card', [
+            'review' => $entry['review'],
+            'product' => $entry['product'],
+            'showProductLink' => true,
+        ]); ?>
       <?php endforeach; ?>
     </div>
   </div>

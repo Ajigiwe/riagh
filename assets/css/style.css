@@ -687,8 +687,12 @@ body.page-checkout .whatsapp-float { display: none; }
 .review-card__media--gallery { background: #1f2b1d; }
 .review-card__media--gallery img { width: 100%; height: auto; max-height: 480px; aspect-ratio: auto; object-fit: contain; background: #1f2b1d; }
 .review-card__media--video video { display: block; width: 100%; height: auto; max-height: 480px; object-fit: contain; background: #1f2b1d; }
+.slider__track .review-card__media--gallery img,
+.slider__track .review-card__media--video video { max-height: 240px; }
 @media (max-width: 640px) {
   .review-card__media--gallery img, .review-card__media--video video { max-height: 420px; }
+  .slider__track .review-card__media--gallery img,
+  .slider__track .review-card__media--video video { max-height: 240px; }
 }
 
 /* ---------- Newsletter ---------- */
