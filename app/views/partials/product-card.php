@@ -9,6 +9,10 @@ $compare   = isset($product['compare_at_price']) && $product['compare_at_price']
 $badge     = $product['badge'] ?? '';
 $image     = $product['images'][0];
 $returnTo  = $_SERVER['REQUEST_URI'] ?? base_url('index.php');
+$promoAnnounced = promo_is_announced();
+$promoActive    = promo_is_active();
+$promoPercent   = promo_configured_percent();
+$promoPrice     = ($promoActive && $promoPercent > 0) ? round($price * (1 - ($promoPercent / 100)), 2) : null;
 ?>
 <article class="product-card<?= $reveal ? ' reveal' : '' ?>"<?= $reveal ? ' data-reveal style="--reveal-delay:' . (int) ($cardIndex * 70) . 'ms"' : '' ?>>
   <a class="product-card__media" href="<?= e(product_url($product)) ?>" aria-label="<?= e($product['name']) ?>">
@@ -16,7 +20,7 @@ $returnTo  = $_SERVER['REQUEST_URI'] ?? base_url('index.php');
     <?php if ($badge !== ''): ?>
       <span class="badge<?= $compare ? ' badge--sale' : '' ?>"><?= e($badge) ?></span>
     <?php endif; ?>
-    <?php if (promo_is_active()): ?>
+    <?php if ($promoAnnounced): ?>
       <span class="badge badge--online-off"><?= e(promo_percent_label()) ?> OFF</span>
     <?php endif; ?>
     <?php if (!empty($product['is_bundle'])): ?>
@@ -27,14 +31,26 @@ $returnTo  = $_SERVER['REQUEST_URI'] ?? base_url('index.php');
     <p class="product-card__cat"><?= e($product['category']) ?></p>
     <h3 class="product-card__title"><a href="<?= e(product_url($product)) ?>"><?= e($product['name']) ?></a></h3>
     <p class="product-card__sub"><?= e($product['subtitle']) ?></p>
+    <?php if ($promoAnnounced): ?>
+      <p class="product-card__promo">
+        <?= $promoActive
+            ? e(promo_percent_label()) . ' off applied automatically at checkout'
+            : e(promo_percent_label()) . ' off from ' . e(promo_date_range_label()) . ' at checkout' ?>
+      </p>
+    <?php endif; ?>
     <div class="product-card__rating">
       <?= stars((float) $product['rating'], 'stars stars--sm') ?>
       <span><?= e(number_format((float) $product['rating'], 1)) ?> · <?= (int) $product['review_count'] ?> reviews</span>
     </div>
     <div class="product-card__foot">
-      <div class="price<?= $compare ? ' price--sale' : '' ?>">
-        <span class="price__now"><?= e(money($price)) ?></span>
-        <?php if ($compare): ?><span class="price__was"><?= e(money($compare)) ?></span><?php endif; ?>
+      <div class="price<?= ($compare || $promoPrice !== null) ? ' price--sale' : '' ?>">
+        <?php if ($promoPrice !== null): ?>
+          <span class="price__now"><?= e(money($promoPrice)) ?></span>
+          <span class="price__was"><?= e(money($price)) ?></span>
+        <?php else: ?>
+          <span class="price__now"><?= e(money($price)) ?></span>
+          <?php if ($compare): ?><span class="price__was"><?= e(money($compare)) ?></span><?php endif; ?>
+        <?php endif; ?>
       </div>
       <form method="post" action="<?= e(base_url('cart.php')) ?>" data-add-form>
         <?= csrf_field() ?>

@@ -37,6 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_r
 $price   = (float) $product['price'];
 $compare = isset($product['compare_at_price']) && $product['compare_at_price'] !== null ? (float) $product['compare_at_price'] : null;
 $saving  = $compare !== null ? max(0.0, $compare - $price) : 0.0;
+$promoAnnounced = promo_is_announced();
+$promoPercent   = promo_configured_percent();
+$promoPrice     = (promo_is_active() && $promoPercent > 0) ? round($price * (1 - ($promoPercent / 100)), 2) : null;
 $wholesalePrice = isset($product['wholesale_price']) && $product['wholesale_price'] !== null && $product['wholesale_price'] !== '' && (float) $product['wholesale_price'] > 0 ? (float) $product['wholesale_price'] : null;
 $wholesaleMoq   = $wholesalePrice !== null ? max(1, (int) ($product['wholesale_moq'] ?? 1)) : 0;
 $primaryCol = collection_by_slug($product['collections'][0]);
@@ -165,11 +168,20 @@ render_partial('header');
         </div>
 
         <div class="product-info__price">
-          <span class="price<?= $compare ? ' price--sale' : '' ?>">
-            <span class="price__now"><?= e(money($price)) ?></span>
-            <?php if ($compare): ?><span class="price__was"><?= e(money($compare)) ?></span><?php endif; ?>
+          <span class="price<?= ($compare || $promoPrice !== null) ? ' price--sale' : '' ?>">
+            <?php if ($promoPrice !== null): ?>
+              <span class="price__now"><?= e(money($promoPrice)) ?></span>
+              <span class="price__was"><?= e(money($price)) ?></span>
+            <?php else: ?>
+              <span class="price__now"><?= e(money($price)) ?></span>
+              <?php if ($compare): ?><span class="price__was"><?= e(money($compare)) ?></span><?php endif; ?>
+            <?php endif; ?>
           </span>
-          <?php if ($saving > 0): ?><span class="product-info__save">Save <?= e(money($saving)) ?></span><?php endif; ?>
+          <?php if ($promoPrice !== null): ?>
+            <span class="product-info__save"><?= e(promo_percent_label()) ?> off at checkout</span>
+          <?php elseif ($saving > 0): ?>
+            <span class="product-info__save">Save <?= e(money($saving)) ?></span>
+          <?php endif; ?>
         </div>
 
         <?php if ($wholesalePrice !== null): ?>
@@ -212,13 +224,14 @@ render_partial('header');
               <input id="productQty" type="number" name="qty" value="1" min="1" max="20" inputmode="numeric">
               <button class="qty__btn" type="button" data-qty-btn="1" aria-label="Increase quantity"><?= icon('plus', 'icon-xs') ?></button>
             </div>
-            <button class="btn btn--primary btn--lg" type="submit"><?= icon('bag', 'icon-sm') ?> Add to bag · <?= e(money($price)) ?></button>
+            <?php $displayPrice = $promoPrice !== null ? $promoPrice : $price; ?>
+            <button class="btn btn--primary btn--lg" type="submit"><?= icon('bag', 'icon-sm') ?> Add to bag · <?= e(money($displayPrice)) ?></button>
           </form>
-          <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riahgh! I’d like to order ' . $product['name'] . ' (' . money($price) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
+          <a class="btn btn--outline" href="<?= e(whatsapp_link('Hi riahgh! I’d like to order ' . $product['name'] . ' (' . money($displayPrice) . '). Is it in stock?')) ?>" target="_blank" rel="noopener">
             <?= icon('whatsapp', 'icon-sm') ?> Order via WhatsApp instead
           </a>
-          <?php if (promo_is_active()): ?>
-            <p class="buy-box__note" style="color:var(--olive-deep)"><?= icon('sparkle', 'icon-xs') ?> <span><strong><?= e(promo_label()) ?></strong> automatically applied at checkout<?= promo_date_range_label() !== '' ? ' — ' . e(promo_date_range_label()) : '' ?>.</span></p>
+          <?php if ($promoAnnounced): ?>
+            <p class="buy-box__note" style="color:var(--olive-deep)"><?= icon('sparkle', 'icon-xs') ?> <span><strong><?= e(promo_percent_label()) ?> off all products</strong> <?= $promoPrice !== null ? 'applied automatically at checkout' : 'from ' . e(promo_date_range_label()) . ' — automatic at checkout' ?>.</span></p>
           <?php endif; ?>
           <p class="buy-box__note"><?= icon('info') ?> <span><?= paystack_enabled() ? 'Pay securely online at checkout via Paystack.' : 'Our team confirms stock and sends a secure Mobile Money or card link on WhatsApp.' ?> Delivery details for your region are confirmed at checkout.</span></p>
         </div>

@@ -208,8 +208,10 @@ render_partial('header');
                 <input id="couponCode" type="text" name="code" placeholder="Enter discount code" autocomplete="off" spellcheck="false" required>
                 <button class="btn btn--primary btn--sm" type="submit">Apply</button>
               </form>
-              <?php if (promo_is_active()): ?>
-                <p class="coupon-hint"><?= e(promo_label()) ?> is applied automatically at checkout — no code needed.</p>
+              <?php if (promo_is_announced()): ?>
+                <p class="coupon-hint"><?= promo_is_active()
+                    ? e(promo_label()) . ' is applied automatically at checkout — no code needed.'
+                    : e(promo_label()) . ' starts ' . e(promo_date_range_label()) . ' — automatic at checkout, no code needed.' ?></p>
               <?php else: ?>
                 <p class="coupon-hint">Have a code from a previous order? Enter it above.</p>
               <?php endif; ?>

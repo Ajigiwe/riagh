@@ -303,7 +303,12 @@ $resolveHeroUrl = static function (string $raw): string {
     </div>
     <div class="bundle-grid">
       <?php foreach ($bundles as $i => $bundle):
-          $saving = (float) ($bundle['compare_at_price'] ?? 0) - (float) $bundle['price']; ?>
+          $saving = (float) ($bundle['compare_at_price'] ?? 0) - (float) $bundle['price'];
+          $bundlePromoAnnounced = promo_is_announced();
+          $bundlePromoPercent   = promo_configured_percent();
+          $bundlePromoPrice     = (promo_is_active() && $bundlePromoPercent > 0)
+              ? round((float) $bundle['price'] * (1 - ($bundlePromoPercent / 100)), 2)
+              : null; ?>
         <article class="bundle-card reveal" data-reveal style="--reveal-delay:<?= $i * 110 ?>ms">
           <a class="bundle-card__media" href="<?= e(product_url($bundle)) ?>">
             <img src="<?= e(base_url($bundle['images'][0]['src'])) ?>" alt="<?= e($bundle['images'][0]['alt']) ?>" width="900" height="1100" loading="lazy">
@@ -313,6 +318,13 @@ $resolveHeroUrl = static function (string $raw): string {
             <p class="bundle-card__eyebrow"><?= e($bundle['subtitle']) ?></p>
             <h3 class="bundle-card__title"><?= e($bundle['name']) ?></h3>
             <p class="bundle-card__sub"><?= e($bundle['short_description']) ?></p>
+            <?php if ($bundlePromoAnnounced): ?>
+              <p class="product-card__promo">
+                <?= $bundlePromoPrice !== null
+                    ? e(promo_percent_label()) . ' off applied automatically at checkout'
+                    : e(promo_percent_label()) . ' off from ' . e(promo_date_range_label()) . ' at checkout' ?>
+              </p>
+            <?php endif; ?>
             <?php if (!empty($bundle['includes']) && is_array($bundle['includes'])): ?>
               <ul class="bundle-includes">
                 <?php foreach ($bundle['includes'] as $item): ?>
@@ -322,9 +334,15 @@ $resolveHeroUrl = static function (string $raw): string {
             <?php endif; ?>
             <div class="bundle-card__foot">
               <div class="bundle-card__price">
-                <strong><?= e(money((float) $bundle['price'])) ?></strong>
-                <?php if (!empty($bundle['compare_at_price'])): ?><s><?= e(money((float) $bundle['compare_at_price'])) ?></s><?php endif; ?>
-                <?php if ($saving > 0): ?><em>Save <?= e(money($saving)) ?></em><?php endif; ?>
+                <?php if ($bundlePromoPrice !== null): ?>
+                  <strong><?= e(money($bundlePromoPrice)) ?></strong>
+                  <s><?= e(money((float) $bundle['price'])) ?></s>
+                  <em><?= e(promo_percent_label()) ?> off</em>
+                <?php else: ?>
+                  <strong><?= e(money((float) $bundle['price'])) ?></strong>
+                  <?php if (!empty($bundle['compare_at_price'])): ?><s><?= e(money((float) $bundle['compare_at_price'])) ?></s><?php endif; ?>
+                  <?php if ($saving > 0): ?><em>Save <?= e(money($saving)) ?></em><?php endif; ?>
+                <?php endif; ?>
               </div>
               <div class="bundle-card__actions">
                 <form method="post" action="<?= e(base_url('cart.php')) ?>" data-add-form>

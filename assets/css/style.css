@@ -532,6 +532,7 @@ body.page-checkout .whatsapp-float { display: none; }
 .product-card__title a { display: inline-block; padding-block: 13px; margin-block: -13px; transition: color var(--t); }
 .product-card__title a:hover { color: var(--olive); }
 .product-card__sub { font-size: .8rem; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+.product-card__promo { font-size: .72rem; font-weight: 700; color: #B4432C; line-height: 1.35; margin: -2px 0 8px; }
 .product-card__rating { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); margin-bottom: 14px; }
 .product-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); }
 .price { display: inline-flex; align-items: baseline; gap: 7px; }
