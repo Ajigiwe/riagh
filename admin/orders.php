@@ -131,9 +131,13 @@ if ($detailRef !== '') {
         }
         $meta = admin_status_meta($stKey);
         $addr = $order['delivery']['address'] ?? '';
+        $addrArray = is_array($addr) ? $addr : [];
         $addrStr = is_array($addr)
             ? implode(', ', array_filter([$addr['street'] ?? '', $addr['area'] ?? '', $addr['city'] ?? '', $addr['region'] ?? '']))
             : (string) $addr;
+        $destinationCity = trim((string) ($order['delivery']['destination_city'] ?? ($addrArray['city'] ?? '')));
+        $destinationRegion = trim((string) ($order['delivery']['destination_region'] ?? ($addrArray['region'] ?? '')));
+        $destinationLandmark = trim((string) ($addrArray['landmark'] ?? ''));
         $isDispatch = ($order['delivery']['method'] ?? '') === 'dispatch';
         $isPickup = ($order['delivery']['method'] ?? '') === 'pickup';
         $payOnDeliveryFee = order_pay_on_delivery_fee($order);
@@ -258,6 +262,24 @@ if ($detailRef !== '') {
                 <?php endif; ?>
                 <?php if ($deliveryAreaLabel !== ''): ?>
                   <div class="meta-item"><dt>Delivery area</dt><dd><?= e($deliveryAreaLabel) ?></dd></div>
+                <?php endif; ?>
+                <?php if ($isPickup): ?>
+                  <?php if ($addrStr !== ''): ?>
+                    <div class="meta-item" style="grid-column:1/-1"><dt>Pick-up location</dt><dd><?= e($addrStr) ?></dd></div>
+                  <?php endif; ?>
+                <?php else: ?>
+                  <?php if ($destinationCity !== ''): ?>
+                    <div class="meta-item"><dt>City / town</dt><dd><?= e($destinationCity) ?></dd></div>
+                  <?php endif; ?>
+                  <?php if ($destinationRegion !== ''): ?>
+                    <div class="meta-item"><dt>Region</dt><dd><?= e($destinationRegion) ?></dd></div>
+                  <?php endif; ?>
+                  <?php if ($destinationLandmark !== ''): ?>
+                    <div class="meta-item" style="grid-column:1/-1"><dt>Nearest landmark</dt><dd><?= e($destinationLandmark) ?></dd></div>
+                  <?php endif; ?>
+                  <?php if ($destinationCity === '' && $destinationRegion === '' && $addrStr !== ''): ?>
+                    <div class="meta-item" style="grid-column:1/-1"><dt>Delivery address</dt><dd><?= e($addrStr) ?></dd></div>
+                  <?php endif; ?>
                 <?php endif; ?>
                 <?php if ($transportPoint !== ''): ?>
                   <div class="meta-item" style="grid-column:1/-1"><dt>Transport point</dt><dd><?= e($transportPoint) ?><?php if ($isDispatch): ?><br><span class="muted"><?= $payOnDeliveryFee > 0 ? e('The ' . money($payOnDeliveryFee) . ' delivery fee is payable by the customer to the delivery rider on arrival (not added to the order total).') : ($orderIsAccra ? ((float) ($order['delivery_fee'] ?? 0) > 0 ? 'The local delivery fee is included in the total.' : '') : ((float) ($order['delivery_fee'] ?? 0) > 0 ? 'The station dispatch fee included in the total only sends this parcel to the transport station. The delivery fee to the customer\'s location is paid separately after the customer agrees the delivery price with the driver.' : 'The station dispatch fee only sends this parcel to the transport station. The delivery fee to the customer\'s location is paid separately after the customer agrees the delivery price with the driver.')) ?></span><?php endif; ?></dd></div>
