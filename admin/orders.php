@@ -238,7 +238,7 @@ if ($detailRef !== '') {
                       <td class="item-name">
                         <div class="order-item">
                           <?php if ($itemImage !== ''): ?>
-                            <img class="order-item__thumb" src="<?= e(store_url($itemImage)) ?>" alt="" width="48" height="58" loading="lazy">
+                            <img class="order-item__thumb" src="<?= e(store_url($itemImage)) ?>" alt="" width="64" height="78" loading="lazy">
                           <?php else: ?>
                             <span class="order-item__thumb order-item__thumb--empty" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string) ($item['name'] ?? '?'), 0, 1))) ?></span>
                           <?php endif; ?>
