@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $to   = trim((string) ($_POST['test_phone'] ?? ''));
         $text = trim((string) ($_POST['test_message'] ?? 'Test SMS from Riah Essentials via Moolre.'));
         $res  = sms_send_one($to, $text, 'test-' . date('YmdHis'), true);
+        unset($_SESSION['sms_credits']);
         if ($res['ok']) {
             admin_flash('success', 'Test SMS sent successfully via Moolre (HTTP ' . $res['http'] . ').');
         } else {
@@ -74,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $res = sms_send($recipients, null, true);
+        unset($_SESSION['sms_credits']);
         if ($res['ok']) {
             admin_flash('success', 'Sent bulk SMS to ' . ($res['count'] ?? count($recipients)) . ' recipient(s) via Moolre.');
         } else {
@@ -94,6 +96,25 @@ if (is_file($logPath)) {
 }
 $hasKey = trim((string) ($cfg['api_vaskey'] ?? '')) !== '';
 $customerCount = (int) db()->query('SELECT COUNT(*) FROM customers')->fetchColumn();
+$creditResult = null;
+if ($hasKey) {
+    $forceCredits = !empty($_GET['refresh']);
+    $creditCache = $_SESSION['sms_credits'] ?? null;
+    $creditKeyHash = md5((string) ($cfg['api_vaskey'] ?? ''));
+    $cacheFresh = is_array($creditCache)
+        && ($creditCache['key'] ?? '') === $creditKeyHash
+        && (time() - (int) ($creditCache['at'] ?? 0)) < 120;
+    if ($forceCredits || !$cacheFresh) {
+        $creditResult = sms_get_balance();
+        $_SESSION['sms_credits'] = [
+            'key'    => $creditKeyHash,
+            'at'     => time(),
+            'result' => $creditResult,
+        ];
+    } elseif (is_array($creditCache) && is_array($creditCache['result'] ?? null)) {
+        $creditResult = $creditCache['result'];
+    }
+}
 
 admin_header('SMS (Moolre)', 'sms');
 ?>
@@ -155,6 +176,25 @@ admin_header('SMS (Moolre)', 'sms');
   </div>
 
   <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="kpi-card" id="credits" style="margin-bottom:0">
+      <div class="kpi-card__top">
+        <span>Available SMS credits</span>
+        <?php if ($hasKey): ?>
+          <a href="<?= e(admin_url('sms.php?refresh=1#credits')) ?>" style="font-size:.74rem;font-weight:700;color:var(--olive);text-decoration:underline;letter-spacing:0;text-transform:none">Refresh</a>
+        <?php endif; ?>
+      </div>
+      <?php if (!$hasKey): ?>
+        <div class="kpi-card__val">—</div>
+        <div class="kpi-card__sub">Add your Moolre SMS VAS key to see your available credits.</div>
+      <?php elseif (!empty($creditResult['ok'])): ?>
+        <div class="kpi-card__val"><?= e(number_format((int) $creditResult['balance'])) ?></div>
+        <div class="kpi-card__sub">credits available on your Moolre SMS account</div>
+      <?php else: ?>
+        <div class="kpi-card__val">—</div>
+        <div class="kpi-card__sub" style="color:var(--danger)">Could not load balance: <?= e((string) ($creditResult['error'] ?? 'Unknown error')) ?></div>
+      <?php endif; ?>
+    </div>
+
     <div class="card" id="test" style="margin-bottom:0">
       <div class="card__head"><h2>Send test SMS</h2></div>
       <div class="card__body">

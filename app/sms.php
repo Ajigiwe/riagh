@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 const MOOLRE_SMS_ENDPOINT = 'https://api.moolre.com/open/sms/send';
+const MOOLRE_SMS_STATUS_ENDPOINT = 'https://api.moolre.com/open/sms/status';
 
 function sms_defaults(): array
 {
@@ -72,6 +73,65 @@ function sms_log(array $entry): void
         json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL,
         FILE_APPEND | LOCK_EX
     );
+}
+
+/**
+ * Fetch the available SMS credit balance from Moolre.
+ * Docs: https://docs.moolre.com/api/sms/account-status
+ *
+ * @return array{ok: bool, http: int, balance: int|null, error: string, response: mixed}
+ */
+function sms_get_balance(?string $vasKeyOverride = null): array
+{
+    $cfg = sms_config();
+    $vasKey = trim((string) ($vasKeyOverride ?? ($cfg['api_vaskey'] ?? '')));
+    if ($vasKey === '') {
+        return ['ok' => false, 'http' => 0, 'balance' => null, 'error' => 'Moolre X-API-VASKEY is not configured.', 'response' => null];
+    }
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'http' => 0, 'balance' => null, 'error' => 'PHP cURL extension is not enabled.', 'response' => null];
+    }
+
+    $payload = json_encode(['type' => 2], JSON_UNESCAPED_SLASHES);
+    $ch = curl_init(MOOLRE_SMS_STATUS_ENDPOINT);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT        => 10,
+        CURLOPT_HTTPHEADER     => [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'X-API-VASKEY: ' . $vasKey,
+        ],
+    ]);
+    $raw  = curl_exec($ch);
+    $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err  = curl_error($ch);
+    curl_close($ch);
+
+    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    $apiStatus = is_array($decoded) ? (int) ($decoded['status'] ?? ($http >= 200 && $http < 300 ? 1 : 0)) : 0;
+    $ok = ($err === '' && $http >= 200 && $http < 300 && $apiStatus !== 0);
+    $error = '';
+    $balance = null;
+    if (!$ok) {
+        $error = $err !== '' ? $err : (string) (is_array($decoded) ? ($decoded['message'] ?? ('HTTP ' . $http)) : ('HTTP ' . $http));
+    } elseif (is_array($decoded) && is_array($decoded['data'] ?? null) && array_key_exists('balance', $decoded['data'])) {
+        $balance = (int) $decoded['data']['balance'];
+    } else {
+        $ok = false;
+        $error = 'Moolre did not return a credit balance.';
+    }
+
+    return [
+        'ok'       => $ok,
+        'http'     => $http,
+        'balance'  => $balance,
+        'error'    => $error,
+        'response' => $decoded ?? $raw,
+    ];
 }
 
 /**
