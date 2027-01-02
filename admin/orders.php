@@ -185,6 +185,16 @@ if ($detailRef !== '') {
         $waLines[] = 'Total: ' . money((float) ($order['total'] ?? 0));
         $waMsg = implode("\n", $waLines);
         $waUrl = $phoneDigits !== '' ? 'https://wa.me/' . $phoneDigits . '?text=' . rawurlencode($waMsg) : '';
+        $custFirst = trim((string) ($order['customer']['first_name'] ?? ''));
+        $waGreeting = $custFirst !== '' ? 'Hi ' . $custFirst . ',' : 'Hi,';
+        $waTemplates = [
+            'Order details'  => $waMsg,
+            'Order confirmed' => $waGreeting . ' this is Riah Essentials. Your order ' . $order['reference'] . ' has been confirmed and is being prepared. We’ll let you know as soon as it’s on the way. Thank you!',
+            ($isPickup ? 'Ready for pickup' : 'Dispatched') => $isPickup
+                ? $waGreeting . ' your Riah Essentials order ' . $order['reference'] . ' is ready for pickup at our Osu studio.'
+                : $waGreeting . ' your Riah Essentials order ' . $order['reference'] . ' has been dispatched. We’ll send any delivery updates here. Thank you!',
+            'Thank you' => $waGreeting . ' thank you for shopping with Riah Essentials. If you need anything else, just reply here.',
+        ];
         ?>
       <div class="adm-head">
         <div>
@@ -316,6 +326,32 @@ if ($detailRef !== '') {
             </div>
           </div>
 
+          <div class="card" style="margin-bottom:0" id="messageCustomer">
+            <div class="card__head"><h2>Message customer on WhatsApp</h2></div>
+            <div class="card__body">
+              <?php if ($phoneDigits === ''): ?>
+                <p class="muted" style="font-size:.86rem">No phone / WhatsApp number is saved on this order.</p>
+              <?php else: ?>
+                <p class="muted" style="font-size:.84rem;line-height:1.55;margin-bottom:12px">
+                  Chat with <strong><?= e((string) ($order['customer']['phone'] ?? '')) ?></strong> on WhatsApp. Pick a quick reply or edit the message — WhatsApp opens with the message ready to send.
+                </p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+                  <?php foreach ($waTemplates as $templateLabel => $templateText): ?>
+                    <button type="button" class="btn btn--outline btn--sm" data-wa-template="<?= e((string) $templateLabel) ?>"><?= e((string) $templateLabel) ?></button>
+                  <?php endforeach; ?>
+                </div>
+                <div class="field">
+                  <label for="orderWaMessage">Message</label>
+                  <textarea id="orderWaMessage" rows="8" data-wa-message><?= e($waMsg) ?></textarea>
+                  <span class="field__hint">Opens WhatsApp chat with <?= e((string) ($order['customer']['phone'] ?? '')) ?> pre-filled — press send there to deliver it.</span>
+                </div>
+                <div class="form-actions" style="margin-top:14px;padding-top:12px">
+                  <a class="btn btn--primary btn--block" id="orderWaSend" href="<?= e($waUrl) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 'icon-sm') ?> Open WhatsApp with message</a>
+                </div>
+              <?php endif; ?>
+            </div>
+          </div>
+
           <div class="card" style="margin-bottom:0">
             <div class="card__head"><h2>Danger zone</h2></div>
             <div class="card__body">
@@ -330,6 +366,33 @@ if ($detailRef !== '') {
           </div>
         </div>
       </div>
+      <?php if ($phoneDigits !== ''): ?>
+      <script>
+      (() => {
+        const phone = <?= json_encode($phoneDigits) ?>;
+        const templates = <?= json_encode($waTemplates, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const message = document.getElementById('orderWaMessage');
+        const sendLink = document.getElementById('orderWaSend');
+        if (!phone || !message || !sendLink) return;
+        const updateLink = () => {
+          const text = message.value.trim();
+          sendLink.href = 'https://wa.me/' + encodeURIComponent(phone) + (text ? '?text=' + encodeURIComponent(text) : '');
+        };
+        message.addEventListener('input', updateLink);
+        document.querySelectorAll('[data-wa-template]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const key = button.getAttribute('data-wa-template') || '';
+            if (Object.prototype.hasOwnProperty.call(templates, key)) {
+              message.value = templates[key];
+              updateLink();
+              message.focus();
+            }
+          });
+        });
+        updateLink();
+      })();
+      </script>
+      <?php endif; ?>
     <?php endif;
     admin_footer();
     exit;
