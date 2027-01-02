@@ -143,6 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'items'       => array_map(static fn(array $i): array => [
                 'slug'       => $i['slug'],
                 'name'       => $i['name'],
+                'image'      => $i['image'],
                 'qty'        => $i['qty'],
                 'price'      => $i['price'],
                 'line_total' => $i['line_total'],

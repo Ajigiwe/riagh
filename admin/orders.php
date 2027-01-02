@@ -220,9 +220,34 @@ if ($detailRef !== '') {
                   <tr><th>Product</th><th class="cell-num">Qty</th><th class="cell-num">Price</th><th class="cell-num">Line total</th></tr>
                 </thead>
                 <tbody>
-                  <?php foreach ($order['items'] ?? [] as $item): ?>
+                  <?php foreach ($order['items'] ?? [] as $item):
+                      $itemSlug = trim((string) ($item['slug'] ?? ''));
+                      $itemProduct = $itemSlug !== '' ? product_by_slug($itemSlug) : null;
+                      $itemImage = trim((string) ($item['image'] ?? ''));
+                      if ($itemImage !== '' && !is_file(RIAGH_ROOT . '/' . ltrim($itemImage, '/'))) {
+                          $itemImage = '';
+                      }
+                      if ($itemImage === '' && $itemProduct) {
+                          $candidateImage = trim((string) ($itemProduct['images'][0]['src'] ?? ''));
+                          if ($candidateImage !== '' && is_file(RIAGH_ROOT . '/' . ltrim($candidateImage, '/'))) {
+                              $itemImage = $candidateImage;
+                          }
+                      }
+                      ?>
                     <tr>
-                      <td class="item-name"><strong><?= e($item['name'] ?? '') ?></strong></td>
+                      <td class="item-name">
+                        <div class="order-item">
+                          <?php if ($itemImage !== ''): ?>
+                            <img class="order-item__thumb" src="<?= e(store_url($itemImage)) ?>" alt="" width="48" height="58" loading="lazy">
+                          <?php else: ?>
+                            <span class="order-item__thumb order-item__thumb--empty" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string) ($item['name'] ?? '?'), 0, 1))) ?></span>
+                          <?php endif; ?>
+                          <div>
+                            <strong><?= e($item['name'] ?? '') ?></strong>
+                            <?php if ($itemSlug !== ''): ?><div class="muted mono" style="font-size:.72rem;margin-top:2px"><?= e($itemSlug) ?></div><?php endif; ?>
+                          </div>
+                        </div>
+                      </td>
                       <td class="cell-num item-qty"><?= (int) ($item['qty'] ?? 1) ?></td>
                       <td class="cell-num item-price"><?= e(money((float) ($item['price'] ?? 0))) ?></td>
                       <td class="cell-num"><strong><?= e(money((float) ($item['line_total'] ?? 0))) ?></strong></td>

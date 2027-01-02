@@ -289,6 +289,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; color: var(--ol
 .empty-box h3 { font-size: 1.4rem; margin-bottom: 6px; }
 .empty-box p { font-size: .9rem; }
 
+.order-item { display: flex; align-items: center; gap: 12px; }
+.order-item__thumb { width: 48px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--ivory-deep); flex: none; }
+.order-item__thumb--empty { display: grid; place-items: center; font-family: var(--font-display); font-size: 1.25rem; color: var(--olive); }
+
 .msg-card { border-bottom: 1px solid var(--line); padding: 18px 22px; }
 .msg-card:last-child { border-bottom: 0; }
 .msg-card.is-unread { background: rgba(241, 243, 233, .65); }
