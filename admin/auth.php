@@ -69,6 +69,7 @@ function admin_permission_list(): array
     return [
         'dashboard' => ['label' => 'Dashboard',     'page' => 'index.php',    'desc' => 'Overview KPIs & recent activity'],
         'orders'    => ['label' => 'Orders',        'page' => 'orders.php',   'desc' => 'View orders, update status, export CSV & receipts'],
+        'customers' => ['label' => 'Registered Users', 'page' => 'customers.php', 'desc' => 'View registered customer accounts and order history'],
         'products'  => ['label' => 'Products',      'page' => 'products.php', 'desc' => 'Add, edit, delete products & upload images'],
         'promos'    => ['label' => 'Promo Codes',   'page' => 'promos.php',   'desc' => 'Create discounts & send promo SMS'],
         'messages'  => ['label' => 'Inbox',         'page' => 'messages.php', 'desc' => 'Read & manage contact and wholesale enquiries'],

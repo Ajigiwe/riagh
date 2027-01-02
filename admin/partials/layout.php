@@ -37,7 +37,7 @@ function admin_header(string $title, string $active = 'dashboard'): void
         </a>
       <?php endif; ?>
 
-      <?php if (admin_can('orders') || admin_can('products') || admin_can('promos') || admin_can('messages')): ?>
+      <?php if (admin_can('orders') || admin_can('customers') || admin_can('products') || admin_can('promos') || admin_can('messages')): ?>
         <div class="adm-nav__label">Store</div>
         <?php if (admin_can('orders')): ?>
           <a class="adm-nav__link<?= $active === 'orders' ? ' is-active' : '' ?>" href="<?= e(admin_url('orders.php')) ?>">
@@ -45,6 +45,11 @@ function admin_header(string $title, string $active = 'dashboard'): void
             <?php if ($counts['orders_pending'] > 0): ?>
               <span class="adm-nav__badge"><?= (int) $counts['orders_pending'] ?></span>
             <?php endif; ?>
+          </a>
+        <?php endif; ?>
+        <?php if (admin_can('customers')): ?>
+          <a class="adm-nav__link<?= $active === 'customers' ? ' is-active' : '' ?>" href="<?= e(admin_url('customers.php')) ?>">
+            <?= icon('user', 'icon-sm') ?><span>Registered Users</span>
           </a>
         <?php endif; ?>
         <?php if (admin_can('products')): ?>
